@@ -1,18 +1,7 @@
 import React from "react";
-import { io } from "next/cache";
 import { Section } from "#/app/section";
 
-export function MapSection(
-  props: React.ComponentProps<typeof MapSectionRendered>,
-) {
-  return (
-    <React.Suspense name="MapSection">
-      <MapSectionRendered {...props} />
-    </React.Suspense>
-  );
-}
-
-async function MapSectionRendered({
+export function MapSection({
   icon,
   mapLayers = [],
   radarFrames = [],
@@ -24,9 +13,7 @@ async function MapSectionRendered({
   radarFrames?: React.ReactNode[];
   radarTimestamps?: React.ReactNode[];
   title?: string;
-} = {}): Promise<React.JSX.Element> {
-  await io();
-
+} = {}): React.JSX.Element {
   return (
     <Section ariaLabel={title} icon={icon} title={title}>
       <span className="inline-flex gap-1">

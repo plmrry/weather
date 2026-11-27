@@ -4,7 +4,6 @@ import React from "react";
 import { Button } from "@base-ui/react/button";
 import { useRouter } from "next/navigation";
 import { getLocation } from "./actions";
-import { getRecentLocations } from "./recent-locations-client";
 
 export function ClientLocation({
   autoLocate = false,
@@ -42,24 +41,8 @@ export function ClientLocation({
   React.useEffect(() => {
     if (!autoLocate) return;
 
-    const recentLocation = getRecentLocations()[0];
-
-    if (recentLocation) {
-      const formData = new FormData();
-      formData.set("query", recentLocation.name);
-
-      startTransition(async () => {
-        const location = await getLocation(formData);
-        const latitude = location.latitude.toFixed(3);
-        const longitude = location.longitude.toFixed(3);
-        router.replace(`/latitude/${latitude}/longitude/${longitude}`);
-      });
-
-      return () => {};
-    }
-
     getCurrentLocation();
-  }, [autoLocate, getCurrentLocation, router, startTransition]);
+  }, [autoLocate, getCurrentLocation]);
 
   return (
     <Button
