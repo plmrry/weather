@@ -4,8 +4,9 @@ export default defineConfig({
   env: {
     browser: true,
     node: true,
+    es2026: true,
   },
-  jsPlugins: ["eslint-plugin-perfectionist"],
+  jsPlugins: ["eslint-plugin-perfectionist", "oxlint-tailwindcss"],
   plugins: ["oxc", "typescript", "unicorn", "import"],
   rules: {
     "import/consistent-type-specifier-style": ["warn", "prefer-top-level"],
@@ -15,8 +16,9 @@ export default defineConfig({
         paths: [
           {
             allowImportNames: ["default"],
-            message: 'Use `import React from "react"` and `React.X`.',
+            message: 'Always use `import React from "react"`.',
             name: "react",
+            allowTypeImports: true,
           },
         ],
       },
@@ -43,5 +45,18 @@ export default defineConfig({
     "perfectionist/sort-union-types": "warn",
     "perfectionist/sort-variable-declarations": "warn",
     "sort-keys": "warn",
+    "tailwindcss/enforce-canonical": "warn",
+    "tailwindcss/enforce-logical": "warn",
+    "tailwindcss/prefer-scale-token": "warn",
+    "tailwindcss/prefer-theme-tokens": "warn",
+  },
+  options: {
+    typeAware: true,
+    typeCheck: true,
+  },
+  settings: {
+    tailwindcss: {
+      entryPoint: "./src/app/globals.css",
+    },
   },
 });
