@@ -3,10 +3,14 @@ import { defineConfig } from "oxlint";
 export default defineConfig({
   env: {
     browser: true,
-    node: true,
     es2026: true,
+    node: true,
   },
   jsPlugins: ["eslint-plugin-perfectionist", "oxlint-tailwindcss"],
+  options: {
+    typeAware: true,
+    typeCheck: true,
+  },
   plugins: ["oxc", "typescript", "unicorn", "import"],
   rules: {
     "import/consistent-type-specifier-style": ["warn", "prefer-top-level"],
@@ -49,10 +53,6 @@ export default defineConfig({
     "tailwindcss/enforce-logical": "warn",
     "tailwindcss/prefer-scale-token": "warn",
     "tailwindcss/prefer-theme-tokens": "warn",
-  },
-  options: {
-    typeAware: true,
-    typeCheck: true,
   },
   settings: {
     tailwindcss: {

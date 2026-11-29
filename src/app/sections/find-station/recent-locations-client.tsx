@@ -1,8 +1,8 @@
 "use client";
-import React from "react";
 import { Button } from "@base-ui/react/button";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown } from "lucide-react";
+import React from "react";
 import { findStation } from "./actions";
 
 const STORAGE_KEY = "recentLocations";
@@ -143,7 +143,7 @@ export function RecentLocationsClient({
                     {location.name}
                     <button
                       aria-label={`Remove ${location.name} from recent searches`}
-                      className="ml-auto cursor-pointer rounded px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="ms-auto cursor-pointer rounded px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
                       onClick={(event) => {
                         event.stopPropagation();
                         removeRecentLocation(location.name);

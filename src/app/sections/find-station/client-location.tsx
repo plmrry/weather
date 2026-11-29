@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
 import { Button } from "@base-ui/react/button";
 import { useRouter } from "next/navigation";
+import React from "react";
 import { getLocation } from "./actions";
 
 export function ClientLocation({

@@ -1,5 +1,5 @@
-import React from "react";
 import { LoaderCircle, RadioTower } from "lucide-react";
+import React from "react";
 import { fetchStationData } from "../fetch-station-data";
 import { LastUpdated } from "../last-updated";
 import { Section } from "../section";
@@ -63,7 +63,7 @@ async function CurrentStationRendered({
           <dd className="font-medium text-foreground">
             {station ? station.stationName : "—"}
             {station ? (
-              <span className="ml-2 font-mono text-xs text-muted-foreground">
+              <span className="ms-2 font-mono text-xs text-muted-foreground">
                 {station.stationId}
               </span>
             ) : null}

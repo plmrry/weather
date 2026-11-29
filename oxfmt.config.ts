@@ -1,6 +1,24 @@
 import { defineConfig } from "oxfmt";
 
 export default defineConfig({
+  overrides: [
+    {
+      excludes: ["**/*.json", "**/*.jsonc"],
+      files: [
+        "**/*.cjs",
+        "**/*.cts",
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.mjs",
+        "**/*.mts",
+        "**/*.ts",
+        "**/*.tsx",
+      ],
+      options: {
+        trailingComma: "all",
+      },
+    },
+  ],
   printWidth: 80,
   sortImports: {
     groups: [
@@ -26,22 +44,4 @@ export default defineConfig({
   },
   tabWidth: 2,
   trailingComma: "none",
-  overrides: [
-    {
-      excludes: ["**/*.json", "**/*.jsonc"],
-      files: [
-        "**/*.cjs",
-        "**/*.cts",
-        "**/*.js",
-        "**/*.jsx",
-        "**/*.mjs",
-        "**/*.mts",
-        "**/*.ts",
-        "**/*.tsx",
-      ],
-      options: {
-        trailingComma: "all",
-      },
-    },
-  ],
 });

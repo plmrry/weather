@@ -1,7 +1,7 @@
-import React from "react";
 import * as d3 from "d3";
 import * as GeoJSON from "geojson";
 import { cacheLife, cacheTag, io } from "next/cache";
+import React from "react";
 import * as topoJSON from "topojson-client";
 import { LoadingSpinner } from "#/app/loading-spinner";
 import {

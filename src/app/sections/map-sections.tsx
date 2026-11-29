@@ -1,5 +1,5 @@
-import React from "react";
 import { Map as MapIcon } from "lucide-react";
+import React from "react";
 import { MapCountries } from "#/app/map-layers/map-countries";
 import { MapRoads } from "#/app/map-layers/map-roads";
 import { MapStates } from "#/app/map-layers/map-states";

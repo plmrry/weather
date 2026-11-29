@@ -1,5 +1,5 @@
-import React from "react";
 import { FileText } from "lucide-react";
+import React from "react";
 import { fetchForecast } from "../fetch-forecast";
 import { LastUpdated } from "../last-updated";
 import { Section } from "../section";
@@ -56,7 +56,7 @@ async function TextForecastRendered({
           {periods.map((period) => (
             <div key={period.number}>
               <dt className="font-semibold">{period.name}</dt>
-              <dd className="mt-1 leading-relaxed text-muted-foreground">
+              <dd className="mbs-1 leading-relaxed text-muted-foreground">
                 {period.detailedForecast}
               </dd>
             </div>

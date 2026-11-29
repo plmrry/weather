@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
 import type { VariantProps } from "class-variance-authority";
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 import { cva } from "class-variance-authority";
+import React from "react";
 
 function FieldSet({ children }: { children?: React.ReactNode }) {
   return (
@@ -25,7 +25,7 @@ function FieldLegend({
 }) {
   return (
     <legend
-      className="mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base"
+      className="mbe-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base"
       data-slot="field-legend"
       data-variant={variant}
     >
@@ -54,9 +54,9 @@ const fieldVariants = cva(
     variants: {
       orientation: {
         horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mbs-px",
         responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mbs-px",
         vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
       },
     },
@@ -122,7 +122,7 @@ function FieldTitle({ children }: { children?: React.ReactNode }) {
 function FieldDescription({ children }: { children?: React.ReactNode }) {
   return (
     <p
-      className="text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance last:mt-0 nth-last-2:-mt-1 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary [[data-variant=legend]+&]:-mt-1.5"
+      className="text-start text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance last:mbs-0 nth-last-2:-mbs-1 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary [[data-variant=legend]+&]:-mbs-1.5"
       data-slot="field-description"
     >
       {children}
@@ -133,12 +133,12 @@ function FieldDescription({ children }: { children?: React.ReactNode }) {
 function FieldSeparator({ children }: { children?: React.ReactNode }) {
   return (
     <div
-      className="relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2"
+      className="relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mbe-2"
       data-content={!!children}
       data-slot="field-separator"
     >
       <SeparatorPrimitive
-        className="absolute inset-0 top-1/2 h-px w-full shrink-0 bg-border"
+        className="absolute inset-0 inset-bs-1/2 h-px w-full shrink-0 bg-border"
         orientation="horizontal"
       />
       {children && (
@@ -178,7 +178,7 @@ function FieldError({
     }
 
     return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
+      <ul className="ms-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map(
           (error, index) =>
             error?.message && <li key={index}>{error.message}</li>,
