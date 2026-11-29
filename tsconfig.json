@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "allowJs": true,
+    "checkJs": true,
     "esModuleInterop": true,
     "incremental": true,
     "isolatedModules": true,
@@ -9,6 +11,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "noEmit": true,
+    "noErrorTruncation": true,
     "paths": {
       "#/*": ["./src/*"]
     },
@@ -20,8 +23,9 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
+    "strictNullChecks": true,
     "target": "ESNext",
-    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
+    "tsBuildInfoFile": "node_modules/.tsbuildinfo",
     "types": ["node"]
   },
   "exclude": ["node_modules"],
