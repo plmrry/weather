@@ -25,9 +25,12 @@ declare module "nexrad-level-2-data" {
     getAzimuth(): number[];
     getAzimuth(scan: number): number;
     getHeader(scan: number): {
+      elevation_angle: number;
+      julian_date: number;
+      mseconds: number;
       volume?: { latitude: number; longitude: number };
     };
-    getHighresReflectivity(): HighResData[];
+    getHighresReflectivity(): (HighResData | undefined)[];
     getHighresReflectivity(scan: number): HighResData;
     listElevations(): number[];
     setElevation(elevation: number): void;

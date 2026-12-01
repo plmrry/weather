@@ -5,6 +5,7 @@ import { cacheLife, cacheTag, io } from "next/cache";
 
 export async function fetchNexradList(
   stationId?: string,
+  utcDate?: string,
 ): Promise<null | string[]> {
   "use cache: remote";
   cacheLife("minutes");
@@ -12,7 +13,9 @@ export async function fetchNexradList(
 
   await io();
 
-  const datePrefix = new Date().toISOString().slice(0, 10).replaceAll("-", "/");
+  const datePrefix = (
+    utcDate ?? new Date().toISOString().slice(0, 10)
+  ).replaceAll("-", "/");
   const url = new URL("https://unidata-nexrad-level2.s3.amazonaws.com/");
   url.search = new URLSearchParams({
     delimiter: "/",
@@ -36,3 +39,4 @@ export async function fetchNexradList(
     .map((entry) => entry.Key)
     .filter((key) => !key.endsWith("_MDM"));
 }
+export type fetchNexradList = typeof fetchNexradList;

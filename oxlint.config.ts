@@ -20,9 +20,9 @@ export default defineConfig({
         paths: [
           {
             allowImportNames: ["default"],
+            allowTypeImports: true,
             message: 'Always use `import React from "react"`.',
             name: "react",
-            allowTypeImports: true,
           },
         ],
       },

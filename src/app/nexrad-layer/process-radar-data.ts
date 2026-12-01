@@ -10,6 +10,7 @@ import {
   reflectivityQuantizeScale,
   reflectivityRange,
 } from "#/app/map-projection";
+import { getVolumeTimestamp } from "./get-volume-timestamp";
 
 const GRID_SIZE = 100;
 const CELL_SIZE = MAP_SIZE / GRID_SIZE;
@@ -33,23 +34,7 @@ export function processRadarData(
 
 function getRadarData(bytes: Uint8Array) {
   const radar = new Level2Radar(new Uint8Array(bytes));
-  const { milliseconds, modified_julian_date: day } = radar.header;
-
-  if (
-    typeof day !== "number" ||
-    !Number.isInteger(day) ||
-    day < 1 ||
-    typeof milliseconds !== "number" ||
-    !Number.isInteger(milliseconds) ||
-    milliseconds < 0 ||
-    milliseconds >= 86_401_000
-  ) {
-    throw new Error("Radar archive is missing a valid timestamp");
-  }
-
-  const timestamp = new Date(
-    (day - 1) * 86_400_000 + milliseconds,
-  ).toISOString();
+  const timestamp = getVolumeTimestamp(radar.header);
 
   const elevations = radar.listElevations();
 
@@ -86,7 +71,7 @@ function parseRadarData({
 }: {
   azimuths: number[];
   mapCoordinates: [number, number];
-  reflectivity: HighResData[];
+  reflectivity: (HighResData | undefined)[];
   stationCoordinates: [number, number];
 }) {
   if (azimuths.length !== reflectivity.length) {
