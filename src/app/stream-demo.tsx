@@ -6,6 +6,7 @@ import { StreamRecord } from "./api/stream/record";
 
 const CHART_SIZE = 720;
 const PROFILE_HEIGHT = 360;
+const POINT_OPACITY = 0.8;
 const PLOT_CENTER = CHART_SIZE / 2;
 const PLOT_RADIUS_FRACTION = 0.45;
 const PLOT_RADIUS = CHART_SIZE * PLOT_RADIUS_FRACTION;
@@ -49,7 +50,7 @@ function SweepChart(props: {
     context.clearRect(0, 0, CHART_SIZE, CHART_SIZE);
     context.globalAlpha = 0.25;
     context.drawImage(rings, 0, 0);
-    context.globalAlpha = 1;
+    context.globalAlpha = POINT_OPACITY;
     context.drawImage(points, 0, 0);
   }, [points, revision, rings]);
 
@@ -106,7 +107,7 @@ function SweepChart(props: {
   );
 }
 
-function SouthFacingChart(props: {
+function NorthFacingChart(props: {
   maxHeightKm: number;
   maxRangeKm: number;
   points: HTMLCanvasElement;
@@ -119,13 +120,14 @@ function SouthFacingChart(props: {
     const context = canvas.current?.getContext("2d");
     if (!context) return;
     context.clearRect(0, 0, CHART_SIZE, PROFILE_HEIGHT);
+    context.globalAlpha = POINT_OPACITY;
     context.drawImage(points, 0, 0);
   }, [points, revision]);
 
   return (
     <figure className="grid min-w-0 gap-1.5">
       <figcaption className="text-sm font-medium">
-        Looking south · Sweeps 1–8
+        Looking north · Sweeps 1–8
       </figcaption>
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>Estimated height above radar</span>
@@ -141,7 +143,7 @@ function SouthFacingChart(props: {
           className="absolute inset-y-0 inset-s-1/2 border-s border-slate-700"
         />
         <canvas
-          aria-label="South-facing radar profile. West is left, east is right, and height increases upward from the radar at bottom center."
+          aria-label="Radar profile looking north. West is left, east is right, and height increases upward from the radar at bottom center."
           className="relative block w-full"
           height={PROFILE_HEIGHT}
           ref={canvas}
@@ -446,7 +448,7 @@ export function StreamDemo() {
                 revision={completed}
                 rings={layers.rings}
               />
-              <SouthFacingChart
+              <NorthFacingChart
                 maxHeightKm={volume.maxPlottedHeightKm}
                 maxRangeKm={volume.maxRangeKm}
                 points={layers.profile}
