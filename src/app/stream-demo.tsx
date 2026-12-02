@@ -195,6 +195,7 @@ async function* readRecords(
 
 export function StreamDemo() {
   const [completed, setCompleted] = React.useState(0);
+  const [receivedRadials, setReceivedRadials] = React.useState(0);
   const [receivedBytes, setReceivedBytes] = React.useState(0);
   const [volume, setVolume] =
     React.useState<Extract<StreamRecord, { type: "volume" }>>();
@@ -214,6 +215,7 @@ export function StreamDemo() {
 
   async function fetchStream() {
     setCompleted(0);
+    setReceivedRadials(0);
     setReceivedBytes(0);
     setVolume(undefined);
     setLayers(undefined);
@@ -239,7 +241,15 @@ export function StreamDemo() {
       let total: number | undefined;
       let count = 0;
       let radials = 0;
-      let lastUpdate = 0;
+      let lastUpdate = -Infinity;
+      function publishProgress(force = false) {
+        const now = performance.now();
+        if (force || now - lastUpdate >= 125) {
+          lastUpdate = now;
+          setCompleted(count);
+          setReceivedRadials(radials);
+        }
+      }
       let maxRangeKm = 1;
       let maxHeightKm = 1;
       let lastAzimuth: number | undefined;
@@ -277,6 +287,7 @@ export function StreamDemo() {
         if (total === undefined) throw new Error("Missing radar volume.");
         if (record.type === "radial") {
           radials += 1;
+          publishProgress();
           continue;
         }
 
@@ -331,16 +342,12 @@ export function StreamDemo() {
           }
         }
 
-        const now = performance.now();
-        if (count === 1 || now - lastUpdate >= 125) {
-          lastUpdate = now;
-          setCompleted(count);
-        }
+        publishProgress(count === 1);
       }
 
       if (count !== total) throw new Error("Incomplete radar volume.");
       console.info("Radar stream complete", { gates: count, radials });
-      setCompleted(count);
+      publishProgress(true);
       setStatus("done");
     } catch {
       setStatus("error");
@@ -382,6 +389,8 @@ export function StreamDemo() {
               `Received all ${completed.toLocaleString()} reflectivity gates.`}
           </p>
           <p className="text-sm">
+            {receivedRadials.toLocaleString()}{" "}
+            {receivedRadials === 1 ? "radial" : "radials"} received ·{" "}
             {(receivedBytes / 1_000_000).toFixed(2)} MB received
           </p>
           {volume && (
