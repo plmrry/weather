@@ -4,9 +4,9 @@ import { MapCountries } from "#/app/map-layers/map-countries";
 import { MapRoads } from "#/app/map-layers/map-roads";
 import { MapStates } from "#/app/map-layers/map-states";
 import { getCoordinates } from "#/app/sections/find-station/geocode";
-import { NexradFrame } from "../nexrad-layer/nexrad-frame";
-import { NexradTimestamp } from "../nexrad-layer/nexrad-timestamp";
-import { MapSection } from "./map-section";
+import { NexradFrame } from "./nexrad-layer/nexrad-frame";
+import { NexradTimestamp } from "./nexrad-layer/nexrad-timestamp";
+import { MapSection } from "./sections/map-section";
 
 const otherLocations = [
   "Anchorage, Alaska",
