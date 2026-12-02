@@ -1,5 +1,5 @@
 import Level2Radar from "nexrad-level-2-data";
-import type { StreamRecord } from "./record";
+import { MIN_REFLECTIVITY_DBZ, type StreamRecord } from "./record";
 import { fetchNexradFile } from "../../nexrad-layer/fetch-nexrad-file";
 import { fetchNexradList } from "../../nexrad-layer/fetch-nexrad-list";
 import {
@@ -40,23 +40,30 @@ export async function* streamRadar(
       if (radialMs !== undefined && radialMs >= startMs) {
         endMs = Math.max(endMs ?? radialMs, radialMs);
       }
+      const radialReflectivity = reflectivity[radialIndex];
       return {
         azimuthDegrees,
         elevationDegrees: header.elevation_angle,
+        gateCount:
+          radialReflectivity?.moment_data.filter(
+            (dbz) => dbz !== null && dbz >= MIN_REFLECTIVITY_DBZ,
+          ).length ?? 0,
         radialIndex,
-        reflectivity: reflectivity[radialIndex],
+        reflectivity: radialReflectivity,
       };
     });
     return { elevation, radials };
   });
 
   let total = 0;
+  let hasReflectivity = false;
   let maxRangeKm = 0;
   let maxPlottedHeightKm = 0;
   for (const { elevation, radials } of sweeps) {
-    for (const { elevationDegrees, reflectivity } of radials) {
+    for (const { elevationDegrees, gateCount, reflectivity } of radials) {
       if (!reflectivity?.moment_data.length) continue;
-      total += reflectivity.moment_data.length;
+      hasReflectivity = true;
+      total += gateCount;
       const farthestGateKm =
         reflectivity.first_gate +
         (reflectivity.moment_data.length - 1) * reflectivity.gate_size;
@@ -72,7 +79,7 @@ export async function* streamRadar(
       }
     }
   }
-  if (!total)
+  if (!hasReflectivity)
     throw new Error("The Level II volume contains no reflectivity gates.");
 
   yield {
@@ -95,6 +102,7 @@ export async function* streamRadar(
     for (const {
       azimuthDegrees,
       elevationDegrees,
+      gateCount,
       radialIndex,
       reflectivity,
     } of radials) {
@@ -107,7 +115,7 @@ export async function* streamRadar(
       };
       yield {
         ...position,
-        gateCount: reflectivity?.moment_data.length ?? 0,
+        gateCount,
         type: "radial",
       };
 
@@ -116,6 +124,11 @@ export async function* streamRadar(
         gateIndex,
         reflectivityDbz,
       ] of reflectivity.moment_data.entries()) {
+        if (
+          reflectivityDbz === null ||
+          !(reflectivityDbz >= MIN_REFLECTIVITY_DBZ)
+        )
+          continue;
         yield {
           ...position,
           gateIndex,

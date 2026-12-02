@@ -2,7 +2,7 @@
 
 import React from "react";
 import { getBeamHeight } from "./api/stream/get-beam-height";
-import { StreamRecord } from "./api/stream/record";
+import { MIN_REFLECTIVITY_DBZ, StreamRecord } from "./api/stream/record";
 
 const CHART_SIZE = 720;
 const PROFILE_HEIGHT = 360;
@@ -21,9 +21,6 @@ const SCAN_TIME_FORMAT = new Intl.DateTimeFormat(undefined, {
   year: "numeric",
 });
 const REFLECTIVITY_COLORS = [
-  [70, 110, 186],
-  [62, 177, 219],
-  [68, 205, 147],
   [179, 222, 100],
   [252, 216, 98],
   [247, 145, 64],
@@ -298,7 +295,7 @@ export function StreamDemo() {
           throw new Error("Unexpected extra reflectivity gate.");
 
         const dbz = record.reflectivityDbz;
-        if (record.elevation >= 1 && record.elevation <= 8 && dbz !== null) {
+        if (record.elevation >= 1 && record.elevation <= 8) {
           if (lastAzimuth !== record.azimuthDegrees) {
             lastAzimuth = record.azimuthDegrees;
             const angle = (lastAzimuth * Math.PI) / 180;
@@ -308,12 +305,9 @@ export function StreamDemo() {
             Math.max(0, Math.min(1, record.rangeKm / maxRangeKm)) * PLOT_RADIUS;
           const x = Math.round(PLOT_CENTER + direction[0] * radius);
           const y = Math.round(PLOT_CENTER + direction[1] * radius);
-          const colorIndex = Math.max(
-            0,
-            Math.min(
-              REFLECTIVITY_STYLES.length - 1,
-              Math.floor((dbz + 20) / 10),
-            ),
+          const colorIndex = Math.min(
+            REFLECTIVITY_STYLES.length - 1,
+            Math.floor((dbz - MIN_REFLECTIVITY_DBZ) / 10),
           );
           const color = REFLECTIVITY_STYLES[colorIndex];
           const tiltRadius = 2 + Math.max(0, record.elevationDegrees) * 4;
@@ -376,8 +370,8 @@ export function StreamDemo() {
           <progress
             aria-label="Stream progress"
             className="w-full max-w-xs"
-            max={volume?.total}
-            value={volume ? completed : undefined}
+            max={volume ? Math.max(1, volume.total) : undefined}
+            value={volume && (volume.total === 0 ? Number(status === "done") : completed)}
           />
           <p className="text-sm" role="status">
             {status === "error" && "The stream failed. You can try again."}
@@ -429,17 +423,14 @@ export function StreamDemo() {
             <div className="grid w-full gap-5">
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 <span>Reflectivity (dBZ)</span>
-                {REFLECTIVITY_COLORS.map(([red, green, blue], index) => (
+                {REFLECTIVITY_STYLES.map((color, index) => (
                   <span
                     className="rounded px-1.5 py-0.5 text-slate-950"
-                    key={red}
-                    style={{ backgroundColor: `rgb(${red} ${green} ${blue})` }}
+                    key={color}
+                    style={{ backgroundColor: color }}
                   >
-                    {index === 0
-                      ? "<−10"
-                      : index === REFLECTIVITY_COLORS.length - 1
-                        ? "50+"
-                        : index * 10 - 20}
+                    {MIN_REFLECTIVITY_DBZ + index * 10}
+                    {index === REFLECTIVITY_STYLES.length - 1 ? "+" : ""}
                   </span>
                 ))}
               </div>
