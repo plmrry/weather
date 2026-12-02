@@ -393,7 +393,11 @@ export function StreamDemo() {
           <p className="text-sm">
             {receivedRadials.toLocaleString()}{" "}
             {receivedRadials === 1 ? "radial" : "radials"} received ·{" "}
-            {(receivedBytes / 1_000_000).toFixed(2)} MB received
+            {(receivedBytes / 1_000_000).toLocaleString("en-US", {
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 2,
+            })}{" "}
+            MB received
           </p>
           {volume && (
             <div className="grid gap-1 text-xs">
