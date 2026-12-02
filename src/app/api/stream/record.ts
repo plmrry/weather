@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const MIN_REFLECTIVITY_DBZ = 10;
+
 const azimuthFields = {
   azimuthDegrees: z.number(),
   elevation: z.number(),
@@ -19,7 +21,7 @@ export const StreamRecord = z.discriminatedUnion("type", [
     maxRangeKm: z.number().positive(),
     station: z.literal("KOKX"),
     timestamp: z.iso.datetime(),
-    total: z.number().int().positive(),
+    total: z.number().int().nonnegative(),
     type: z.literal("volume"),
   }),
   z.object({
@@ -31,7 +33,7 @@ export const StreamRecord = z.discriminatedUnion("type", [
     ...azimuthFields,
     gateIndex: z.number().int().nonnegative(),
     rangeKm: z.number(),
-    reflectivityDbz: z.number().nullable(),
+    reflectivityDbz: z.number().min(MIN_REFLECTIVITY_DBZ),
     type: z.literal("gate"),
   }),
 ]);
