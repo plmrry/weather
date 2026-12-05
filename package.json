@@ -1,5 +1,5 @@
 {
-  "name": "my-project",
+  "name": "weather",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -65,9 +65,29 @@
     "turbo": "latest",
     "typescript": "latest"
   },
+  "devEngines": {
+    "cpu": {
+      "name": "arm64"
+    },
+    "os": {
+      "name": "darwin",
+      "version": "27.x",
+      "onFail": "ignore"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.x",
+      "onFail": "warn"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "warn"
+    }
+  },
   "engines": {
     "node": "26.x",
     "pnpm": "12.x"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.26.0"
 }
