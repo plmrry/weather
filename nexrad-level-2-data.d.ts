@@ -15,6 +15,14 @@ declare module "nexrad-level-2-data" {
     spare: Uint8Array;
   }
 
+  interface MessageHeader {
+    azimuth: number;
+    elevation_angle: number;
+    julian_date: number;
+    mseconds: number;
+    volume?: { latitude: number; longitude: number };
+  }
+
   export default class Level2Radar {
     data: unknown[];
     hasGaps: boolean;
@@ -24,12 +32,8 @@ declare module "nexrad-level-2-data" {
     constructor(file: Uint8Array);
     getAzimuth(): number[];
     getAzimuth(scan: number): number;
-    getHeader(scan: number): {
-      elevation_angle: number;
-      julian_date: number;
-      mseconds: number;
-      volume?: { latitude: number; longitude: number };
-    };
+    getHeader(): MessageHeader[];
+    getHeader(scan: number): MessageHeader;
     getHighresReflectivity(): (HighResData | undefined)[];
     getHighresReflectivity(scan: number): HighResData;
     listElevations(): number[];

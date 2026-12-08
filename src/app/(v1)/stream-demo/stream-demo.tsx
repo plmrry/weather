@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { readNdjson } from "#/read-ndjson";
 import { getBeamHeight } from "./get-beam-height";
 import { MIN_REFLECTIVITY_DBZ, StreamRecord } from "./record";
 
@@ -168,28 +169,18 @@ async function* readRecords(
   body: ReadableStream<Uint8Array<ArrayBuffer>>,
   onBytes: (bytes: number) => void,
 ): AsyncGenerator<StreamRecord> {
-  let pending = "";
-  const decoded = body
-    .pipeThrough(
-      new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
-        transform(chunk, controller) {
-          onBytes(chunk.byteLength);
-          controller.enqueue(chunk);
-        },
-      }),
-    )
-    .pipeThrough(new TextDecoderStream());
+  const counted = body.pipeThrough(
+    new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+      transform(chunk, controller) {
+        onBytes(chunk.byteLength);
+        controller.enqueue(chunk);
+      },
+    }),
+  );
 
-  for await (const chunk of decoded) {
-    const lines = (pending + chunk).split("\n");
-    pending = lines.pop() ?? "";
-
-    for (const line of lines) {
-      yield StreamRecord.parse(JSON.parse(line));
-    }
+  for await (const record of readNdjson(counted)) {
+    yield StreamRecord.parse(record);
   }
-
-  if (pending) throw new Error("Incomplete NDJSON record.");
 }
 
 export function StreamDemo() {

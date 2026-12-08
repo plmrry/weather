@@ -4,16 +4,44 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import React from "react";
 
-function useStream(stream: ReadableStream<any> | undefined) {
-  const [chunks, setChunks] = React.useState<any[]>([]);
-
+function useReadStream() {
+  const [lines, setLines] = React.useState<any[]>([]);
   const readStream = React.useCallback(async (stream: ReadableStream) => {
     if (stream.locked) return;
 
-    for await (const chunk of stream) {
-      setChunks((chunks) => [...chunks, chunk]);
+    const piped = stream.pipeThrough(new TextDecoderStream());
+
+    for await (const chunk of piped) {
+      const lines = chunk.split("\n").filter(Boolean);
+      for (const line of lines) {
+        setLines((lines) => [...lines, line]);
+      }
     }
   }, []);
+  return {
+    lines,
+    readStream,
+  };
+}
+
+function useStream(stream: ReadableStream<any> | undefined) {
+  const [chunks, setChunks] = React.useState<any[]>([]);
+
+  const readStream = React.useCallback(
+    async (stream: ReadableStream) => {
+      if (stream.locked) return;
+
+      const piped = stream.pipeThrough(new TextDecoderStream());
+
+      for await (const chunk of piped) {
+        const lines = chunk.split("\n").filter(Boolean);
+        for (const line of lines) {
+          setChunks((chunks) => [...chunks, JSON.parse(line)]);
+        }
+      }
+    },
+    [stream],
+  );
 
   React.useEffect(() => {
     if (stream) void readStream(stream);
@@ -65,9 +93,41 @@ export function NexradListClient(props: { stream: ReadableStream<any> }) {
 export type NexradListClient = typeof NexradListClient;
 
 export function NexradFileClient() {
+  const key = useSearchParams().get("key");
+
+  const fetchStream = React.useCallback(async () => {
+    if (!key) return undefined;
+    const url = `/v2/radials/${key}`;
+    console.log("url", url);
+    const request = await fetch(url);
+    if (!request.body) return undefined;
+    return request.body;
+  }, [key]);
+
+  const { lines, readStream } = useReadStream();
+
+  React.useEffect(() => {
+    void fetchStream().then((stream) => {
+      if (stream) void readStream(stream);
+    });
+  }, [fetchStream, key, readStream]);
+
   return (
-    <>
-      <div>Chunks</div>
-    </>
+    <div className="w-[calc(100dvw-2rem)] max-w-3xl space-y-3">
+      <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
+        {key}
+      </div>
+      <ElevationChart lines={lines} />
+    </div>
+  );
+}
+
+function ElevationChart(props: { lines: string[] }) {
+  return (
+    <div>
+      {props.lines.map((line, index) => (
+        <div key={index}>{line}</div>
+      ))}
+    </div>
   );
 }
