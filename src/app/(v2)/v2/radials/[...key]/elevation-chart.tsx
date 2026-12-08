@@ -101,10 +101,8 @@ export function ElevationChart() {
     const decoded = stream.pipeThrough(new TextDecoderStream());
 
     for await (const chunks of decoded) {
-      const frame = Promise.withResolvers<void>();
-
       requestAnimationFrame(() => {
-        React.startTransition(() => {
+        React.startTransition(async () => {
           const lines = chunks.split("\n");
           const parsed: {
             azimuth: null | number;
@@ -120,12 +118,10 @@ export function ElevationChart() {
               parsed.push(parsedLine);
             } catch {}
           }
+          await new Promise<void>((resolve) => setTimeout(resolve, 10));
           setData((data) => [...data, ...parsed]);
-          frame.resolve();
         });
       });
-
-      await frame.promise;
     }
   }, []);
 
@@ -162,10 +158,10 @@ export function ElevationChart() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
         >
-          {xTicks.map((tick) => (
+          {xTicks.map((tick, index) => (
             <div
               className="absolute inset-y-0 w-px bg-border"
-              key={tick.toString()}
+              key={tick.toString() + index.toString()}
               style={{ insetInlineStart: `${xScale(tick)}%` }}
             >
               <div className="absolute inset-s-0 inset-bs-full mbs-2 -translate-x-1/2 whitespace-nowrap @max-md:data-compact-hidden:hidden">
