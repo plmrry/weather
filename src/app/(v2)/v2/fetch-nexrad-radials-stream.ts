@@ -4,8 +4,10 @@ import { getRadarTimestamp } from "#/get-radar-timestamp";
 
 export type NexradElevations = {
   azimuth: null | number;
+  gateIndex: number;
   radialElevation: null | number;
   radialIndex: number;
+  reflectivity: number;
   sweepIndex: number;
   timestamp: null | number;
 }[];
@@ -32,14 +34,16 @@ export async function fetchNexradRadialsStream({
 
   const radar = new Level2Radar(uInt8Array);
 
-  const generator = getRadials(radar);
+  const reflectivities = radar.getHighresReflectivity();
+
+  const generator = getRadials(radar, reflectivities);
 
   const stream = ReadableStream.from(generator);
 
   return stream as ReadableStream<string>;
 }
 
-async function* getRadials(radar: Level2Radar) {
+async function* getRadials(radar: Level2Radar, reflectivities: any[]) {
   for (const sweepIndex of radar.listElevations()) {
     radar.setElevation(sweepIndex);
 
@@ -49,16 +53,26 @@ async function* getRadials(radar: Level2Radar) {
 
     for (const [radialIndex, header] of entries) {
       const { azimuth, elevation_angle: elevation } = header;
-      yield (
-        JSON.stringify({
-          azimuth: Number.isFinite(azimuth) ? azimuth : null,
-          radialElevation: Number.isFinite(elevation) ? elevation : null,
-          radialIndex,
-          sweepIndex,
-          timestamp:
-            getRadarTimestamp(header.julian_date, header.mseconds) ?? null,
-        }) + "\n"
-      );
+
+      const radialData = reflectivities[radialIndex];
+
+      for (const [
+        gateIndex,
+        reflectivity,
+      ] of radialData.moment_data.entries()) {
+        yield (
+          JSON.stringify({
+            azimuth: Number.isFinite(azimuth) ? azimuth : null,
+            gateIndex,
+            radialElevation: Number.isFinite(elevation) ? elevation : null,
+            radialIndex,
+            reflectivity,
+            sweepIndex,
+            timestamp:
+              getRadarTimestamp(header.julian_date, header.mseconds) ?? null,
+          }) + "\n"
+        );
+      }
     }
   }
 }

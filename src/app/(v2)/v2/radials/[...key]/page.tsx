@@ -1,9 +1,9 @@
 import React from "react";
+import { fetchNexradRadialsStream } from "#/app/(v2)/v2/fetch-nexrad-radials-stream";
 import { ElevationChart } from "./elevation-chart";
-import { fetchNexradRadialsStream } from "./fetch-nexrad-radials-stream";
 
 export default async function NexradRadialsPage(
-  props: PageProps<"/v2/[...key]">,
+  props: PageProps<"/v2/radials/[...key]">,
 ) {
   return (
     <div>
@@ -21,17 +21,13 @@ async function NexradFile(props: { params: Promise<{ key: string[] }> }) {
 
   const fileKey = key.join("/");
 
-  const streamPromise = fetchNexradRadialsStream({
-    fileKey,
-  });
-
   return (
     <div className="w-[calc(100dvw-2rem)] max-w-3xl space-y-3">
       <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
         {fileKey}
       </div>
       <React.Suspense fallback={<ElevationChart />}>
-        <ElevationChart streamPromise={streamPromise as Promise<any>} />
+        <ElevationChart />
       </React.Suspense>
     </div>
   );

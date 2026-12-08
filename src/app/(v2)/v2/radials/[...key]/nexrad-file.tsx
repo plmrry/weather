@@ -1,5 +1,5 @@
 import * as d3 from "d3";
-import { fetchNexradRadialsStream } from "./fetch-nexrad-radials-stream";
+import { fetchNexradRadialsStream } from "#/app/(v2)/v2/fetch-nexrad-radials-stream";
 
 export async function NexradFile(props: { fileKey?: string }) {
   const streamPromise = fetchNexradRadialsStream({
