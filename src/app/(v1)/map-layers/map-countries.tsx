@@ -3,12 +3,12 @@ import * as GeoJSON from "geojson";
 import { cacheLife, cacheTag, io } from "next/cache";
 import React from "react";
 import * as topoJSON from "topojson-client";
-import { LoadingSpinner } from "#/app/loading-spinner";
+import { LoadingSpinner } from "#/app/(v1)/loading-spinner";
 import {
   getSatelliteProjection,
   getVisibleFeatures,
-} from "#/app/map-projection";
-import { MapSvg } from "#/app/map-svg";
+} from "#/app/(v1)/map-projection";
+import { MapSvg } from "#/app/(v1)/map-svg";
 
 const COUNTRY_BOUNDARIES_URL =
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";

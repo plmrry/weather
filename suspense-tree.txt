@@ -216,4 +216,4 @@ The main tree shows the coordinate-selected route. On / without params, MapCount
 Other Locations always supplies coordinate promises. MapRoads and NexradTimestamp retain their boundaries even without params; their inner components may return null.
 Section, SectionRoot, SectionHeader, SectionTitle, and SectionBody do not add Suspense boundaries.
 No loading.tsx files currently add route-level boundaries.
-Source: src/app/sections/{find-station/find-station,current-station,map-sections,map-section,text-forecast}.tsx; src/app/map-layers/{map-countries,map-states,map-roads}.tsx; src/app/nexrad-layer/{nexrad-frame,nexrad-timestamp}.tsx.
+Source: src/app/(v1)/map-sections.tsx; src/app/(v1)/sections/{find-station/find-station,current-station,map-section,text-forecast}.tsx; src/app/(v1)/map-layers/{map-countries,map-states,map-roads}.tsx; src/app/(v1)/nexrad-layer/{nexrad-frame,nexrad-timestamp}.tsx.

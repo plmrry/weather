@@ -1,5 +1,5 @@
 import React from "react";
-import { Section } from "#/app/section";
+import { Section } from "#/app/(v1)/section";
 
 export function MapSection({
   icon,

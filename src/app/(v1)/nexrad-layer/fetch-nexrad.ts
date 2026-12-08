@@ -1,7 +1,7 @@
 "use server";
 
 import { cacheLife, cacheTag, io } from "next/cache";
-import { fetchStationData } from "#/app/fetch-station-data";
+import { fetchStationData } from "#/app/(v1)/fetch-station-data";
 import { fetchNexradFile } from "./fetch-nexrad-file";
 import { fetchNexradList } from "./fetch-nexrad-list";
 import { processRadarData } from "./process-radar-data";

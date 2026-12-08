@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import React from "react";
-import { Field, FieldGroup, FieldSeparator } from "#/app/field";
-import { Section } from "#/app/section";
+import { Field, FieldGroup, FieldSeparator } from "#/app/(v1)/field";
+import { Section } from "#/app/(v1)/section";
 import { ClientLocation } from "./client-location";
 import { FindStationForm } from "./find-station-form";
 import { RecentLocations } from "./recent-locations";

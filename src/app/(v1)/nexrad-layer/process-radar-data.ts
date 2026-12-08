@@ -9,7 +9,7 @@ import {
   reflectivityDomain,
   reflectivityQuantizeScale,
   reflectivityRange,
-} from "#/app/map-projection";
+} from "#/app/(v1)/map-projection";
 import { getVolumeTimestamp } from "./get-volume-timestamp";
 
 const GRID_SIZE = 100;

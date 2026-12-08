@@ -1,12 +1,12 @@
 import { Map as MapIcon } from "lucide-react";
 import React from "react";
-import { MapCountries } from "#/app/map-layers/map-countries";
-import { MapRoads } from "#/app/map-layers/map-roads";
-import { MapStates } from "#/app/map-layers/map-states";
-import { NexradFrame } from "#/app/nexrad-layer/nexrad-frame";
-import { NexradTimestamp } from "#/app/nexrad-layer/nexrad-timestamp";
-import { getCoordinates } from "#/app/sections/find-station/geocode";
-import { MapSection } from "#/app/sections/map-section";
+import { MapCountries } from "#/app/(v1)/map-layers/map-countries";
+import { MapRoads } from "#/app/(v1)/map-layers/map-roads";
+import { MapStates } from "#/app/(v1)/map-layers/map-states";
+import { NexradFrame } from "#/app/(v1)/nexrad-layer/nexrad-frame";
+import { NexradTimestamp } from "#/app/(v1)/nexrad-layer/nexrad-timestamp";
+import { getCoordinates } from "#/app/(v1)/sections/find-station/geocode";
+import { MapSection } from "#/app/(v1)/sections/map-section";
 
 const otherLocations = [
   "Anchorage, Alaska",

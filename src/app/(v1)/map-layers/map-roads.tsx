@@ -2,10 +2,13 @@ import * as d3 from "d3";
 import * as GeoJSON from "geojson";
 import { cacheLife, cacheTag, io } from "next/cache";
 import React from "react";
-import type { MapBounds } from "#/app/map-projection";
-import { LoadingSpinner } from "#/app/loading-spinner";
-import { getMapBounds, getSatelliteProjection } from "#/app/map-projection";
-import { MapSvg } from "#/app/map-svg";
+import type { MapBounds } from "#/app/(v1)/map-projection";
+import { LoadingSpinner } from "#/app/(v1)/loading-spinner";
+import {
+  getMapBounds,
+  getSatelliteProjection,
+} from "#/app/(v1)/map-projection";
+import { MapSvg } from "#/app/(v1)/map-svg";
 
 const PRIMARY_ROADS_URL =
   "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/1/query";

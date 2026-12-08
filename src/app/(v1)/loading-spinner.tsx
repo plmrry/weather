@@ -1,6 +1,6 @@
 import React from "react";
-import { MAP_SIZE } from "#/app/map-projection";
-import { MapSvg } from "#/app/map-svg";
+import { MAP_SIZE } from "#/app/(v1)/map-projection";
+import { MapSvg } from "#/app/(v1)/map-svg";
 
 export function LoadingSpinner(): React.JSX.Element {
   return (

@@ -1,6 +1,6 @@
 import React from "react";
-import { LoadingSpinner } from "#/app/loading-spinner";
-import { MapSvg } from "#/app/map-svg";
+import { LoadingSpinner } from "#/app/(v1)/loading-spinner";
+import { MapSvg } from "#/app/(v1)/map-svg";
 import { fetchNexradData } from "./fetch-nexrad";
 
 export function NexradFrame({

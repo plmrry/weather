@@ -1,5 +1,5 @@
 import React from "react";
-import { LastUpdated } from "#/app/last-updated";
+import { LastUpdated } from "#/app/(v1)/last-updated";
 import { fetchNexradData } from "./fetch-nexrad";
 
 export function NexradTimestamp(

@@ -1,5 +1,5 @@
 import React from "react";
-import { MAP_SIZE } from "#/app/map-projection";
+import { MAP_SIZE } from "#/app/(v1)/map-projection";
 
 export function MapSvg({
   children,
