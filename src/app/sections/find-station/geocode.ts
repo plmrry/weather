@@ -1,7 +1,7 @@
 import { generateText, jsonSchema, Output } from "ai";
 import { cacheLife, cacheTag } from "next/cache";
 
-const MODEL = "google/gemini-3.5-flash-lite";
+const MODEL = "deepseek/deepseek-v4.1-flash";
 
 const coordinatesSchema = jsonSchema<{
   latitude: string;
