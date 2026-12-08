@@ -85,15 +85,15 @@ export function ElevationChart() {
     }[]
   >([]);
 
-  const xExtent = d3.extent(data, xAccessor) as [Date, Date];
+  // const xExtent = d3.extent(data, xAccessor) as [Date, Date];
 
-  const xDomain = xExtent;
+  // const xDomain = xExtent;
 
-  const xScale = d3.scaleUtc(xDomain, xRange).nice(xNumTicks);
+  // const xScale = d3.scaleUtc(xDomain, xRange).nice(xNumTicks);
 
-  const xTicks = xScale.ticks(xNumTicks);
+  // const xTicks = xScale.ticks(xNumTicks);
 
-  const xTickFormat = xScale.tickFormat(xNumTicks, "%H:%M:%S");
+  // const xTickFormat = xScale.tickFormat(xNumTicks, "%H:%M:%S");
 
   const readStream = React.useCallback(async (stream: ReadableStream) => {
     if (stream.locked) return;
@@ -101,25 +101,27 @@ export function ElevationChart() {
     const decoded = stream.pipeThrough(new TextDecoderStream());
 
     for await (const chunks of decoded) {
-      requestAnimationFrame(() => {
-        React.startTransition(async () => {
-          const lines = chunks.split("\n");
-          const parsed: {
-            azimuth: null | number;
-            gateIndex: number;
-            radialElevation: number;
-            radialIndex: number;
-            sweepIndex: number;
-            timestamp: number;
-          }[] = [];
-          for (const line of lines) {
-            try {
-              const parsedLine = JSON.parse(line as any);
-              parsed.push(parsedLine);
-            } catch {}
-          }
-          await new Promise<void>((resolve) => setTimeout(resolve, 10));
-          setData((data) => [...data, ...parsed]);
+      const lines = chunks.split("\n");
+      let parsed: {
+        azimuth: null | number;
+        gateIndex: number;
+        radialElevation: number;
+        radialIndex: number;
+        sweepIndex: number;
+        timestamp: number;
+      }[] = [];
+      for (const line of lines) {
+        try {
+          const parsedLine = JSON.parse(line as any);
+          parsed.push(parsedLine);
+        } catch {}
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+      queueMicrotask(async () => {
+        React.startTransition(() => {
+          const batch = [...parsed];
+          setData((data) => [...data, ...batch]);
+          parsed = [];
         });
       });
     }
@@ -158,7 +160,7 @@ export function ElevationChart() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
         >
-          {xTicks.map((tick, index) => (
+          {/* {xTicks.map((tick, index) => (
             <div
               className="absolute inset-y-0 w-px bg-border"
               key={tick.toString() + index.toString()}
@@ -168,7 +170,7 @@ export function ElevationChart() {
                 {xTickFormat(tick)}
               </div>
             </div>
-          ))}
+          ))} */}
         </div>
         <div
           aria-hidden="true"
@@ -176,16 +178,7 @@ export function ElevationChart() {
         >
           Time (UTC)
         </div>
-        {data.map((point, index) => (
-          <div
-            className="absolute size-1 -translate-x-1/2 translate-y-1/2 rounded-full bg-primary"
-            key={index}
-            style={{
-              insetBlockStart: `${yScale(yAccessor(point))}%`,
-              insetInlineStart: `${xScale(xAccessor(point))}%`,
-            }}
-          />
-        ))}
+        <canvas></canvas>
       </div>
     </figure>
   );
@@ -206,6 +199,7 @@ export function ElevationChart() {
       >
         FETCH
       </button>
+      <div>DATA: {data.length}</div>
       {elevationFigure}
       <RadialDegreeChart radials={data} />
     </>
@@ -218,97 +212,46 @@ export function RadialDegreeChart(props: {
     "azimuth" | "gateIndex" | "radialElevation" | "radialIndex" | "sweepIndex"
   >[];
 }) {
-  const sampled = props.radials.filter((d, i) => i % 20 === 0);
-  const line = lineRadialGenerator(sampled);
   return (
-    <figure className="grid justify-items-center rounded-lg border border-border bg-card px-4 font-mono text-sm text-muted-foreground">
-      <svg
-        className="size-full fill-current"
-        role="img"
-        vectorEffect="non-scaling-stroke"
-        viewBox="0 0 100 100"
-      >
-        <g transform={`translate(50, 50)`} vectorEffect="non-scaling-stroke">
-          <path
-            d={line ?? undefined}
-            fill="none"
-            stroke="currentColor"
-            vectorEffect="non-scaling-stroke"
-          />
-          {sampled.map((radial) => {
-            const radiusValue = radiusAccessor(radial);
-            if (radiusValue === null) return null;
-            const angleValue = angleAccessor(radial);
-            if (angleValue === null) return null;
-            const radius = radiusScale(radiusValue);
-            const radians = angleScale(angleValue);
-            const x1 = 0;
-            const y1 = 0;
-            const point = d3.pointRadial(radians, radius);
-            const x2 = point[0];
-            const y2 = point[1];
-            return (
-              <line
-                className="stroke-current/10"
-                key={`${radial.sweepIndex}:${radial.radialIndex}:${radial.gateIndex}`}
-                vectorEffect="non-scaling-stroke"
-                x1={x1}
-                x2={x2}
-                y1={y1}
-                y2={y2}
-              />
-            );
-          })}
-          {sampled.map((radial) => {
-            const radiusValue = radiusAccessor(radial);
-            if (radiusValue === null) return null;
-            const angleValue = angleAccessor(radial);
-            if (angleValue === null) return null;
-            const radius = radiusScale(radiusValue);
-            const radians = angleScale(angleValue);
-            const x1 = 0;
-            const y1 = 0;
-            const point = d3.pointRadial(radians, radius);
-            const x2 = point[0];
-            const y2 = point[1];
-            return (
+    <>
+      <figure className="grid justify-items-center rounded-lg border border-border bg-card px-4 font-mono text-sm text-muted-foreground">
+        <svg
+          className="size-full fill-current"
+          role="img"
+          vectorEffect="non-scaling-stroke"
+          viewBox="0 0 100 100"
+        >
+          <g transform={`translate(50, 50)`} vectorEffect="non-scaling-stroke">
+            <canvas></canvas>
+            {radiusTicks.map((radius) => (
               <circle
-                className="fill-current/10"
-                key={`${radial.sweepIndex}:${radial.radialIndex}:${radial.gateIndex}`}
-                r={2}
-                transform={`translate(${x2}, ${y2})`}
+                className="fill-none stroke-current"
+                key={radius}
+                r={radiusScale(radius)}
+                strokeOpacity={0.5}
                 vectorEffect="non-scaling-stroke"
               />
-            );
-          })}
-          {radiusTicks.map((radius) => (
-            <circle
-              className="fill-none stroke-current"
-              key={radius}
-              r={radiusScale(radius)}
-              strokeOpacity={0.5}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-          {angleTicks.map((degrees) => (
-            <line
-              className="stroke-current"
-              key={degrees}
-              strokeOpacity={0.5}
-              vectorEffect="non-scaling-stroke"
-              x1={0}
-              x2={
-                d3.pointRadial(angleScale(degrees), radiusScale(radiusMin))[0]
-              }
-              y1={0}
-              y2={
-                d3.pointRadial(angleScale(degrees), radiusScale(radiusMin))[1]
-              }
-            />
-          ))}
-        </g>
-      </svg>
-    </figure>
+            ))}
+            {angleTicks.map((degrees) => (
+              <line
+                className="stroke-current"
+                key={degrees}
+                strokeOpacity={0.5}
+                vectorEffect="non-scaling-stroke"
+                x1={0}
+                x2={
+                  d3.pointRadial(angleScale(degrees), radiusScale(radiusMin))[0]
+                }
+                y1={0}
+                y2={
+                  d3.pointRadial(angleScale(degrees), radiusScale(radiusMin))[1]
+                }
+              />
+            ))}
+          </g>
+        </svg>
+      </figure>
+    </>
   );
 }
 export type RadialDegreeChart = typeof RadialDegreeChart;
