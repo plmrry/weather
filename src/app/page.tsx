@@ -1,6 +1,5 @@
-import React from "react";
-import { WeatherPage } from "./weather-page";
+import { redirect } from "next/navigation"
 
-export default function Page(): React.JSX.Element {
-  return <WeatherPage />;
+export default function Page(): never {
+  redirect("/v2")
 }

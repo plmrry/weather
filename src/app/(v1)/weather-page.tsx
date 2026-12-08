@@ -1,7 +1,7 @@
 import React from "react";
 import { MapSections } from "./map-sections";
-import { CurrentStation } from "./sections/current-station";
-import { FindStation } from "./sections/find-station";
+import { CurrentStation } from "../sections/current-station";
+import { FindStation } from "../sections/find-station";
 
 export function WeatherPage({
   params,

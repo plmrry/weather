@@ -1,5 +1,5 @@
 import React from "react";
-import { WeatherPage } from "#/app/weather-page";
+import { WeatherPage } from "#/app/(v1)/weather-page.tsx";
 
 export default function Page({
   params,
