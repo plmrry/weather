@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import * as d3 from "d3";
 import { useSearchParams } from "next/navigation";
 import React from "react";
 
@@ -23,74 +23,6 @@ function useReadStream() {
     readStream,
   };
 }
-
-function useStream(stream: ReadableStream<any> | undefined) {
-  const [chunks, setChunks] = React.useState<any[]>([]);
-
-  const readStream = React.useCallback(
-    async (stream: ReadableStream) => {
-      if (stream.locked) return;
-
-      const piped = stream.pipeThrough(new TextDecoderStream());
-
-      for await (const chunk of piped) {
-        const lines = chunk.split("\n").filter(Boolean);
-        for (const line of lines) {
-          setChunks((chunks) => [...chunks, JSON.parse(line)]);
-        }
-      }
-    },
-    [stream],
-  );
-
-  React.useEffect(() => {
-    if (stream) void readStream(stream);
-  }, [stream, readStream]);
-
-  return chunks;
-}
-
-export function NexradListClient(props: { stream: ReadableStream<any> }) {
-  const chunks = useStream(props.stream);
-  const searchParams = useSearchParams();
-
-  return (
-    <>
-      {chunks.map((chunk, index) => {
-        const params = new URLSearchParams(searchParams.toString());
-        params.set("key", chunk.Key);
-        const href = `?${params}`;
-
-        return (
-          <li className="col-span-full grid grid-cols-subgrid" key={index}>
-            <div className="col-span-3">
-              <dt>Key</dt>
-              <dd>
-                <Link
-                  href={href}
-                  onNavigate={(event) => {
-                    event.preventDefault();
-                    if (window.location.search !== href) {
-                      window.history.pushState(null, "", href);
-                    }
-                  }}
-                  prefetch={false}
-                >
-                  {chunk.Key}
-                </Link>
-              </dd>
-            </div>
-            <div>
-              <dt>Size</dt>
-              <dd>{chunk.Size}</dd>
-            </div>
-          </li>
-        );
-      })}
-    </>
-  );
-}
-export type NexradListClient = typeof NexradListClient;
 
 export function NexradFileClient() {
   const key = useSearchParams().get("key");
@@ -123,207 +55,125 @@ export function NexradFileClient() {
 }
 
 function ElevationChart(props: { lines: string[] }) {
-  type Point = { elevation: number; timestamp: number };
-  type Drawing = {
-    elevation: import("d3").ScaleLinear<number, number>;
-    height: number;
-    painted: number;
-    time: import("d3").ScaleTime<number, number>;
-    width: number;
-  };
+  const { elevationGrid, elevationTicks } = React.useMemo(() => {
+    const minimum = 0;
+    const maximum = 7;
+    const tickCount = maximum - minimum;
+    const scale = d3.scaleLinear([minimum, maximum], [0, 100]).nice(tickCount);
+    const formatTick = scale.tickFormat(tickCount);
 
-  const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const d3Ref = React.useRef<typeof import("d3")>(undefined);
-  const drawingRef = React.useRef<Drawing>(undefined);
-  const bufferRef = React.useRef({
-    consumed: 0,
-    pending: "",
-    points: [] as Point[],
-  });
-
-  const paint = React.useCallback(() => {
-    const canvas = canvasRef.current;
-    const d3 = d3Ref.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context || !d3) return;
-
-    const { points } = bufferRef.current;
-    const { height, width } = canvas.getBoundingClientRect();
-    const left = 64;
-    const right = width - 42;
-    const top = 16;
-    const bottom = height - 50;
-    if (points.length === 0 || right <= left || bottom <= top) return;
-
-    const previous = drawingRef.current;
-    const pixelWidth = Math.round(width * window.devicePixelRatio);
-    const pixelHeight = Math.round(height * window.devicePixelRatio);
-    const incoming = points.slice(previous?.painted ?? 0);
-    const [start, end] = previous?.time.domain().map(Number) ?? [];
-    const [minimum, maximum] = previous?.elevation.domain() ?? [];
-    const canAppend =
-      previous &&
-      previous.width === width &&
-      previous.height === height &&
-      canvas.width === pixelWidth &&
-      canvas.height === pixelHeight &&
-      incoming.every(
-        (point) =>
-          point.timestamp >= start &&
-          point.timestamp <= end &&
-          point.elevation >= minimum &&
-          point.elevation <= maximum,
-      );
-
-    let drawing = previous;
-    if (!canAppend) {
-      const [first, last] = d3.extent(points, (point) => point.timestamp);
-      const [low, high] = d3.extent(points, (point) => point.elevation);
-      if (
-        first === undefined ||
-        last === undefined ||
-        low === undefined ||
-        high === undefined
-      )
-        return;
-
-      const time = d3.scaleUtc(
-        [
-          d3.utcMinute.floor(new Date(first)),
-          d3.utcMinute.ceil(new Date(last + 1)),
-        ],
-        [left, right],
-      );
-      const elevation = d3
-        .scaleLinear([Math.floor(low), Math.floor(high) + 1], [bottom, top])
-        .nice(5);
-
-      canvas.width = pixelWidth;
-      canvas.height = pixelHeight;
-      context.setTransform(
-        pixelWidth / width,
-        0,
-        0,
-        pixelHeight / height,
-        0,
-        0,
-      );
-      const style = window.getComputedStyle(canvas);
-      context.font = `11px ${style.fontFamily}`;
-      context.fillStyle = style.getPropertyValue("--muted-foreground");
-      context.strokeStyle = style.getPropertyValue("--border");
-      context.beginPath();
-
-      context.textAlign = "right";
-      context.textBaseline = "middle";
-      const formatElevation = elevation.tickFormat(5);
-      for (const tick of elevation.ticks(5)) {
-        const y = elevation(tick);
-        context.moveTo(left, y);
-        context.lineTo(right, y);
-        context.fillText(formatElevation(tick), left - 8, y);
-      }
-
-      context.textAlign = "center";
-      context.textBaseline = "top";
-      const formatTime = d3.utcFormat("%H:%M:%S");
-      const labelSpacing = context.measureText("00:00:00").width + 6;
-      let nextLabelX = left;
-      for (const tick of time.ticks(
-        Math.max(3, Math.floor((right - left) / labelSpacing)),
-      )) {
-        const x = time(tick);
-        context.moveTo(x, top);
-        context.lineTo(x, bottom);
-        if (x >= nextLabelX) {
-          context.fillText(formatTime(tick), x, bottom + 8);
-          nextLabelX = x + labelSpacing;
-        }
-      }
-      context.stroke();
-
-      context.fillStyle = style.getPropertyValue("--foreground");
-      context.fillText("Time (UTC)", (left + right) / 2, height - 17);
-      context.save();
-      context.translate(13, (top + bottom) / 2);
-      context.rotate(-Math.PI / 2);
-      context.textBaseline = "middle";
-      context.fillText("Elevation (°)", 0, 0);
-      context.restore();
-      context.fillStyle = style.color;
-      context.globalAlpha = 0.72;
-
-      drawing = { elevation, height, painted: 0, time, width };
-    }
-
-    if (!drawing) return;
-    for (const point of canAppend ? incoming : points) {
-      context.fillRect(
-        drawing.time(point.timestamp) - 0.75,
-        drawing.elevation(point.elevation) - 0.75,
-        1.5,
-        1.5,
-      );
-    }
-    drawing.painted = points.length;
-    drawingRef.current = drawing;
+    return {
+      elevationGrid: d3
+        .range(minimum, maximum + 1)
+        .map((value) => 100 - scale(value)),
+      elevationTicks: scale.ticks(tickCount).map((tick) => ({
+        label: `${formatTick(tick)}°`,
+        position: 100 - scale(tick),
+      })),
+    };
   }, []);
 
-  React.useLayoutEffect(() => {
-    const buffer = bufferRef.current;
-    if (props.lines.length < buffer.consumed) {
-      buffer.consumed = 0;
-      buffer.pending = "";
-      buffer.points = [];
-      drawingRef.current = undefined;
-      canvasRef.current?.getContext("2d")?.reset();
-    }
+  const [first, last] = React.useMemo(() => {
+    function* timestamps() {
+      let pending = "";
+      for (const line of props.lines) {
+        if (line.startsWith("{")) pending = "";
+        pending += line;
+        if (!pending.endsWith("}")) continue;
 
-    for (const line of props.lines.slice(buffer.consumed)) {
-      if (line.startsWith("{")) buffer.pending = "";
-      buffer.pending += line;
-      if (!buffer.pending.endsWith("}")) continue;
-
-      const record = buffer.pending;
-      buffer.pending = "";
-      try {
-        const { radialElevation, timestamp } = JSON.parse(record);
-        if (Number.isFinite(radialElevation) && Number.isFinite(timestamp)) {
-          buffer.points.push({ elevation: radialElevation, timestamp });
+        const record = pending;
+        pending = "";
+        try {
+          const { timestamp } = JSON.parse(record) as { timestamp?: unknown };
+          if (typeof timestamp === "number" && Number.isFinite(timestamp)) {
+            yield timestamp;
+          }
+        } catch {
+          continue;
         }
-      } catch {
-        continue;
       }
     }
-    buffer.consumed = props.lines.length;
-    paint();
-  }, [paint, props.lines]);
 
-  React.useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let active = true;
-    const observer = new ResizeObserver(paint);
-    observer.observe(canvas);
-    void import("d3").then((d3) => {
-      if (!active) return;
-      d3Ref.current = d3;
-      paint();
-    });
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, [paint]);
+    return d3.extent(timestamps());
+  }, [props.lines]);
+
+  const timeTicks = React.useMemo(() => {
+    if (first === undefined || last === undefined) return [];
+
+    const tickCount = 4;
+    const domainEnd = Math.max(last, first + tickCount * 1_000);
+    const scale = d3.scaleUtc([first, domainEnd], [0, 100]).nice(tickCount);
+    const ticks = scale.ticks(tickCount);
+    const formatTick = scale.tickFormat(tickCount, "%H:%M:%S");
+    const compactLabelStep = Math.max(1, Math.ceil((ticks.length - 1) / 3));
+
+    return ticks.map((tick, index) => ({
+      compactHidden: index % compactLabelStep !== 0,
+      label: formatTick(tick),
+      position: scale(tick),
+      timestamp: +tick,
+    }));
+  }, [first, last]);
 
   return (
-    <figure className="relative h-80 overflow-hidden rounded-lg border border-border bg-card">
-      <canvas
-        aria-label="Scatter plot of radial elevations in degrees over UTC time"
-        className="absolute inset-0 size-full font-mono text-amber-400"
-        ref={canvasRef}
-        role="img"
-      />
+    <figure
+      aria-label="UTC time on the x-axis and elevation in degrees on the y-axis"
+      className="relative h-80 overflow-hidden rounded-lg border border-border bg-card ps-16 pe-10.5 pbs-4 pbe-12.5 font-mono text-xs text-muted-foreground"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-s-3 inset-bs-1/2 -translate-1/2 -rotate-90 whitespace-nowrap text-foreground"
+      >
+        Elevation (°)
+      </div>
+      <div className="@container relative size-full">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          {elevationGrid.map((position) => (
+            <div
+              className="absolute inset-x-0 h-px bg-border"
+              key={position}
+              style={{ insetBlockStart: `${position}%` }}
+            />
+          ))}
+          {elevationTicks.map((tick) => (
+            <div
+              className="absolute inset-e-full me-2 -translate-y-1/2"
+              key={tick.label}
+              style={{ insetBlockStart: `${tick.position}%` }}
+            >
+              {tick.label}
+            </div>
+          ))}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          {timeTicks.map((tick) => (
+            <div
+              className="absolute inset-y-0 w-px bg-border"
+              key={tick.timestamp}
+              style={{ insetInlineStart: `${tick.position}%` }}
+            >
+              <div
+                className="absolute inset-s-0 inset-bs-full mbs-2 -translate-x-1/2 whitespace-nowrap @max-md:data-compact-hidden:hidden"
+                data-compact-hidden={tick.compactHidden || undefined}
+              >
+                {tick.label}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 inset-bs-full mbs-7 text-center text-foreground"
+        >
+          Time (UTC)
+        </div>
+      </div>
     </figure>
   );
 }
