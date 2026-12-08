@@ -1,16 +1,15 @@
 "use client";
 
 import * as d3 from "d3";
-import { useSearchParams } from "next/navigation";
 import React from "react";
 
 function useReadStream() {
   const [lines, setLines] = React.useState<any[]>([]);
   const readStream = React.useCallback(async (stream: ReadableStream) => {
     if (stream.locked) return;
-
-    const piped = stream.pipeThrough(new TextDecoderStream());
-
+    const piped = stream.pipeThrough(
+      new TextDecoderStream("utf-8", { fatal: true }),
+    );
     for await (const chunk of piped) {
       const lines = chunk.split("\n").filter(Boolean);
       for (const line of lines) {
@@ -24,17 +23,15 @@ function useReadStream() {
   };
 }
 
-export function NexradFileClient() {
-  const key = useSearchParams().get("key");
-
+export function NexradFileClient(props: { fileKey?: string }) {
   const fetchStream = React.useCallback(async () => {
-    if (!key) return undefined;
-    const url = `/v2/radials/${key}`;
+    if (!props.fileKey) return undefined;
+    const url = `/v2/radials/${props.fileKey}`;
     console.log("url", url);
     const request = await fetch(url);
     if (!request.body) return undefined;
     return request.body;
-  }, [key]);
+  }, [props.fileKey]);
 
   const { lines, readStream } = useReadStream();
 
@@ -42,36 +39,45 @@ export function NexradFileClient() {
     void fetchStream().then((stream) => {
       if (stream) void readStream(stream);
     });
-  }, [fetchStream, key, readStream]);
+  }, [fetchStream, readStream]);
 
   return (
     <div className="w-[calc(100dvw-2rem)] max-w-3xl space-y-3">
       <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
-        {key}
+        {props.fileKey}
       </div>
       <ElevationChart lines={lines} />
     </div>
   );
 }
+export type NexradFileClient = typeof NexradFileClient;
+
+const yMin = 0;
+const yMax = 7;
+
+const yDomain: [number, number] = [yMin, yMax];
+const yRange: [number, number] = [0, 100];
+
+const yNumTicks = 5;
+
+const yScale = d3.scaleLinear(yDomain, yRange).nice(yNumTicks);
+
+const yTickFormat = yScale.tickFormat(yNumTicks);
+
+const yTicks = yScale.ticks(yNumTicks);
 
 function ElevationChart(props: { lines: string[] }) {
-  const { elevationGrid, elevationTicks } = React.useMemo(() => {
-    const minimum = 0;
-    const maximum = 7;
-    const tickCount = maximum - minimum;
-    const scale = d3.scaleLinear([minimum, maximum], [0, 100]).nice(tickCount);
-    const formatTick = scale.tickFormat(tickCount);
-
-    return {
-      elevationGrid: d3
-        .range(minimum, maximum + 1)
-        .map((value) => 100 - scale(value)),
-      elevationTicks: scale.ticks(tickCount).map((tick) => ({
-        label: `${formatTick(tick)}°`,
-        position: 100 - scale(tick),
-      })),
-    };
-  }, []);
+  // const { elevationGrid, elevationTicks } = React.useMemo(() => {
+  //   return {
+  //     elevationGrid: d3
+  //       .range(yMin, yMax + 1)
+  //       .map((value) => yRange[1] - yScale(value)),
+  //     elevationTicks: yScale.ticks(yTicks).map((tick) => ({
+  //       label: `${yTickFormat(tick)}°`,
+  //       position: yRange[1] - yScale(tick),
+  //     })),
+  //   };
+  // }, []);
 
   const [first, last] = React.useMemo(() => {
     function* timestamps() {
@@ -120,31 +126,18 @@ function ElevationChart(props: { lines: string[] }) {
       aria-label="UTC time on the x-axis and elevation in degrees on the y-axis"
       className="relative h-80 overflow-hidden rounded-lg border border-border bg-card ps-16 pe-10.5 pbs-4 pbe-12.5 font-mono text-xs text-muted-foreground"
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-s-3 inset-bs-1/2 -translate-1/2 -rotate-90 whitespace-nowrap text-foreground"
-      >
-        Elevation (°)
-      </div>
       <div className="@container relative size-full">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
         >
-          {elevationGrid.map((position) => (
-            <div
-              className="absolute inset-x-0 h-px bg-border"
-              key={position}
-              style={{ insetBlockStart: `${position}%` }}
-            />
-          ))}
-          {elevationTicks.map((tick) => (
+          {yTicks.map((tick) => (
             <div
               className="absolute inset-e-full me-2 -translate-y-1/2"
-              key={tick.label}
-              style={{ insetBlockStart: `${tick.position}%` }}
+              key={tick}
+              style={{ insetBlockStart: `${yScale(tick)}%` }}
             >
-              {tick.label}
+              {yTickFormat(tick)}
             </div>
           ))}
         </div>
