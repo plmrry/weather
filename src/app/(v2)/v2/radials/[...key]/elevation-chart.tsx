@@ -10,6 +10,7 @@ async function* batchChunks<T>(source: AsyncIterable<T>, batchSize: number) {
     batch.push(chunk);
 
     if (batch.length === batchSize) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
       yield batch;
       batch = [];
     }
@@ -19,6 +20,8 @@ async function* batchChunks<T>(source: AsyncIterable<T>, batchSize: number) {
     yield batch;
   }
 }
+
+const yAccessor = (d: { radialElevation: number }) => d.radialElevation;
 
 const yMin = 0;
 const yMax = 7;
@@ -45,9 +48,11 @@ export function ElevationChart(props: {
 }) {
   const stream = props.streamPromise ? React.use(props.streamPromise) : null;
 
-  const [data, setData] = React.useState<{ timestamp: number }[]>([]);
+  const [data, setData] = React.useState<
+    { radialElevation: number; timestamp: number }[]
+  >([]);
 
-  console.log("data", data.length);
+  console.log("data", data.at(-2));
 
   const xExtent = d3.extent(data, xAccessor) as [Date, Date];
 
@@ -61,11 +66,18 @@ export function ElevationChart(props: {
 
   const readStream = React.useCallback(async (stream: ReadableStream) => {
     if (stream.locked) return;
-    for await (const chunks of batchChunks(stream, 100)) {
-      React.startTransition(() => {
-        const parsed = chunks.map((chunk) => JSON.parse(chunk));
-        setData((data) => [...data, ...parsed]);
+    for await (const chunks of batchChunks(stream, 200)) {
+      const parsed = chunks.map((chunk) => JSON.parse(chunk));
+      const frame = Promise.withResolvers<void>();
+
+      requestAnimationFrame(() => {
+        React.startTransition(() => {
+          setData((data) => [...data, ...parsed]);
+          frame.resolve();
+        });
       });
+
+      await frame.promise;
     }
   }, []);
 
@@ -120,6 +132,16 @@ export function ElevationChart(props: {
         >
           Time (UTC)
         </div>
+        {data.map((point, index) => (
+          <div
+            className="absolute size-1 -translate-x-1/2 translate-y-1/2 rounded-full bg-primary"
+            key={index}
+            style={{
+              insetBlockStart: `${yScale(yAccessor(point))}%`,
+              insetInlineStart: `${xScale(xAccessor(point))}%`,
+            }}
+          />
+        ))}
       </div>
     </figure>
   );
