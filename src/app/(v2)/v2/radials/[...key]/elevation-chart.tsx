@@ -6,7 +6,7 @@ import type { NexradElevations } from "#/app/(v2)/v2/fetch-nexrad-radials-stream
 import { reflectivityDomain } from "#/app/(v2)/v2/reflectivity-domain";
 import { getBeamHeight } from "#/get-beam-height";
 import { readNdjsonBatches } from "#/read-ndjson";
-import { saveRadarScanStats } from "./use-radar-scan-stats";
+import { saveRadarScanStats } from "../../use-radar-scan-stats";
 
 async function* batchChunks<T>(source: AsyncIterable<T>, batchSize: number) {
   let batch: T[] = [];
