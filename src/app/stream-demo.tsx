@@ -371,7 +371,10 @@ export function StreamDemo() {
             aria-label="Stream progress"
             className="w-full max-w-xs"
             max={volume ? Math.max(1, volume.total) : undefined}
-            value={volume && (volume.total === 0 ? Number(status === "done") : completed)}
+            value={
+              volume &&
+              (volume.total === 0 ? Number(status === "done") : completed)
+            }
           />
           <p className="text-sm" role="status">
             {status === "error" && "The stream failed. You can try again."}

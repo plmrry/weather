@@ -32,7 +32,7 @@ function SectionHeader({ children }: { children?: React.ReactNode }) {
 function SectionTitle({ children }: { children?: React.ReactNode }) {
   return (
     <div
-      className="text-base leading-snug font-medium group-data-[size=sm]/card:text-sm"
+      className="text-base/snug font-medium group-data-[size=sm]/card:text-sm"
       data-slot="card-title"
     >
       {children}

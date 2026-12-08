@@ -99,7 +99,7 @@ function FieldLabel({
 }) {
   return (
     <label
-      className="group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-snug font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 group-data-[disabled=true]/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10"
+      className="group/field-label peer/field-label flex w-fit items-center gap-2 text-sm/snug font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 group-data-[disabled=true]/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10"
       data-slot="field-label"
       htmlFor={htmlFor}
     >
@@ -122,7 +122,7 @@ function FieldTitle({ children }: { children?: React.ReactNode }) {
 function FieldDescription({ children }: { children?: React.ReactNode }) {
   return (
     <p
-      className="text-start text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance last:mbs-0 nth-last-2:-mbs-1 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary [[data-variant=legend]+&]:-mbs-1.5"
+      className="text-start text-sm/normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance last:mbs-0 nth-last-2:-mbs-1 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary [[data-variant=legend]+&]:-mbs-1.5"
       data-slot="field-description"
     >
       {children}

@@ -6,13 +6,18 @@ export default defineConfig({
     es2026: true,
     node: true,
   },
-  jsPlugins: ["eslint-plugin-perfectionist", "oxlint-tailwindcss"],
+  jsPlugins: [
+    "eslint-plugin-better-tailwindcss",
+    "eslint-plugin-perfectionist",
+    "oxlint-tailwindcss",
+  ],
   options: {
     typeAware: true,
     typeCheck: true,
   },
   plugins: ["oxc", "typescript", "unicorn", "import"],
   rules: {
+    "better-tailwindcss/enforce-canonical-classes": "warn",
     "import/consistent-type-specifier-style": ["warn", "prefer-top-level"],
     "no-restricted-imports": [
       "warn",
@@ -55,6 +60,10 @@ export default defineConfig({
     "tailwindcss/prefer-theme-tokens": "warn",
   },
   settings: {
+    "better-tailwindcss": {
+      entryPoint: "./src/app/globals.css",
+      rootFontSize: 16,
+    },
     tailwindcss: {
       entryPoint: "./src/app/globals.css",
     },

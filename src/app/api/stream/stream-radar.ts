@@ -1,5 +1,5 @@
 import Level2Radar from "nexrad-level-2-data";
-import { MIN_REFLECTIVITY_DBZ, type StreamRecord } from "./record";
+import type { StreamRecord } from "./record";
 import { fetchNexradFile } from "../../nexrad-layer/fetch-nexrad-file";
 import { fetchNexradList } from "../../nexrad-layer/fetch-nexrad-list";
 import {
@@ -7,6 +7,7 @@ import {
   getVolumeTimestamp,
 } from "../../nexrad-layer/get-volume-timestamp";
 import { getBeamHeight } from "./get-beam-height";
+import { MIN_REFLECTIVITY_DBZ } from "./record";
 
 export async function* streamRadar(
   signal: AbortSignal,

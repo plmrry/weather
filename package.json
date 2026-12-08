@@ -53,6 +53,7 @@
     "@types/react": "19",
     "@types/react-dom": "19",
     "@types/topojson-client": "latest",
+    "eslint-plugin-better-tailwindcss": "latest",
     "eslint-plugin-perfectionist": "latest",
     "oxfmt": "latest",
     "oxlint": "latest",
@@ -62,7 +63,7 @@
     "postcss": "latest",
     "tailwindcss": "latest",
     "ts-morph": "latest",
-    "turbo": "latest",
+    "turbo": "2.11.14",
     "typescript": "latest"
   },
   "devEngines": {
@@ -81,12 +82,12 @@
     },
     "runtime": {
       "name": "node",
-      "version": "26.x",
+      "version": "26.14.0",
       "onFail": "warn"
     }
   },
   "engines": {
-    "node": "26.x",
+    "node": "26.14.0",
     "pnpm": "12.x"
   },
   "packageManager": "pnpm@12.26.0"
