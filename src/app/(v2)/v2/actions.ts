@@ -15,7 +15,7 @@ export async function fetchNexradListStreamAction() {
   const generator = async function* () {
     const dateString = `2026/12/07`;
 
-    const stationId = "KOKX";
+    const stationId = "PAIH";
 
     const url = new URL("https://unidata-nexrad-level2.s3.amazonaws.com/");
 

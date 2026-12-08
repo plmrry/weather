@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
+import { getBeamHeight } from "#/get-beam-height";
 import { readNdjson } from "#/read-ndjson";
-import { getBeamHeight } from "./get-beam-height";
 import { MIN_REFLECTIVITY_DBZ, StreamRecord } from "./record";
 
 const CHART_SIZE = 720;
