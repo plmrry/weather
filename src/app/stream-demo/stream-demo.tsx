@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { getBeamHeight } from "./api/stream/get-beam-height";
-import { MIN_REFLECTIVITY_DBZ, StreamRecord } from "./api/stream/record";
+import { getBeamHeight } from "./get-beam-height";
+import { MIN_REFLECTIVITY_DBZ, StreamRecord } from "./record";
 
 const CHART_SIZE = 720;
 const PROFILE_HEIGHT = 360;
@@ -232,7 +232,7 @@ export function StreamDemo() {
     }
 
     try {
-      const response = await fetch("/api/stream");
+      const response = await fetch("/stream-demo/stream");
       if (!response.ok || !response.body) {
         throw new Error("Missing stream response.");
       }

@@ -2,7 +2,6 @@ import React from "react";
 import { MapSections } from "./map-sections";
 import { CurrentStation } from "./sections/current-station";
 import { FindStation } from "./sections/find-station";
-import { StreamDemo } from "./stream-demo";
 
 export function WeatherPage({
   params,
@@ -11,8 +10,6 @@ export function WeatherPage({
 }): React.JSX.Element {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:py-12">
-      <StreamDemo />
-
       <header className="flex flex-col items-center justify-center gap-3 text-center">
         <span aria-label="Coffee" className="text-9xl leading-none" role="img">
           ☕

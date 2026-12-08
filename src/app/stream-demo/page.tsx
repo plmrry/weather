@@ -1,5 +1,5 @@
 import type React from "react";
-import { StreamDemo } from "../stream-demo";
+import { StreamDemo } from "./stream-demo";
 
 export default function Page(): React.JSX.Element {
   return (

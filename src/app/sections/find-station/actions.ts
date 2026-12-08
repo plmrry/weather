@@ -2,8 +2,7 @@
 
 import { generateText, jsonSchema, Output } from "ai";
 import { redirect } from "next/navigation";
-
-const MODEL = "google/gemini-3.5-flash-lite";
+import MODEL from "./model";
 
 export type LocationResult = {
   latitude: number;
