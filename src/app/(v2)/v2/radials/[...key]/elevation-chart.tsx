@@ -3,6 +3,23 @@
 import * as d3 from "d3";
 import React from "react";
 
+async function* batchChunks<T>(source: AsyncIterable<T>, batchSize: number) {
+  let batch: T[] = [];
+
+  for await (const chunk of source) {
+    batch.push(chunk);
+
+    if (batch.length === batchSize) {
+      yield batch;
+      batch = [];
+    }
+  }
+
+  if (batch.length > 0) {
+    yield batch;
+  }
+}
+
 const yMin = 0;
 const yMax = 7;
 
@@ -44,15 +61,10 @@ export function ElevationChart(props: {
 
   const readStream = React.useCallback(async (stream: ReadableStream) => {
     if (stream.locked) return;
-    const buffered = stream.pipeThrough(
-      new TransformStream<string, string>(undefined, undefined, {
-        highWaterMark: 1,
-      }),
-    );
-    for await (const chunk of buffered) {
-      const parsed = JSON.parse(chunk);
+    for await (const chunks of batchChunks(stream, 100)) {
       React.startTransition(() => {
-        setData((data) => [...data, parsed]);
+        const parsed = chunks.map((chunk) => JSON.parse(chunk));
+        setData((data) => [...data, ...parsed]);
       });
     }
   }, []);
