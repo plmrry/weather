@@ -82,12 +82,12 @@
     },
     "runtime": {
       "name": "node",
-      "version": "26.14.0",
+      "version": "26.x",
       "onFail": "warn"
     }
   },
   "engines": {
-    "node": "26.14.0",
+    "node": "26.x",
     "pnpm": "12.x"
   },
   "packageManager": "pnpm@12.26.0"
