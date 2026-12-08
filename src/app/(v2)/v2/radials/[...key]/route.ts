@@ -39,13 +39,6 @@ export async function GET(
     const stream = ReadableStream.from(getRadials(radar)) as any;
 
     return new NextResponse(stream);
-
-    // return new NextResponse(stream, {
-    //   headers: {
-    //     "Cache-Control": "no-cache",
-    //     // "Content-Type": "application/x-ndjson; charset=utf-8",
-    //   },
-    // });
   } catch {
     return NextResponse.json(
       { error: "Could not read the NEXRAD file." },
