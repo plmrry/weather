@@ -1,7 +1,7 @@
 import React from "react";
-// import { ElevationChart } from "./[...key]/elevation-chart";
-// import { getRadarGeography } from "./[...key]/get-radar-geography";
-// import { getRadarStation } from "./[...key]/get-radar-station";
+import { ElevationChart } from ".//elevation-chart";
+import { getRadarGeography } from "./get-radar-geography";
+import { getRadarStation } from "./get-radar-station";
 // import { RadarRenderStats } from "./[...key]/radar-render-stats";
 // import { RadarStationDetails } from "./[...key]/radar-station-details";
 
@@ -27,25 +27,13 @@ export function NexradFile(props: { fileKey: string }) {
 
   return (
     <div className="space-y-3">
-      {/* <React.Suspense
-        fallback={
-          <RadarStationDetails
-            fallback
-            fallbackSiteName={fallbackSiteName}
-            stationCode={stationCode}
-          />
-        }
-        name="RadarStationDetails"
-      >
-        <RadarStationDetails
+      <React.Suspense name="RadarStationDetails">
+        {/* <RadarStationDetails
           fallbackSiteName={fallbackSiteName}
           stationCode={stationCode}
-        />
-        <RadarRenderStats fileKey={props.fileKey} />
+        /> */}
+        {/* <RadarRenderStats fileKey={props.fileKey} /> */}
       </React.Suspense>
-      <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
-        {props.fileKey}
-      </div>
       <ElevationChart
         fileKey={props.fileKey}
         geography={
@@ -54,42 +42,42 @@ export function NexradFile(props: { fileKey: string }) {
           </React.Suspense>
         }
         key={props.fileKey}
-      /> */}
+      />
     </div>
   );
 }
 export type NexradFile = typeof NexradFile;
 
-// async function RadarGeography(props: { stationCode: string }) {
-//   const station = await getRadarStation(props.stationCode);
-//   if (!station?.coordinates) return null;
+async function RadarGeography(props: { stationCode: string }) {
+  const station = await getRadarStation(props.stationCode);
+  if (!station?.coordinates) return null;
 
-//   const [latitude, longitude] = station.coordinates;
-//   const { roadsPath, statesPath } = await getRadarGeography({
-//     latitude,
-//     longitude,
-//   });
+  const [latitude, longitude] = station.coordinates;
+  const { roadsPath, statesPath } = await getRadarGeography({
+    latitude,
+    longitude,
+  });
 
-//   return (
-//     <g className="stroke-current text-foreground" fill="none">
-//       {roadsPath && (
-//         <path
-//           d={roadsPath}
-//           data-map-layer="roads"
-//           strokeOpacity={0.35}
-//           strokeWidth={0.75}
-//           vectorEffect="non-scaling-stroke"
-//         />
-//       )}
-//       {statesPath && (
-//         <path
-//           d={statesPath}
-//           data-map-layer="states"
-//           strokeOpacity={0.65}
-//           strokeWidth={1.25}
-//           vectorEffect="non-scaling-stroke"
-//         />
-//       )}
-//     </g>
-//   );
-// }
+  return (
+    <g className="stroke-current text-foreground" fill="none">
+      {roadsPath && (
+        <path
+          d={roadsPath}
+          data-map-layer="roads"
+          strokeOpacity={0.35}
+          strokeWidth={0.75}
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+      {statesPath && (
+        <path
+          d={statesPath}
+          data-map-layer="states"
+          strokeOpacity={0.65}
+          strokeWidth={1.25}
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+    </g>
+  );
+}
