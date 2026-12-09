@@ -2,7 +2,7 @@
 
 import * as d3 from "d3";
 import React from "react";
-import { RadialDegreeChart } from "./elevation-chart";
+import { RadialDegreeChart } from "../app/(v2)/v2/radials/[...key]/elevation-chart";
 
 async function* batchChunks<T>(source: AsyncIterable<T>, batchSize: number) {
   let batch: T[] = [];

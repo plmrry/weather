@@ -3,7 +3,7 @@ import {
   fetchNexradFileStreamAction,
   fetchNexradListStreamAction,
 } from "./actions";
-import { NexradFileClient } from "./radials/[...key]/nexrad-file-client.1";
+import { NexradFileClient } from "../../../../.archive/nexrad-file-client.1";
 
 export default async function Version2(props: {
   params: Promise<{ key?: string[] }>;

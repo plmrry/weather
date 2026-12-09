@@ -29,7 +29,7 @@
     "types": ["node"],
     "useUnknownInCatchVariables": true
   },
-  "exclude": ["node_modules"],
+  "exclude": ["node_modules", ".archive"],
   "include": [
     "*.ts",
     "*.mts",

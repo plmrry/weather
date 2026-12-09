@@ -8,24 +8,6 @@ import { getBeamHeight } from "#/get-beam-height";
 import { readNdjsonBatches } from "#/read-ndjson";
 import { saveRadarScanStats } from "../../use-radar-scan-stats";
 
-async function* batchChunks<T>(source: AsyncIterable<T>, batchSize: number) {
-  let batch: T[] = [];
-
-  for await (const chunk of source) {
-    batch.push(chunk);
-
-    if (batch.length === batchSize) {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      yield batch;
-      batch = [];
-    }
-  }
-
-  if (batch.length > 0) {
-    yield batch;
-  }
-}
-
 const yAccessor = (d: { radialElevation: number }) => d.radialElevation;
 const yMin = 0;
 const yMax = 7;
@@ -96,7 +78,7 @@ function createDistanceScale(maxDistanceKm: number, range: [number, number]) {
     .clamp(true);
 }
 
-function getMaxAxisDistance(header: string | null) {
+function getMaxAxisDistance(header: null | string) {
   const [min, max] = header?.split(",").map(Number) ?? [];
   return Number.isFinite(min) &&
     Number.isFinite(max) &&
@@ -109,9 +91,9 @@ function getMaxAxisDistance(header: string | null) {
 
 function getDistanceTicks(
   scale: d3.ScaleLinear<number, number> | null,
-  directions: ["W", "E"] | ["S", "N"],
+  directions: ["S", "N"] | ["W", "E"],
   zeroLabel: string,
-  tickLimitKm: number | null = null,
+  tickLimitKm: null | number = null,
 ) {
   if (scale === null) return [];
 
@@ -159,7 +141,7 @@ function measureRenderDuration(start: number, end: number) {
   try {
     observer = new PerformanceObserver(() => {});
     observer.observe({ type: "measure" });
-    performance.measure(name, { start, end });
+    performance.measure(name, { end, start });
     return (
       observer.takeRecords().find((entry) => entry.name === name)?.duration ??
       null
@@ -199,8 +181,8 @@ export function ElevationChart(props: {
   const [progress, setProgress] = React.useState<{
     count: number;
     eastWestScale: d3.ScaleLinear<number, number> | null;
-    maxBeamHeightKm: number | null;
-    maxNorthSouthDistanceKm: number | null;
+    maxBeamHeightKm: null | number;
+    maxNorthSouthDistanceKm: null | number;
     timeDomain: [number, number] | null;
   }>({
     count: 0,
@@ -215,18 +197,18 @@ export function ElevationChart(props: {
   const radialCanvas = React.useRef<HTMLCanvasElement>(null);
   const samples = React.useRef<RadialSample[]>([]);
 
-  const { xScale, timeTicks } = React.useMemo(() => {
+  const { timeTicks, xScale } = React.useMemo(() => {
     const xScale = d3
       .scaleUtc(progress.timeDomain ?? [0, 0], xRange)
       .nice(xNumTicks);
     const formatTick = xScale.tickFormat(xNumTicks, "%H:%M:%S");
     const ticks = progress.timeDomain ? xScale.ticks(xNumTicks) : [];
     return {
-      xScale,
       timeTicks: ticks.map((tick) => ({
         label: formatTick(tick),
         position: xScale(tick),
       })),
+      xScale,
     };
   }, [progress.timeDomain]);
 
@@ -313,13 +295,13 @@ export function ElevationChart(props: {
     let pointsRendered = 0;
     let publishedPoints = 0;
     let profileDirty = false;
-    let renderStartedAt: number | null = null;
-    let renderEndedAt: number | null = null;
+    let renderStartedAt: null | number = null;
+    let renderEndedAt: null | number = null;
     let lastUpdate = -Infinity;
     let lastYield = performance.now();
     let eastWestScale: d3.ScaleLinear<number, number> | null = null;
-    let maxBeamHeightKm: number | null = null;
-    let maxNorthSouthDistanceKm: number | null = null;
+    let maxBeamHeightKm: null | number = null;
+    let maxNorthSouthDistanceKm: null | number = null;
     let timeDomain: [number, number] | null = null;
     let firstTimestamp = Infinity;
     let lastTimestamp = -Infinity;
@@ -664,7 +646,7 @@ function ChartXAxis(props: { label: string; ticks: AxisTick[] }) {
     <div className="@container">
       <div
         aria-hidden="true"
-        className="relative h-6 border-t border-border @max-sm:h-10"
+        className="relative h-6 border-bs border-border @max-sm:h-10"
       >
         {props.ticks.map((tick, index) => (
           <div
@@ -681,7 +663,7 @@ function ChartXAxis(props: { label: string; ticks: AxisTick[] }) {
             style={{ insetInlineStart: `${tick.position}%` }}
           >
             <span className="h-1 w-px bg-border" />
-            <span className="@max-sm:group-even:mt-4 @max-3xs:group-data-compact-hidden:hidden">
+            <span className="@max-sm:group-even:mbs-4 @max-3xs:group-data-compact-hidden:hidden">
               {tick.label}
             </span>
           </div>
