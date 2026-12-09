@@ -3,7 +3,7 @@ import React from "react";
 import { NexradFile, NexradFileShell } from "./nexrad-file-viewer";
 
 export default function StationRadialsPage(
-  props: PageProps<"/v2/station/[code]/radials/[...fileKey]">,
+  props: PageProps<"/v2/stations/[code]/radials/[...fileKey]">,
 ) {
   return (
     <div className="w-full max-w-3xl">

@@ -173,7 +173,7 @@ function RadarMapLayers(props: {
           <Link
             aria-label={`${station.id} ${station.name}`}
             className="group/radar-cell"
-            href={`/v2/station/${station.id}`}
+            href={`/v2/stations/${station.id}`}
             key={station.id}
           >
             <path

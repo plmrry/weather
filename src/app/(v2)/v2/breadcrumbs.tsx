@@ -7,7 +7,6 @@ const exclude = {
 };
 
 const labels = {
-  station: "All Stations",
   stations: "All Stations",
 };
 

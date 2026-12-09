@@ -11,7 +11,7 @@ const scanDateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export default function StationPage(props: PageProps<"/v2/station/[code]">) {
+export default function StationPage(props: PageProps<"/v2/stations/[code]">) {
   return (
     <section aria-label="Radar station" className="mbe-6 w-full max-w-5xl">
       <React.Suspense
@@ -119,7 +119,7 @@ async function StationNexradFiles(props: {
             <li key={file.key}>
               <Link
                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm hover:bg-accent focus-visible:bg-accent"
-                href={`/v2/station/${props.stationCode}/radials/${file.key}`}
+                href={`/v2/stations/${props.stationCode}/radials/${file.key}`}
                 prefetch={false}
               >
                 <span className="wrap-anywhere">
