@@ -1,6 +1,5 @@
+import * as d3 from "d3";
 import { getRadarStation } from "./get-radar-station";
-
-const elevationFormat = new Intl.NumberFormat("en-US");
 
 export async function RadarStationDetails(props: {
   fallback?: boolean;
@@ -32,19 +31,24 @@ export async function RadarStationDetails(props: {
             : "—"}
         </dd>
       </div>
-      <div>
-        <dt className="text-xs text-muted-foreground">Antenna elevation</dt>
-        <dd className="tabular-nums">
-          {station?.elevation == null
-            ? "—"
-            : `${elevationFormat.format(station.elevation)} ft MSL`}
-        </dd>
-      </div>
     </dl>
   );
 }
 export type RadarStationDetails = typeof RadarStationDetails;
 
 function formatCoordinates(latitude: number, longitude: number) {
-  return `${Math.abs(latitude).toFixed(4)}° ${latitude < 0 ? "S" : "N"}, ${Math.abs(longitude).toFixed(4)}° ${longitude < 0 ? "W" : "E"}`;
+  const specifier = ".2f";
+  const formatNorth = d3.format(specifier, { suffix: "° N" });
+  const formatSouth = d3.format(specifier, { suffix: "° S" });
+  const formatEast = d3.format(specifier, { suffix: "° E" });
+  const formatWest = d3.format(specifier, { suffix: "° W" });
+  const latitudeFormatted =
+    latitude < 0
+      ? formatSouth(Math.abs(latitude))
+      : formatNorth(Math.abs(latitude));
+  const longitudeFormatted =
+    longitude < 0
+      ? formatWest(Math.abs(longitude))
+      : formatEast(Math.abs(longitude));
+  return [latitudeFormatted, longitudeFormatted].join(", ");
 }

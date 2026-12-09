@@ -79,8 +79,9 @@ async function RadarStationList(props: { fallback?: boolean }) {
                   className="flex h-full items-baseline gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-accent"
                   href={`/v2/stations/${station.id}`}
                 >
-                  <span className="font-semibold">{station.id}</span>
-                  <span>{station.name}</span>
+                  <span className="font-semibold">
+                    {station.name}: {station.id}
+                  </span>
                 </Link>
               </li>
             ))}

@@ -134,9 +134,6 @@ function RadarMapLayers(props: {
   stations: ProjectedRadarStations;
   width: number;
 }) {
-  const landId = React.useId();
-  const clipId = `${landId}-clip`;
-  const clipPath = `url(#${clipId})`;
   const voronoi = d3.Delaunay.from(
     props.stations,
     (station) => station.position[0],
@@ -145,15 +142,9 @@ function RadarMapLayers(props: {
 
   return (
     <>
-      <defs>
-        <clipPath id={clipId}>
-          <use href={`#${landId}`} />
-        </clipPath>
-      </defs>
       <path
         className="fill-muted stroke-muted-foreground/70"
         d={props.landPath ?? undefined}
-        id={landId}
         vectorEffect="non-scaling-stroke"
       />
       {props.stateBordersPath && (
@@ -179,7 +170,6 @@ function RadarMapLayers(props: {
             <path
               aria-hidden="true"
               className="cursor-pointer fill-transparent"
-              clipPath={clipPath}
               d={cell.toString() || undefined}
             />
             <circle

@@ -28,7 +28,7 @@ export async function getAvailableRadarStations(dates: Date[]) {
 
   return catalog
     .filter((station) => availableIds.has(station.id))
-    .toSorted((left, right) => left.id.localeCompare(right.id));
+    .toSorted((left, right) => left.name.localeCompare(right.name));
 }
 export type getAvailableRadarStations = typeof getAvailableRadarStations;
 

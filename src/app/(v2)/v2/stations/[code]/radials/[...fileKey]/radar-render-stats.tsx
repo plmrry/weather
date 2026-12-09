@@ -7,13 +7,6 @@ const pointCountFormat = format(",d");
 const reflectivityFormat = format("d");
 const renderTimeFormat = format(",.2f");
 
-const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  hourCycle: "h12",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
-
 const nycDateTimeFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   hourCycle: "h12",
@@ -23,6 +16,7 @@ const nycDateTimeFormatter = new Intl.DateTimeFormat("en-US", {
 
 const relativeTimeFormatter = new Intl.RelativeTimeFormat("en-US", {
   numeric: "auto",
+  style: "long",
 });
 
 export function RadarRenderStats(props: { fileKey: string }) {
@@ -45,24 +39,9 @@ export function RadarRenderStats(props: { fileKey: string }) {
   ];
 
   return (
-    <dl
-      aria-label="Radar render statistics"
-      className="grid grid-cols-3 gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-sm"
-    >
+    <>
       <div>
-        <dt className="text-xs text-muted-foreground">Start date</dt>
-        <dd className="tabular-nums">
-          {scanStart === undefined ? (
-            "—"
-          ) : (
-            <time dateTime={new Date(scanStart).toISOString()}>
-              {dateTimeFormatter.format(scanStart)}
-            </time>
-          )}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-muted-foreground">Start date (NYC)</dt>
+        <dt className="text-xs text-muted-foreground">Scan start (NYC)</dt>
         <dd className="tabular-nums">
           {scanStart === undefined ? (
             "—"
@@ -74,7 +53,9 @@ export function RadarRenderStats(props: { fileKey: string }) {
         </dd>
       </div>
       <div>
-        <dt className="text-xs text-muted-foreground">Start date</dt>
+        <dt className="text-xs text-muted-foreground">
+          Start start (relative)
+        </dt>
         <dd className="tabular-nums">
           {scanStart === undefined ? (
             "—"
@@ -82,7 +63,7 @@ export function RadarRenderStats(props: { fileKey: string }) {
             <time dateTime={new Date(scanStart).toISOString()}>
               {relativeTimeFormatter.format(
                 Math.floor((scanStart - Date.now()) / 1000),
-                "second",
+                "minutes",
               )}
             </time>
           )}
@@ -95,7 +76,7 @@ export function RadarRenderStats(props: { fileKey: string }) {
           <dd className="tabular-nums">{metric.value}</dd>
         </div>
       ))}
-    </dl>
+    </>
   );
 }
 export type RadarRenderStats = typeof RadarRenderStats;
