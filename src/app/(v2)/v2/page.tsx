@@ -3,7 +3,7 @@ import { recentScans } from "./recent-scans";
 
 export default function Version2Page() {
   return (
-    <div className="w-[calc(100dvw-2rem)] max-w-5xl">
+    <div className="w-full max-w-5xl">
       <InterestingStations scans={recentScans} />
     </div>
   );

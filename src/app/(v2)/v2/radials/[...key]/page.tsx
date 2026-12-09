@@ -11,14 +11,14 @@ export default async function NexradRadialsPage(
   props: PageProps<"/v2/radials/[...key]">,
 ) {
   return (
-    <div className="w-[calc(100dvw-2rem)] max-w-5xl">
+    <div className="w-full max-w-5xl">
       <React.Suspense
         fallback={<InterestingStations scans={recentScans} />}
         name="InterestingStations"
       >
         <RecentRadarScans params={props.params} />
       </React.Suspense>
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto w-full max-w-3xl">
         <h2>Nexrad File</h2>
         <React.Suspense name="NexradFile">
           <NexradFile params={props.params} />

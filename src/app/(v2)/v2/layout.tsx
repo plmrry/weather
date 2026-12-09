@@ -1,7 +1,7 @@
 export default function Version2Layout(props: { children: React.ReactNode }) {
   return (
-    <main className="grid w-dvw justify-center gap-y-6">
-      <header className="flex flex-col items-center justify-center gap-3 text-center mbs-10">
+    <main className="grid grid-cols-1 justify-items-center gap-y-6 px-4">
+      <header className="mbs-10 flex flex-col items-center justify-center gap-3 text-center">
         <span aria-label="Coffee" className="text-9xl leading-none" role="img">
           ☕
         </span>

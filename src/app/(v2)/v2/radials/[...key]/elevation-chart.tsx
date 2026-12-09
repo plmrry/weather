@@ -540,10 +540,10 @@ export function ElevationChart(props: {
     yTicks: AxisTick[];
   }) => (
     <figure
-      className="relative h-80 overflow-visible rounded-lg border border-border bg-card ps-16 pe-10.5 pbs-4 pbe-14 font-mono text-xs text-muted-foreground data-distance-axis:pe-24"
+      className="flex h-80 flex-col overflow-visible rounded-lg border border-border bg-card ps-7 pe-8 pbs-4 pbe-2 font-mono text-xs text-muted-foreground data-distance-axis:pe-15 sm:ps-16 sm:pe-10.5 sm:pbe-4 sm:data-distance-axis:pe-24"
       data-distance-axis={chart.yAxisLabel ? true : undefined}
     >
-      <div className="relative size-full">
+      <div className="relative min-h-0 flex-1">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -577,15 +577,14 @@ export function ElevationChart(props: {
             />
           ))}
         </div>
-        <div className="absolute inset-x-0 inset-bs-full">
-          <ChartXAxis label={chart.xAxisLabel} ticks={chart.xTicks} />
-        </div>
         {chart.yAxisLabel && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-s-full inset-bs-1/2 ms-20 -translate-x-1/2 -translate-y-1/2 rotate-90 whitespace-nowrap text-foreground"
+            className="pointer-events-none absolute inset-s-full inset-bs-1/2 ms-10 -translate-y-1/2 whitespace-nowrap text-foreground sm:ms-18"
           >
-            {chart.yAxisLabel}
+            <span className="block [writing-mode:vertical-rl]">
+              {chart.yAxisLabel}
+            </span>
           </div>
         )}
         <canvas
@@ -597,6 +596,7 @@ export function ElevationChart(props: {
           width={768}
         />
       </div>
+      <ChartXAxis label={chart.xAxisLabel} ticks={chart.xTicks} />
     </figure>
   );
 
@@ -615,7 +615,7 @@ export function ElevationChart(props: {
           <span>{reflectivityDomain[1]}</span>
         </div>
       </div>
-      <div className="grid min-w-0 gap-10">
+      <div className="grid min-w-0 grid-cols-1 gap-10">
         <section>
           <h3 className="mbe-2 text-sm font-semibold">
             Time x Elevation x Reflectivity
@@ -687,9 +687,7 @@ function ChartXAxis(props: { label: string; ticks: AxisTick[] }) {
           </div>
         ))}
       </div>
-      <div className="relative inset-s-1/2 w-max -translate-x-1/2 text-foreground">
-        {props.label}
-      </div>
+      <div className="text-center text-foreground">{props.label}</div>
     </div>
   );
 }
@@ -718,7 +716,7 @@ export function RadialDegreeChart(props: {
 
   return (
     <>
-      <figure className="overflow-visible rounded-lg border border-border bg-card ps-16 pe-24 pbs-8 pbe-3 font-mono text-xs text-muted-foreground">
+      <figure className="overflow-visible rounded-lg border border-border bg-card ps-5 pe-20 pbs-8 pbe-3 font-mono text-xs text-muted-foreground sm:ps-16 sm:pe-24">
         <div className="relative aspect-square w-full">
           <svg
             className="size-full fill-current"
@@ -827,7 +825,7 @@ export function RadialDegreeChart(props: {
           </div>
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 inset-s-full ms-5 border-s border-border"
+            className="absolute inset-y-0 inset-s-full ms-3.5 border-s border-border sm:ms-5"
           >
             {props.northSouthTicks?.map((tick) => (
               <div
@@ -840,7 +838,7 @@ export function RadialDegreeChart(props: {
               </div>
             ))}
           </div>
-          <div className="absolute inset-s-full inset-bs-1/2 ms-18 -translate-y-1/2 whitespace-nowrap text-foreground">
+          <div className="absolute inset-s-full inset-bs-1/2 ms-15 -translate-y-1/2 whitespace-nowrap text-foreground sm:ms-18">
             <span className="block [writing-mode:vertical-rl]">
               North–south distance (km)
             </span>
