@@ -1,16 +1,28 @@
 "use client";
 
 import { format } from "d3";
-import { useRadarScanStats } from "../../use-radar-scan-stats";
+import { useRadarScanStats } from "./use-radar-scan-stats";
 
 const pointCountFormat = format(",d");
 const reflectivityFormat = format("d");
 const renderTimeFormat = format(",.2f");
-const scanStartFormat = new Intl.DateTimeFormat("en-US", {
+
+const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
-  hourCycle: "h23",
-  timeStyle: "long",
+  hourCycle: "h12",
+  timeStyle: "short",
   timeZone: "UTC",
+});
+
+const nycDateTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  hourCycle: "h12",
+  timeStyle: "short",
+  timeZone: "America/New_York",
+});
+
+const relativeTimeFormatter = new Intl.RelativeTimeFormat("en-US", {
+  numeric: "auto",
 });
 
 export function RadarRenderStats(props: { fileKey: string }) {
@@ -35,20 +47,48 @@ export function RadarRenderStats(props: { fileKey: string }) {
   return (
     <dl
       aria-label="Radar render statistics"
-      className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-sm sm:grid-cols-3 md:grid-cols-6"
+      className="grid grid-cols-3 gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-sm"
     >
-      <div className="col-span-full">
+      <div>
         <dt className="text-xs text-muted-foreground">Start date</dt>
         <dd className="tabular-nums">
           {scanStart === undefined ? (
             "—"
           ) : (
             <time dateTime={new Date(scanStart).toISOString()}>
-              {scanStartFormat.format(scanStart)}
+              {dateTimeFormatter.format(scanStart)}
             </time>
           )}
         </dd>
       </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Start date (NYC)</dt>
+        <dd className="tabular-nums">
+          {scanStart === undefined ? (
+            "—"
+          ) : (
+            <time dateTime={new Date(scanStart).toISOString()}>
+              {nycDateTimeFormatter.format(scanStart)}
+            </time>
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Start date</dt>
+        <dd className="tabular-nums">
+          {scanStart === undefined ? (
+            "—"
+          ) : (
+            <time dateTime={new Date(scanStart).toISOString()}>
+              {relativeTimeFormatter.format(
+                Math.floor((scanStart - Date.now()) / 1000),
+                "second",
+              )}
+            </time>
+          )}
+        </dd>
+      </div>
+
       {metrics.map((metric) => (
         <div key={metric.label}>
           <dt className="text-xs text-muted-foreground">{metric.label}</dt>

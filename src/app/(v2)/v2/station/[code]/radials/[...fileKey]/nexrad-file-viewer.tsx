@@ -2,7 +2,7 @@ import React from "react";
 import { ElevationChart } from ".//elevation-chart";
 import { getRadarGeography } from "./get-radar-geography";
 import { getRadarStation } from "./get-radar-station";
-// import { RadarRenderStats } from "./[...key]/radar-render-stats";
+import { RadarRenderStats } from "./radar-render-stats";
 // import { RadarStationDetails } from "./[...key]/radar-station-details";
 
 export function NexradFileShell(props: { children: React.ReactNode }) {
@@ -32,7 +32,7 @@ export function NexradFile(props: { fileKey: string }) {
           fallbackSiteName={fallbackSiteName}
           stationCode={stationCode}
         /> */}
-        {/* <RadarRenderStats fileKey={props.fileKey} /> */}
+        <RadarRenderStats fileKey={props.fileKey} />
       </React.Suspense>
       <ElevationChart
         fileKey={props.fileKey}

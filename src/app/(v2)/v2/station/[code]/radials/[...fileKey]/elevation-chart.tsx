@@ -6,6 +6,7 @@ import type { NexradElevations } from "#/app/(v2)/v2/fetch-nexrad-radials-stream
 import { reflectivityDomain } from "#/app/(v2)/v2/reflectivity-domain";
 import { getBeamHeight } from "#/get-beam-height";
 import { readNdjsonBatches } from "#/read-ndjson";
+import { saveRadarScanStats } from "./use-radar-scan-stats";
 
 const yAccessor = (d: { radialElevation: number }) => d.radialElevation;
 const yMin = 0;
@@ -290,7 +291,7 @@ export function ElevationChart(props: {
     let publishedPoints = 0;
     let profileDirty = false;
     let renderStartedAt: null | number = null;
-    let _renderEndedAt: null | number = null;
+    let renderEndedAt: null | number = null;
     let lastUpdate = -Infinity;
     let lastYield = performance.now();
     let eastWestScale: d3.ScaleLinear<number, number> | null = null;
@@ -309,7 +310,7 @@ export function ElevationChart(props: {
     function publishProgress() {
       if (radialImage && radialContext && pointsRendered !== publishedPoints) {
         radialContext.putImageData(radialImage, 0, 0);
-        _renderEndedAt = performance.now();
+        renderEndedAt = performance.now();
         publishedPoints = pointsRendered;
       }
       if (profileImage && profileContext && profileDirty) {
@@ -477,6 +478,20 @@ export function ElevationChart(props: {
     }
 
     if (signal.aborted) return;
+
+    saveRadarScanStats(props.fileKey, {
+      pointsRendered,
+      renderDurationMs:
+        renderStartedAt !== null && renderEndedAt !== null
+          ? measureRenderDuration(renderStartedAt, renderEndedAt)
+          : null,
+      timeDomain:
+        timeDomain ??
+        (firstTimestamp <= lastTimestamp
+          ? [firstTimestamp, lastTimestamp]
+          : null),
+      ...getReflectivityPercentiles(reflectivityCounts),
+    });
   });
 
   React.useEffect(() => {

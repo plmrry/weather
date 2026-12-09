@@ -1,6 +1,6 @@
-import RadarListPage from "./stations/page";
+import { redirect } from "next/navigation";
 
 export default function Version2Page() {
-  return <RadarListPage />;
+  redirect("/v2/station");
 }
 export type Version2Page = typeof Version2Page;
