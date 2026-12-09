@@ -6,7 +6,7 @@ export default defineConfig({
     es2026: true,
     node: true,
   },
-  ignorePatterns: ["/.archive/"],
+  ignorePatterns: ["/.archive/", "/.archive/**"],
   jsPlugins: [
     "eslint-plugin-better-tailwindcss",
     "eslint-plugin-perfectionist",
