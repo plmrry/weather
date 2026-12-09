@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
-import { connection, NextResponse } from "next/server";
+import { io } from "next/cache";
+import { NextResponse } from "next/server";
 import { streamRadar } from "./stream-radar";
 
 export async function GET(request: NextRequest) {
-  await connection();
+  await io();
   const encoder = new TextEncoder();
   const cancellation = new AbortController();
   const signal = AbortSignal.any([request.signal, cancellation.signal]);

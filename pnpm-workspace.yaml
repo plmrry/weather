@@ -15,8 +15,6 @@ permissions:
 
 skills:
   dirs:
-    - .agent/skills
     - .agents/skills
     - .claude/skills
-    - .gemini/skills
     - .github/skills

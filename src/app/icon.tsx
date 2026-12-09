@@ -13,7 +13,8 @@ export default function Icon() {
     <div
       style={{
         alignItems: "center",
-        backgroundColor: "#0f172a",
+        backgroundColor:
+          process.env.NODE_ENV === "development" ? "orange" : "#0f172a",
         borderRadius: 16,
         display: "flex",
         height: "100%",
@@ -32,3 +33,4 @@ export default function Icon() {
     size,
   );
 }
+export type Icon = typeof Icon;

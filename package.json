@@ -10,7 +10,7 @@
     ".oxfmt": "oxfmt --write",
     ".oxlint": "oxlint --fix --fix-dangerously",
     "build": "next build",
-    "dev": "next dev",
+    "dev": "vercel env run -- portless run next dev",
     "format": "pnpm .oxfmt && pnpm .oxlint",
     "start": "next start"
   },

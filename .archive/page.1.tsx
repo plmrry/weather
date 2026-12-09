@@ -1,9 +1,5 @@
 import React from "react";
-import {
-  fetchNexradFileStreamAction,
-  fetchNexradListStreamAction,
-} from "./actions";
-import { NexradFileClient } from "../../../../.archive/nexrad-file-client.1";
+import { NexradFileClient } from "./nexrad-file-client.1";
 
 export default async function Version2(props: {
   params: Promise<{ key?: string[] }>;
@@ -15,7 +11,7 @@ export default async function Version2(props: {
   );
 }
 
-async function NexradList(props: { params: Promise<{ key?: string[] }> }) {
+async function NexradList(_props: { params: Promise<{ key?: string[] }> }) {
   // const nexradListStream = await fetchNexradListStreamAction();
 
   return (

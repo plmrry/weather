@@ -1,123 +1,17 @@
-import React from "react";
-import { InterestingStations } from "../../interesting-stations";
-import { recentScans } from "../../recent-scans";
-import { ElevationChart } from "./elevation-chart";
-import { getRadarGeography } from "./get-radar-geography";
-import { getRadarStation } from "./get-radar-station";
-import { RadarStationDetails } from "./radar-station-details";
+import { NexradFile, NexradFileShell } from "../nexrad-file-viewer";
 
-export default async function NexradRadialsPage(
+export default function NexradRadialsPage(
   props: PageProps<"/v2/radials/[...key]">,
 ) {
   return (
-    <div className="w-full max-w-5xl">
-      <React.Suspense
-        fallback={<InterestingStations scans={recentScans} />}
-        name="InterestingStations"
-      >
-        <RecentRadarScans params={props.params} />
-      </React.Suspense>
-      <div className="mx-auto w-full max-w-3xl">
-        <h2>Nexrad File</h2>
-        <React.Suspense name="NexradFile">
-          <NexradFile params={props.params} />
-        </React.Suspense>
-      </div>
-    </div>
+    <NexradFileShell>
+      <RadialsFile params={props.params} />
+    </NexradFileShell>
   );
 }
 export type NexradRadialsPage = typeof NexradRadialsPage;
 
-function getStationCode(fileKey: string) {
-  return fileKey.split("/")[3]?.toUpperCase() ?? "";
-}
-
-async function RecentRadarScans(props: { params: Promise<{ key: string[] }> }) {
-  const [{ key }, scans] = await Promise.all([
-    props.params,
-    Promise.all(
-      recentScans.map(async (scan) => {
-        const station = await getRadarStation(getStationCode(scan.fileKey));
-        return { ...scan, siteName: station?.name ?? scan.siteName };
-      }),
-    ),
-  ]);
-
-  return <InterestingStations currentFileKey={key.join("/")} scans={scans} />;
-}
-
-async function NexradFile(props: { params: Promise<{ key: string[] }> }) {
+async function RadialsFile(props: { params: Promise<{ key: string[] }> }) {
   const { key } = await props.params;
-
-  const fileKey = key.join("/");
-  const stationCode = getStationCode(fileKey);
-  const fallbackSiteName = recentScans.find(
-    (scan) => getStationCode(scan.fileKey) === stationCode,
-  )?.siteName;
-
-  return (
-    <div className="space-y-3">
-      <React.Suspense
-        fallback={
-          <RadarStationDetails
-            fallback
-            fallbackSiteName={fallbackSiteName}
-            stationCode={stationCode}
-          />
-        }
-        name="RadarStationDetails"
-      >
-        <RadarStationDetails
-          fallbackSiteName={fallbackSiteName}
-          stationCode={stationCode}
-        />
-      </React.Suspense>
-      <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
-        {fileKey}
-      </div>
-      <ElevationChart
-        fileKey={fileKey}
-        geography={
-          <React.Suspense name="RadarGeography">
-            <RadarGeography stationCode={stationCode} />
-          </React.Suspense>
-        }
-        key={fileKey}
-      />
-    </div>
-  );
-}
-
-async function RadarGeography(props: { stationCode: string }) {
-  const station = await getRadarStation(props.stationCode);
-  if (!station?.coordinates) return null;
-
-  const [latitude, longitude] = station.coordinates;
-  const { roadsPath, statesPath } = await getRadarGeography({
-    latitude,
-    longitude,
-  });
-
-  return (
-    <g className="stroke-current text-foreground" fill="none">
-      {roadsPath && (
-        <path
-          d={roadsPath}
-          data-map-layer="roads"
-          strokeOpacity={0.35}
-          strokeWidth={0.75}
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {statesPath && (
-        <path
-          d={statesPath}
-          data-map-layer="states"
-          strokeOpacity={0.65}
-          strokeWidth={1.25}
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-    </g>
-  );
+  return <NexradFile fileKey={key.join("/")} />;
 }

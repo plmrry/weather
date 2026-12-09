@@ -1,9 +1,16 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
+  "globalEnv": ["AI_GATEWAY_API_KEY", "VERCEL_OIDC_TOKEN"],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".env.production.local"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "dev": {
       "cache": false,
