@@ -38,13 +38,20 @@ async function RadarStationDetails(props: {
   }
 
   const { code } = await props.params;
+  const stationCode = code.toUpperCase();
+
   const catalog = await getUsRadarStations().catch((error: unknown) => {
     console.error("Radar station catalog failed:", error);
     return null;
   });
-  if (catalog === null) return <p>Couldn’t load the radar station.</p>;
+  if (catalog === null) {
+    return (
+      <>
+        <p>Couldn’t load the radar station.</p>
+      </>
+    );
+  }
 
-  const stationCode = code.toUpperCase();
   const station = catalog.find((entry) => entry.id === stationCode);
   if (!station) notFound();
 

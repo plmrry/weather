@@ -142,9 +142,6 @@ function RadarMapLayers(props: {
     (station) => station.position[0],
     (station) => station.position[1],
   ).voronoi([0, 0, props.width, props.height]);
-  const boundaries = d3.pathRound(1);
-  voronoi.render(boundaries);
-  const boundariesPath = boundaries.toString();
 
   return (
     <>
@@ -159,16 +156,6 @@ function RadarMapLayers(props: {
         id={landId}
         vectorEffect="non-scaling-stroke"
       />
-      {boundariesPath && (
-        <path
-          aria-hidden="true"
-          className="pointer-events-none fill-none stroke-sky-300/75"
-          clipPath={clipPath}
-          d={boundariesPath}
-          strokeDasharray="3 3"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
       {props.stateBordersPath && (
         <path
           className="pointer-events-none fill-none stroke-muted-foreground/70"

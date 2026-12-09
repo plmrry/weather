@@ -1,16 +1,19 @@
 import { notFound } from "next/navigation";
-import {
-  NexradFile,
-  NexradFileShell,
-} from "#/app/(v2)/v2/radials/nexrad-file-viewer";
+import React from "react";
+import { NexradFile, NexradFileShell } from "./nexrad-file-viewer";
 
 export default function StationRadialsPage(
   props: PageProps<"/v2/station/[code]/radials/[...fileKey]">,
 ) {
   return (
-    <NexradFileShell>
-      <StationNexradFile params={props.params} />
-    </NexradFileShell>
+    <div className="w-full max-w-3xl">
+      <React.Suspense
+        fallback={<NexradFileShell>{null}</NexradFileShell>}
+        name="StationNexradFile"
+      >
+        <StationNexradFile params={props.params} />
+      </React.Suspense>
+    </div>
   );
 }
 export type StationRadialsPage = typeof StationRadialsPage;
@@ -19,7 +22,15 @@ async function StationNexradFile(props: {
   params: Promise<{ code: string; fileKey: string[] }>;
 }) {
   const { code, fileKey } = await props.params;
-  if (fileKey[3]?.toUpperCase() !== code.toUpperCase()) notFound();
+  const stationCode = code.toUpperCase();
+  const fileName = fileKey.at(-1);
+  if (!fileName || fileKey[3]?.toUpperCase() !== stationCode) notFound();
 
-  return <NexradFile fileKey={fileKey.join("/")} />;
+  return (
+    <>
+      <NexradFileShell>
+        <NexradFile fileKey={fileKey.join("/")} />
+      </NexradFileShell>
+    </>
+  );
 }

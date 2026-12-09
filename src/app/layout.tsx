@@ -1,12 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { Geist_Mono as V0_Font_Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Geist_Pixel } from "next/font/google";
 
-// Initialize fonts
-const _geistMono = V0_Font_Geist_Mono({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: "variable",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  weight: "variable",
+});
+
+const geistPixel = Geist_Pixel({
+  adjustFontFallback: false,
+  subsets: ["latin"],
+  weight: "variable",
 });
 
 export const metadata: Metadata = {
@@ -30,7 +40,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">
+      <body
+        className={`${geistMono.className} ${geist.className} ${geistPixel.className} antialiased scheme-only-dark`}
+      >
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
