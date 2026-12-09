@@ -1,14 +1,22 @@
 dangerouslyAllowAllBuilds: true
+
 minimumReleaseAge: 0
 
 allowedDeprecatedVersions:
-  node-domexception: "1.0.0"
+  node-domexception: "*"
 
-peerDependencyRules:
-  allowedVersions:
-    "@typescript-eslint/project-service@8.74.0>typescript": "7.0.2"
-    "@typescript-eslint/tsconfig-utils@8.74.0>typescript": "7.0.2"
-    "@typescript-eslint/typescript-estree@8.74.0>typescript": "7.0.2"
-    "@typescript-eslint/utils@8.74.0>typescript": "7.0.2"
-    "@vercel/analytics@2.0.1>next": "16.5.0-canary.75"
-    "@vercel/speed-insights@2.1.1>next": "16.5.0-canary.75"
+overrides:
+  "*>typescript:peer": "*"
+  "*>next:peer": "*"
+
+permissions:
+  ai:
+    skills: true
+
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .gemini/skills
+    - .github/skills

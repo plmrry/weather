@@ -1,7 +1,6 @@
 "use server";
 import { ReadableStream } from "node:stream/web";
 import { XMLParser } from "fast-xml-parser";
-import Level2Radar from "nexrad-level-2-data";
 import { io } from "next/cache";
 
 const parser = new XMLParser({
@@ -53,12 +52,9 @@ export async function fetchNexradFileStreamAction(key?: string) {
   await io();
 
   const url = new URL(`https://unidata-nexrad-level2.s3.amazonaws.com/${key}`);
+  console.log(url.toString());
 
-  console.log(url.toString())
-
-  const response = await fetch(url);
-
-  const bytes = new Uint8Array(await response.arrayBuffer());
+  await fetch(url);
 
   // const radarData = new Level2Radar(bytes);
 

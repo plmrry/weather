@@ -21,7 +21,6 @@ const elevationTicks = yScale.ticks(yNumTicks).map((tick) => ({
   position: yScale(tick),
 }));
 
-const xAccessor = (d: { timestamp: number }) => new Date(d.timestamp);
 const xRange: [number, number] = [0, 100];
 const xNumTicks = 6;
 
@@ -33,8 +32,6 @@ const angleRange: [number, number] = [0, Math.PI * 2];
 const angleNumTicks = 16;
 const angleScale = d3.scaleLinear(angleDomain, angleRange);
 const angleTicks = d3.range(0, 360, 360 / angleNumTicks);
-const angleTickFormat = (d: number) =>
-  angleScale.tickFormat(angleNumTicks, "d")(d) + "°";
 
 const radiusMin = 0;
 const radiusMax = 90;
@@ -45,8 +42,6 @@ const radiusScale = d3
   .scaleLinear(radiusDomain, radiusRange)
   .nice(radiusNumTicks);
 const radiusTicks = radiusScale.ticks(radiusNumTicks);
-const radiusTickFormat = (d: number) =>
-  radiusScale.tickFormat(radiusNumTicks)(d) + "°";
 
 type RadialSample = {
   color: string;

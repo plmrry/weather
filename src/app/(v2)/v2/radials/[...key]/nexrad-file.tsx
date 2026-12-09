@@ -1,10 +1,6 @@
 import * as d3 from "d3";
-import { fetchNexradRadialsStream } from "#/app/(v2)/v2/fetch-nexrad-radials-stream";
 
 export async function NexradFile(props: { fileKey?: string }) {
-  const streamPromise = fetchNexradRadialsStream({
-    fileKey: props.fileKey ?? "",
-  });
   return (
     <div className="w-[calc(100dvw-2rem)] max-w-3xl space-y-3">
       <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
@@ -44,7 +40,7 @@ const xTickFormat = xScale.tickFormat(xNumTicks, "%H:%M:%S");
 
 const xTicks = xScale.ticks(xNumTicks);
 
-function ElevationChart(props: { lines: string[] }) {
+function ElevationChart(_props: { lines: string[] }) {
   return (
     <figure
       aria-label="UTC time on the x-axis and elevation in degrees on the y-axis"
