@@ -1,5 +1,5 @@
 "use server";
-import { ReadableStream } from "node:stream/web";
+import web from "node:stream/web";
 import { XMLParser } from "fast-xml-parser";
 import { io } from "next/cache";
 
@@ -41,7 +41,7 @@ export async function fetchNexradListStreamAction() {
     }
   };
 
-  const stream = ReadableStream.from(generator());
+  const stream = web.ReadableStream.from(generator());
 
   return stream;
 }
@@ -97,3 +97,4 @@ export async function fetchNexradFileStreamAction(key?: string) {
 
   // return stream;
 }
+export type fetchNexradFileStreamAction = typeof fetchNexradFileStreamAction;
