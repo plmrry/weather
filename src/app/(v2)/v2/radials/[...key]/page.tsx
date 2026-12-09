@@ -1,5 +1,4 @@
 import React from "react";
-import { fetchNexradRadialsStream } from "#/app/(v2)/v2/fetch-nexrad-radials-stream";
 import { InterestingStations } from "../../interesting-stations";
 import { recentScans } from "../../recent-scans";
 import { ElevationChart } from "./elevation-chart";
@@ -79,7 +78,7 @@ async function NexradFile(props: { params: Promise<{ key: string[] }> }) {
       <ElevationChart
         fileKey={fileKey}
         geography={
-          <React.Suspense fallback={null} name="RadarGeography">
+          <React.Suspense name="RadarGeography">
             <RadarGeography stationCode={stationCode} />
           </React.Suspense>
         }

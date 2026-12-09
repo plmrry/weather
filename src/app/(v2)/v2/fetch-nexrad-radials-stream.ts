@@ -111,7 +111,7 @@ export async function fetchNexradRadialsStream({
         northSouthDistanceKm,
       );
 
-      const isEligibleGate = (reflectivity: number | null, gateIndex: number) =>
+      const isEligibleGate = (reflectivity: null | number, gateIndex: number) =>
         isEligibleReflectivity(reflectivity) &&
         isGateDistanceInRange(distanceAt(gateIndex));
       const farthestGateIndex = gates.findLastIndex(isEligibleGate);
@@ -163,7 +163,7 @@ export async function fetchNexradRadialsStream({
 }
 export type fetchNexradRadialsStream = typeof fetchNexradRadialsStream;
 
-function isEligibleReflectivity(reflectivity: number | null) {
+function isEligibleReflectivity(reflectivity: null | number) {
   return (
     reflectivity !== null &&
     Number.isFinite(reflectivity) &&

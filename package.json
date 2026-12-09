@@ -10,7 +10,7 @@
     ".oxfmt": "oxfmt --write",
     ".oxlint": "oxlint --fix --fix-dangerously",
     "build": "next build",
-    "dev": "next dev",
+    "dev": "vercel env run -- portless run next dev",
     "format": "pnpm .oxfmt && pnpm .oxlint",
     "start": "next start"
   },
@@ -61,6 +61,7 @@
     "oxlint-tsgolint": "latest",
     "portless": "latest",
     "postcss": "latest",
+    "postcss-load-config": "latest",
     "tailwindcss": "latest",
     "ts-morph": "latest",
     "turbo": "2.11.14",
@@ -90,5 +91,5 @@
     "node": "26.x",
     "pnpm": "12.x"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.28.0"
 }

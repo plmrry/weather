@@ -6,11 +6,11 @@ import { radialSampleRate } from "#/app/(v2)/v2/radial-sample-rate";
 import { reflectivityDomain } from "#/app/(v2)/v2/reflectivity-domain";
 
 export type RadarScanStats = {
-  p10: number | null;
-  p50: number | null;
-  p90: number | null;
-  pointsRendered: number | null;
-  renderDurationMs: number | null;
+  p10: null | number;
+  p50: null | number;
+  p90: null | number;
+  pointsRendered: null | number;
+  renderDurationMs: null | number;
   timeDomain: [number, number] | null;
 };
 
@@ -75,7 +75,7 @@ export function useRadarScanStats(fileKey: string) {
 }
 export type useRadarScanStats = typeof useRadarScanStats;
 
-function parseRadarScanStats(value: string): RadarScanStats | null {
+function parseRadarScanStats(value: string): null | RadarScanStats {
   try {
     const {
       p10,
@@ -123,7 +123,7 @@ function parseRadarScanStats(value: string): RadarScanStats | null {
   }
 }
 
-function isPercentile(value: unknown): value is number | null {
+function isPercentile(value: unknown): value is null | number {
   return (
     value === null || (typeof value === "number" && Number.isFinite(value))
   );

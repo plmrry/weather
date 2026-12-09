@@ -22,14 +22,14 @@ export function InterestingStations(props: {
   scans: readonly { fileKey: string; siteName: string }[];
 }) {
   return (
-    <section className="mb-6">
-      <h2 className="mb-2 text-sm font-semibold" id="interesting-stations">
+    <section className="mbe-6">
+      <h2 className="mbe-2 text-sm font-semibold" id="interesting-stations">
         Interesting stations
       </h2>
       <div className="overflow-x-auto rounded-lg border border-border">
         <table
           aria-labelledby="interesting-stations"
-          className="grid min-w-180 grid-cols-[minmax(12rem,1fr)_repeat(3,5.75rem)_repeat(3,4.5rem)] text-left text-sm"
+          className="grid min-w-180 grid-cols-[minmax(12rem,1fr)_repeat(3,5.75rem)_repeat(3,4.5rem)] text-start text-sm"
           role="table"
         >
           <thead
@@ -93,7 +93,7 @@ function StationRows(props: {
 
   return (
     <tbody
-      className="col-span-full grid grid-cols-subgrid gap-y-1 border-t border-border py-2 tabular-nums has-aria-[current=page]:bg-primary/10 has-aria-[current=page]:font-semibold has-aria-[current=page]:inset-ring-2 has-aria-[current=page]:inset-ring-primary/70"
+      className="col-span-full grid grid-cols-subgrid gap-y-1 border-bs border-border py-2 tabular-nums has-aria-[current=page]:bg-primary/10 has-aria-[current=page]:font-semibold has-aria-[current=page]:inset-ring-2 has-aria-[current=page]:inset-ring-primary/70"
       role="rowgroup"
     >
       <tr
@@ -149,14 +149,14 @@ function formatScanTiming([start, end]: [number, number]) {
   return `${scanDateFormat.format(start)} · ${scanStartTimeFormat.format(start)} · ${duration}`;
 }
 
-function formatReflectivity(value: number | null | undefined) {
+function formatReflectivity(value: null | number | undefined) {
   return value == null ? "-" : reflectivityFormat(value);
 }
 
-function formatRenderDuration(durationMs: number | null | undefined) {
+function formatRenderDuration(durationMs: null | number | undefined) {
   return durationMs == null ? "-" : `${renderTimeFormat(durationMs / 1000)} s`;
 }
 
-function formatPointCount(value: number | null | undefined) {
+function formatPointCount(value: null | number | undefined) {
   return value == null ? "-" : `${pointCountFormat(value / 1000)} k`;
 }
