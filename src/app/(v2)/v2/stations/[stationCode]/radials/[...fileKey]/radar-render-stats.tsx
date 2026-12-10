@@ -51,6 +51,20 @@ export function RadarRenderStats(props: {
       ? pointsRendered / renderDurationSeconds
       : NaN;
 
+  React.useEffect(() => {
+    const perfObserver = new PerformanceObserver((list) => {
+      const entries = list.getEntries();
+      console.debug("[RadarRenderStats] Performance entries:", entries);
+    });
+    perfObserver.observe({
+      buffered: true,
+      type: "mark",
+    });
+    return () => {
+      perfObserver.disconnect();
+    };
+  }, []);
+
   const metrics = [
     { label: "Points rendered", value: formatPoints(pointsRendered ?? NaN) },
     {
@@ -68,7 +82,7 @@ export function RadarRenderStats(props: {
   return (
     <>
       <div>
-        <dt className="text-xs text-muted-foreground">Render start (NYC)</dt>
+        <dt className="text-muted-foreground text-xs">Render start (NYC)</dt>
         <dd className="tabular-nums">
           {scanStart === undefined ? (
             "—"
@@ -80,7 +94,7 @@ export function RadarRenderStats(props: {
         </dd>
       </div>
       <div className="col-start-2 -col-end-1">
-        <dt className="text-xs text-muted-foreground">
+        <dt className="text-muted-foreground text-xs">
           Render start (relative)
         </dt>
         <dd className="tabular-nums">
@@ -102,7 +116,7 @@ export function RadarRenderStats(props: {
 
       {metrics.map((metric) => (
         <div key={metric.label}>
-          <dt className="text-xs text-muted-foreground">{metric.label}</dt>
+          <dt className="text-muted-foreground text-xs">{metric.label}</dt>
           <dd className="tabular-nums">{metric.value}</dd>
         </div>
       ))}

@@ -41,7 +41,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistMono.className} ${geist.className} ${geistPixel.className} antialiased scheme-only-dark`}
+        className={`${geistMono.className} ${geist.className} ${geistPixel.className} antialiased scheme-only-dark bg-background color-foreground`}
       >
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}

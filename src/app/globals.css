@@ -4,9 +4,10 @@
   --font-sans: "Geist";
   --font-mono: "Geist Mono";
   --font-pixel: "Geist Pixel";
-  --color-primary: "white";
+  --color-primary: color(from white prophoto-rgb r g b / 1);
   --color-background: "black";
-  --color-foreground: "white";
+  --color-foreground: color(from white prophoto-rgb r g b / 1);
+  --color-border: alpha(from white / 0.2);
 }
 
 @utility animate-frames {
@@ -31,6 +32,48 @@
   to {
     visibility: hidden;
   }
+}
+
+@utility rule {
+  rule-color: rgb(
+    from var(--rule-color, currentColor) r g b /
+      calc(var(--rule-opacity, 100) / 100)
+  );
+  rule-inset-cap: var(--rule-inset-cap, --spacing(1));
+  rule-style: var(--rule-style, solid);
+  rule-visibility-items: between;
+  rule-width: var(--rule-width, thin);
+}
+
+@utility rule-inset-* {
+  --rule-inset-cap: --spacing(--value(number, --default(1)));
+}
+
+@utility rule-color-* {
+  --rule-color: --value(--color-*, --default(currentColor));
+}
+
+@utility rule-opacity-* {
+  --rule-opacity: --value(integer);
+}
+
+@utility rule-width-* {
+  --rule-width: --value("thin", "medium", "thick", integer, --default(thin));
+}
+
+@utility rule-style-* {
+  --rule-style: --value(
+    "dashed",
+    "dotted",
+    "double",
+    "groove",
+    "hidden",
+    "inset",
+    "outset",
+    "ridge",
+    "solid",
+    --default(solid)
+  );
 }
 
 @utility grid-area-main {

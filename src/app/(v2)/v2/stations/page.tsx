@@ -1,18 +1,12 @@
-import type { Feature, FeatureCollection, Point } from "geojson";
+import type { FeatureCollection, Point } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import * as d3 from "d3";
-import { io } from "next/cache";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import React from "react";
 import * as topojsonClient from "topojson-client";
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-
-const mapWidth = 100;
+const mapWidth = 1000;
 const mapHeight = mapWidth;
 
 const excludeStates = new Set([
@@ -34,23 +28,19 @@ export default function RadarListPage() {
       <h2 className="mbe-2 text-lg font-semibold" id="radar-list-title">
         U.S. NEXRAD stations
       </h2>
-      <figure
-        className="grid aspect-square w-full p-10 outline-2 outline-lime-500"
-        // style={{ ["--aspect" as keyof React.CSSProperties]: aspectRatio }}
-      >
+      <figure className="grid aspect-square w-full p-10">
         <svg
-          className="overflow-visible outline outline-amber-500 grid-area-main"
+          className="overflow-visible grid-area-main"
           viewBox={`0 0 ${mapWidth} ${mapHeight}`}
         >
           <React.Suspense name="StateBorders">
             <StateBorders />
           </React.Suspense>
         </svg>
-        <div className="relative size-full overflow-hidden outline outline-fuchsia-500 grid-area-main">
-          <React.Suspense name="RadarStations">
-            <RadarStations />
-          </React.Suspense>
-        </div>
+        <React.Suspense name="RadarStations">
+          {/* <RadarStations /> */}
+          <Stations />
+        </React.Suspense>
       </figure>
     </section>
   );
@@ -58,36 +48,32 @@ export default function RadarListPage() {
 export type RadarListPage = typeof RadarListPage;
 
 async function StateBorders() {
-  const { stateBordersMesh, statesFeature, topology } = await getMapData();
+  const mapData = await getMapData();
 
-  const projection = d3
-    .geoAlbers()
-    .fitSize([100, 100], statesFeature)
-    .clipExtent([
-      [0, 0],
-      [100, 100],
-    ]);
+  const projection = mapData.projection;
 
   const geoPath = d3.geoPath(projection).digits(1);
 
   const nationFeature = topojsonClient.feature(
-    topology,
-    topology.objects.nation,
+    mapData.topology,
+    mapData.topology.objects.nation,
   );
 
-  const stateBordersPath = geoPath(stateBordersMesh) ?? undefined;
+  const stateBordersPath = geoPath(mapData.stateBordersMesh) ?? undefined;
+  const statesOutlinePath = geoPath(mapData.statesOutline) ?? undefined;
+
   const nationPath = geoPath(nationFeature) ?? undefined;
 
   return (
     <>
       <path
-        className="pointer-events-none fill-none stroke-current/30"
+        className="pointer-events-none fill-none stroke-current/20"
         d={stateBordersPath}
         vectorEffect="non-scaling-stroke"
       />
       <path
-        className="pointer-events-none fill-none stroke-current"
-        d={nationPath}
+        className="pointer-events-none fill-none stroke-current/50"
+        d={statesOutlinePath}
         vectorEffect="non-scaling-stroke"
       />
     </>
@@ -95,58 +81,150 @@ async function StateBorders() {
 }
 type StateBorders = typeof StateBorders;
 
-async function RadarStations() {
+function isNumber(d: unknown): d is number {
+  return Number.isFinite(d);
+}
+
+async function Stations() {
   const mapData = await getMapData();
 
-  const projection = d3
-    .geoAlbers()
-    .fitSize([100, 100], mapData.statesFeature)
-    .clipExtent([
-      [0, 0],
-      [100, 100],
-    ]);
+  const projection = mapData.projection;
+
+  const clipExtent = projection.clipExtent();
+
+  const xMax = clipExtent?.at(1)?.at(0);
+  const yMax = clipExtent?.at(1)?.at(1);
+
+  if (!isNumber(xMax) || !isNumber(yMax)) {
+    throw new Error("Invalid map dimensions");
+  }
+
+  const contains = (x: number, y: number) =>
+    d3.polygonContains(
+      [
+        [0, 0],
+        [xMax, 0],
+        [xMax, yMax],
+        [0, yMax],
+      ],
+      [x, y],
+    );
 
   const stations = await getUsRadarStations();
 
+  const mappedStations: {
+    latitude: number;
+    longitude: number;
+    stationFeature: (typeof stations.features)[number];
+    x: number;
+    xPercent: number;
+    y: number;
+    yPercent: number;
+  }[] = [];
+
+  for (const stationFeature of stations.features) {
+    const geometry = stationFeature.geometry;
+    const [longitude, latitude] = geometry.coordinates;
+    const projected = projection([longitude, latitude]);
+
+    const [x, y] = projected ?? [NaN, NaN];
+
+    if (!isNumber(x) || !isNumber(y)) {
+      console.warn(
+        `Invalid projected coordinates: [${x}, ${y}] for original coordinates: [${longitude}, ${latitude}]`,
+      );
+      continue;
+    }
+
+    const inInBounds = contains(x, y);
+
+    if (!inInBounds) {
+      continue;
+    }
+
+    const xPercent = (x / xMax) * 100;
+    const yPercent = (y / yMax) * 100;
+
+    const output = {
+      latitude,
+      longitude,
+      stationFeature,
+      x,
+      xPercent,
+      y,
+      yPercent,
+    };
+
+    mappedStations.push(output);
+  }
+
+  const flatPoints = mappedStations.flatMap((d) => [d.xPercent, d.yPercent]);
+
+  const typedArray = new Float64Array(flatPoints);
+
+  const delaunay = new d3.Delaunay(typedArray);
+
+  const voronoi = delaunay.voronoi([0, 0, 100, 100]);
+
   return (
-    <>
-      {stations.features.map((stationFeature) => {
-        const stationId = stationFeature.properties.id;
-        const stationName = stationFeature.properties.name;
-        const geometry = stationFeature.geometry;
-        const [longitude, latitude] = geometry.coordinates;
-        const projected = projection([longitude, latitude]);
-        if (!projected) return null;
-        const [x, y] = projected;
-        return (
-          <div
-            className="absolute inset-s-(--x) inset-bs-(--y)"
-            data-latitude={latitude}
-            data-longitude={longitude}
-            data-station-id={stationId}
-            data-station-name={stationName}
-            key={stationId}
-            style={{
-              ["--x" as keyof React.CSSProperties]: `${x}%`,
-              ["--y" as keyof React.CSSProperties]: `${y}%`,
-            }}
-          >
-            <div className="size-2 -translate-1/2 rounded-full bg-white" />
-            <div className="-translate-x-1/2 text-xs opacity-0 aria-current:opacity-100">
-              {stationName}
-            </div>
-          </div>
-        );
-      })}
-    </>
+    <div className="relative size-full grid-area-main">
+      {mappedStations.map(
+        ({ stationFeature, x, xPercent, y, yPercent }, index) => {
+          if (
+            x === null ||
+            y === null ||
+            xPercent === null ||
+            yPercent === null
+          )
+            return null;
+
+          const stationId = stationFeature.properties.id;
+          const stationName = stationFeature.properties.name;
+
+          const voronoiCellPoints = voronoi.cellPolygon(index) ?? [];
+
+          const polygonString = voronoiCellPoints
+            .map(([x, y]) => `${x}% ${y}%`)
+            .join(", ");
+
+          return (
+            <Link
+              className="group absolute inset-0 cursor-pointer opacity-10 transition-opacity duration-200 [border-shape:polygon(var(--points))] hover:isolate hover:opacity-100"
+              data-station-voronoi
+              href={`/v2/stations/${stationId}`}
+              key={stationId}
+              prefetch
+              style={{
+                ["--points" as keyof React.CSSProperties]: `${polygonString}`,
+              }}
+            >
+              <div
+                className="pointer-events-none absolute inset-s-(--x) inset-bs-(--y) size-2 bg-white [border-shape:circle()]"
+                data-station-dot
+                style={{
+                  ["--x" as keyof React.CSSProperties]: `${xPercent}%`,
+                  ["--y" as keyof React.CSSProperties]: `${yPercent}%`,
+                }}
+              >
+                <div
+                  className="pointer-events-none absolute inset-1/2 w-fit -translate-x-1/2 translate-y-[calc(-50%-1rem)] align-middle text-xs leading-0 text-nowrap whitespace-nowrap"
+                  data-station-label
+                >
+                  {stationName}
+                </div>
+              </div>
+            </Link>
+          );
+        },
+      )}
+    </div>
   );
 }
 
 const getUsRadarStations = React.cache(async function getUsRadarStations() {
   "use cache: remote";
-  cacheLife("days");
+  cacheLife("weeks");
   cacheTag("us-radar-stations");
-
   const response = await fetch(
     "https://api.weather.gov/radar/stations?stationType=WSR-88D",
     {
@@ -156,7 +234,6 @@ const getUsRadarStations = React.cache(async function getUsRadarStations() {
       signal: AbortSignal.timeout(8000),
     },
   );
-
   const catalog = (await response.json()) as FeatureCollection<
     Point,
     { id: string; name: string; stationType: string }
@@ -167,13 +244,9 @@ type getUsRadarStations = typeof getUsRadarStations;
 
 async function getMapData() {
   "use server";
-
   const topology = await getStatesTopology();
-
   const states = topology.objects.states;
-
   const nation = topology.objects.nation;
-
   const filteredStates: typeof states = {
     geometries: states.geometries.filter((geometry) => {
       const properties = geometry.properties;
@@ -184,18 +257,34 @@ async function getMapData() {
     }),
     type: "GeometryCollection",
   };
-
   const statesFeature = topojsonClient.feature(topology, filteredStates);
-
   const stateBordersMesh = topojsonClient.mesh(
     topology,
     states,
     (left, right) => left !== right,
   );
-
+  const statesOutline = topojsonClient.merge(
+    topology,
+    filteredStates.geometries as any,
+  );
   const nationFeature = topojsonClient.feature(topology, nation);
+  const projection = d3
+    .geoAlbers()
+    .precision(0.1)
+    .fitSize([mapWidth, mapHeight], statesFeature)
+    .clipExtent([
+      [0, 0],
+      [mapWidth, mapHeight],
+    ]);
 
-  return { nationFeature, stateBordersMesh, statesFeature, topology };
+  return {
+    nationFeature,
+    projection,
+    stateBordersMesh,
+    statesFeature,
+    statesOutline,
+    topology,
+  };
 }
 export type getMapData = typeof getMapData;
 

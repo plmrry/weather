@@ -200,12 +200,16 @@ async function* getRadials(radar: Level2Radar) {
       const { azimuth, elevation_angle: elevation } = header;
 
       const radial = reflectivities[radialIndex];
+
       if (!Number.isFinite(elevation) || !radial?.moment_data.length) continue;
 
       const { moment_data: gates } = radial;
+
       const elevationCosine = Math.cos((elevation * Math.PI) / 180);
+
       const timestamp =
         getRadarTimestamp(header.julian_date, header.mseconds) ?? null;
+
       let sampled = false;
 
       for (const [gateIndex, reflectivity] of gates.entries()) {
@@ -217,6 +221,7 @@ async function* getRadials(radar: Level2Radar) {
           gateIndex,
           elevationCosine,
         );
+
         if (!isGateDistanceInRange(distanceKm)) continue;
 
         if (!sampled) {

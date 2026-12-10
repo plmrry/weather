@@ -2,11 +2,18 @@
 
 import * as d3 from "d3";
 import React from "react";
-import type { NexradElevations } from "#/app/(v2)/v2/fetch-nexrad-radials-stream";
-import { reflectivityDomain } from "#/app/(v2)/v2/reflectivity-domain";
+import type { NexradElevations } from "#/app/(v2)/v2/stream/[...key]/fetch-nexrad-radials-stream";
+import { reflectivityDomain } from "#/app/(v2)/v2/stream/[...key]/reflectivity-domain";
 import { getBeamHeight } from "#/get-beam-height";
 import { readNdjsonBatches } from "#/read-ndjson";
 import { saveRadarScanStats } from "./radar-render-stats";
+
+class AbortError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AbortError";
+  }
+}
 
 const yAccessor = (d: { radialElevation: number }) => d.radialElevation;
 const yMin = 0;
@@ -445,14 +452,29 @@ export function ElevationChart(props: {
   React.useEffect(() => {
     if (fetchFinished.current) return;
 
-    const request = new AbortController();
-    const timer = window.setTimeout(() => {
-      void fetchStream(request.signal);
-    }, 1000);
+    const controller = new AbortController();
+
+    void scheduler
+      .postTask(
+        () => {
+          void fetchStream(controller.signal);
+        },
+        {
+          delay: 500,
+          priority: "background",
+          signal: controller.signal,
+        },
+      )
+      .catch((error) => {
+        if (error instanceof AbortError) {
+          console.info("Fetch task aborted:", controller.signal.reason);
+        } else {
+          console.error("Error in `postTask`:", error);
+        }
+      });
 
     return () => {
-      window.clearTimeout(timer);
-      request.abort();
+      controller.abort(new AbortError("Component unmounted"));
     };
   }, []);
 
@@ -465,7 +487,7 @@ export function ElevationChart(props: {
     yTicks: AxisTick[];
   }) => (
     <figure
-      className="flex h-80 flex-col overflow-visible rounded-lg border border-border bg-card ps-7 pe-8 pbs-4 pbe-2 font-mono text-xs text-muted-foreground data-distance-axis:pe-15 sm:ps-16 sm:pe-10.5 sm:pbe-4 sm:data-distance-axis:pe-24"
+      className="bg-card text-muted-foreground flex h-80 flex-col overflow-visible rounded-lg border border-border ps-7 pe-8 pbs-4 pbe-2 font-mono text-xs data-distance-axis:pe-15 sm:ps-16 sm:pe-10.5 sm:pbe-4 sm:data-distance-axis:pe-24"
       data-distance-axis={chart.yAxisLabel ? true : undefined}
     >
       <div className="relative min-h-0 flex-1">
@@ -528,7 +550,7 @@ export function ElevationChart(props: {
   return (
     <>
       <div>DATA: {progress.count.toLocaleString("en-US")}</div>
-      <div className="grid max-w-80 gap-1 text-xs text-muted-foreground">
+      <div className="text-muted-foreground grid max-w-80 gap-1 text-xs">
         <div>Reflectivity (dBZ)</div>
         <div
           aria-hidden="true"
@@ -641,7 +663,7 @@ export function RadialDegreeChart(props: {
 
   return (
     <>
-      <figure className="overflow-visible rounded-lg border border-border bg-card ps-5 pe-20 pbs-8 pbe-3 font-mono text-xs text-muted-foreground sm:ps-16 sm:pe-24">
+      <figure className="bg-card text-muted-foreground overflow-visible rounded-lg border border-border ps-5 pe-20 pbs-8 pbe-3 font-mono text-xs sm:ps-16 sm:pe-24">
         <div className="relative aspect-square w-full">
           <svg
             className="size-full fill-current"

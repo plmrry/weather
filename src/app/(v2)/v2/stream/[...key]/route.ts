@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import type { NexradElevations } from "#/app/(v2)/v2/fetch-nexrad-radials-stream";
-import { fetchNexradRadialsStream } from "#/app/(v2)/v2/fetch-nexrad-radials-stream";
+import type { NexradElevations } from "#/app/(v2)/v2/stream/[...key]/fetch-nexrad-radials-stream";
+import { fetchNexradRadialsStream } from "#/app/(v2)/v2/stream/[...key]/fetch-nexrad-radials-stream";
 
 export async function GET(
   request: NextRequest,
