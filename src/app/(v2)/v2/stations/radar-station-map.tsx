@@ -1,8 +1,15 @@
+import type {
+  GeometryCollection,
+  GeometryObject,
+  Topology,
+} from "topojson-specification";
 import * as d3 from "d3";
-import { cacheLife } from "next/cache";
+import * as geoJson from "geojson";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import React from "react";
-import { feature, mesh } from "topojson-client";
+import * as topojsonClient from "topojson-client";
+import * as topojsonServer from "topojson-server";
 import type { getAvailableRadarStations } from "./get-available-radar-stations";
 
 type RadarStations = Awaited<ReturnType<getAvailableRadarStations>>;
@@ -12,9 +19,12 @@ const mapWidth = 960;
 const mapHeight = 575;
 const insetWidth = 140;
 const insetHeight = 56;
-const territoryInsets = [
-  { fips: "72", name: "Puerto Rico", stationId: "TJUA" },
-  { fips: "66", name: "Guam", stationId: "PGUA" },
+
+const insets = [
+  { fips: "02", name: "Alaska" },
+  { fips: "15", name: "Hawaii" },
+  { fips: "66", name: "Guam" },
+  { fips: "72", name: "Puerto Rico" },
 ];
 
 export async function RadarStationMap(props: {
@@ -29,36 +39,84 @@ export async function RadarStationMap(props: {
     );
   }
 
-  const map = await getRadarMapTopology().catch((error: unknown) => {
-    console.error("Radar station map failed:", error);
-    return null;
-  });
-  if (map === null) {
-    return <p className="mbe-4 text-sm">Couldn’t load the radar map.</p>;
-  }
+  const { nation, states, topology } = await getRadarMapTopology();
 
-  const { nation, states, topology } = map;
-  const stateFeatures = feature(topology, states);
-  const projection = d3.geoAlbersUsa().fitExtent(
-    [
-      [18, 18],
-      [mapWidth - 18, mapHeight - 18],
-    ],
-    stateFeatures,
+  // const nationFeature = topojsonClient.feature(
+  //   topology,
+  //   nation,
+  // ) as geoJson.FeatureCollection;
+
+  const excludeStates = new Set(["Alaska"]);
+
+  // const selectedStates = geoJson.parse(
+  //   states.geometries.map((state) => state),
+  //   {
+
+  //   }
+  // )
+
+  // console.log("selectedStates", { selectedStates, states });
+
+  const stateGeometries = states.geometries;
+
+  const stateGeometriesFiltered = stateGeometries.filter(
+    (geometry: GeometryObject<{ name?: string }>) => {
+      if (!geometry.properties) return false;
+      if (!("name" in geometry.properties)) return false;
+      if (!geometry.properties.name) return false;
+      return !excludeStates.has(geometry.properties?.name);
+    },
   );
-  const path = d3.geoPath(projection).digits(1);
-  const stateBorders = mesh(
-    topology,
-    states as Parameters<typeof mesh>[1],
-    (left, right) => left !== right,
-  );
-  const stateStations = projectRadarStations({
-    projection,
-    stations: props.stations.filter(
-      (station) =>
-        !territoryInsets.some((inset) => inset.stationId === station.id),
-    ),
-  });
+
+  // const filteredStates = {
+  //   geometries: states.geometries.filter(
+  //     (geometry: GeometryObject<{ name?: string }>) => {
+  //       if (!geometry.properties) return false;
+  //       if (!("name" in geometry.properties)) return false;
+  //       if (!geometry.properties.name) return false;
+  //       return !excludeStates.has(geometry.properties?.name);
+  //     },
+  //   ),
+  //   type: "GeometryCollection",
+  // } as GeometryCollection<{ name?: string }>;
+
+  // console.log("what", {
+  //   filteredStates,
+  //   topojsonServer: topojsonServer.topology,
+  // });
+
+  // const topology = topojsonServer.topology({ states: stateGeometriesFiltered });
+
+  const statesFeature = topojsonClient.feature(topology, states);
+
+  // const projection = d3.geoAlbers().fitExtent(
+  //   [
+  //     [18, 18],
+  //     [mapWidth - 18, mapHeight - 18],
+  //   ],
+  //   statesFeature,
+  // );
+
+  // const geoPath = d3.geoPath(projection).digits(1);
+
+  // const stateBorders = topojsonClient.mesh(
+  //   topology,
+  //   filteredStates,
+  //   (left, right) => left !== right,
+  // );
+
+  // const stations = projectRadarStations({
+  //   projection,
+  //   stations: props.stations,
+  // });
+
+  // // const countryPath = geoPath(topojsonClient.feature(topology, nation));
+
+  // const voronoi = d3.Delaunay.from(
+  //   stations,
+  //   (station) => station.position[0],
+  //   (station) => station.position[1],
+  // ).voronoi([0, 0, mapWidth, mapHeight]);
 
   return (
     <figure
@@ -71,16 +129,21 @@ export async function RadarStationMap(props: {
         role="group"
         viewBox={`0 0 ${mapWidth} ${mapHeight}`}
       >
-        <RadarMapLayers
-          height={mapHeight}
-          landPath={path(feature(topology, nation))}
-          stateBordersPath={path(stateBorders)}
-          stations={stateStations}
-          width={mapWidth}
-        />
+        {/* <path
+          className="pointer-events-none fill-none stroke-current/30"
+          d={countryPath ?? undefined}
+          vectorEffect="non-scaling-stroke"
+        /> */}
+        {/* {stateBorders && (
+          <path
+            className="pointer-events-none fill-none stroke-current/30"
+            d={geoPath(stateBorders) ?? undefined}
+            vectorEffect="non-scaling-stroke"
+          />
+        )} */}
       </svg>
-      <div className="grid grid-cols-2 gap-2 border-bs border-border p-3 sm:flex sm:justify-end">
-        {territoryInsets.map((inset) => {
+      <div className="grid grid-cols-2 gap-2 border-bs border-border p-3">
+        {/* {insets.map((inset) => {
           const land = stateFeatures.features.find(
             (state) => state.id === inset.fips,
           );
@@ -106,98 +169,20 @@ export async function RadarStationMap(props: {
                 role="group"
                 viewBox={`0 0 ${insetWidth} ${insetHeight}`}
               >
-                <RadarMapLayers
-                  height={insetHeight}
-                  landPath={path(land)}
-                  stations={projectRadarStations({
-                    projection,
-                    stations: props.stations.filter(
-                      (station) => station.id === inset.stationId,
-                    ),
-                  })}
-                  width={insetWidth}
+                <path
+                  className="pointer-events-none fill-none stroke-current/30"
+                  d={path(land) ?? undefined}
+                  vectorEffect="non-scaling-stroke"
                 />
               </svg>
             </figure>
           );
-        })}
+        })} */}
       </div>
     </figure>
   );
 }
 export type RadarStationMap = typeof RadarStationMap;
-
-function RadarMapLayers(props: {
-  height: number;
-  landPath: null | string;
-  stateBordersPath?: null | string;
-  stations: ProjectedRadarStations;
-  width: number;
-}) {
-  const voronoi = d3.Delaunay.from(
-    props.stations,
-    (station) => station.position[0],
-    (station) => station.position[1],
-  ).voronoi([0, 0, props.width, props.height]);
-
-  return (
-    <>
-      <path
-        className="fill-muted stroke-muted-foreground/70"
-        d={props.landPath ?? undefined}
-        vectorEffect="non-scaling-stroke"
-      />
-      {props.stateBordersPath && (
-        <path
-          className="pointer-events-none fill-none stroke-muted-foreground/70"
-          d={props.stateBordersPath}
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {props.stations.map((station, index) => {
-        const cell = d3.pathRound(1);
-        voronoi.renderCell(index, cell);
-        const [x, y] = station.position;
-        const labelOnLeft = x > props.width - 48;
-
-        return (
-          <Link
-            aria-label={`${station.id} ${station.name}`}
-            className="group/radar-cell"
-            href={`/v2/stations/${station.id}`}
-            key={station.id}
-          >
-            <path
-              aria-hidden="true"
-              className="cursor-pointer fill-transparent"
-              d={cell.toString() || undefined}
-            />
-            <circle
-              className="cursor-pointer fill-sky-300 stroke-background"
-              cx={x.toFixed(1)}
-              cy={y.toFixed(1)}
-              r={4.5}
-            >
-              <title>{`${station.id} · ${station.name}`}</title>
-            </circle>
-            <text
-              aria-hidden="true"
-              className="pointer-events-none invisible fill-foreground stroke-background text-sm font-semibold group-hover/radar-cell:visible group-focus-visible/radar-cell:visible"
-              dominantBaseline="central"
-              paintOrder="stroke"
-              strokeWidth={3}
-              textAnchor={labelOnLeft ? "end" : "start"}
-              x={x + (labelOnLeft ? -8 : 8)}
-              y={y}
-            >
-              {station.id}
-            </text>
-          </Link>
-        );
-      })}
-    </>
-  );
-}
 
 function projectRadarStations(props: {
   projection: d3.GeoProjection;
@@ -212,23 +197,21 @@ function projectRadarStations(props: {
 async function getRadarMapTopology() {
   "use cache";
   cacheLife("max");
+  cacheTag("us-map-topology");
 
   const response = await fetch(
     "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json",
     { signal: AbortSignal.timeout(5000) },
   );
-  if (!response.ok) {
-    throw new Error(`State boundary request failed: ${response.status}`);
-  }
 
-  const topology = (await response.json()) as Parameters<typeof mesh>[0];
-  const { nation, states } = topology.objects;
-  if (
-    nation?.type !== "GeometryCollection" ||
-    states?.type !== "GeometryCollection"
-  ) {
-    throw new Error("Unexpected state boundary response.");
-  }
+  const topology = (await response.json()) as Topology;
+
+  const nation = topology.objects.nation as GeometryCollection<{
+    name?: string;
+  }>;
+  const states = topology.objects.states as GeometryCollection<{
+    name?: string;
+  }>;
 
   return { nation, states, topology };
 }

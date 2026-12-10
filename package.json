@@ -34,6 +34,7 @@
     "d3-geo-projection": "latest",
     "fast-xml-parser": "latest",
     "geist": "latest",
+    "geojson": "^0.5.0",
     "lucide-react": "latest",
     "lucide-static": "latest",
     "nexrad-level-2-data": "latest",
@@ -43,7 +44,9 @@
     "react-dom": "^19.3.1",
     "sharp": "latest",
     "temporal-polyfill": "^1.0.9",
+    "topojson": "^3.0.2",
     "topojson-client": "latest",
+    "topojson-server": "^3.0.1",
     "tw-animate-css": "latest",
     "workflow": "latest",
     "zod": "latest"
@@ -56,7 +59,10 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/topojson": "^3.2.6",
     "@types/topojson-client": "latest",
+    "@types/topojson-server": "^3.0.4",
+    "@types/topojson-specification": "^1.0.5",
     "eslint-plugin-better-tailwindcss": "latest",
     "eslint-plugin-perfectionist": "latest",
     "oxfmt": "latest",
@@ -88,7 +94,7 @@
     },
     "runtime": {
       "name": "node",
-      "version": "26.15.0",
+      "version": "26.x",
       "onFail": "warn"
     }
   },
