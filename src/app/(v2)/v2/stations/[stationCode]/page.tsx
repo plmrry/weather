@@ -11,11 +11,13 @@ const scanDateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export default function StationPage(props: PageProps<"/v2/stations/[code]">) {
+export default function StationPage(
+  props: PageProps<"/v2/stations/[stationCode]">,
+) {
   return (
     <section aria-label="Radar station" className="mbe-6 w-full max-w-5xl">
       <React.Suspense
-        fallback={<RadarStationDetails fallback params={props.params} />}
+        fallback={<RadarStationDetails fallback />}
         name="RadarStationDetails"
       >
         <RadarStationDetails params={props.params} />
@@ -27,7 +29,7 @@ export type StationPage = typeof StationPage;
 
 async function RadarStationDetails(props: {
   fallback?: boolean;
-  params: Promise<{ code: string }>;
+  params?: Promise<{ stationCode: string }>;
 }) {
   if (props.fallback) {
     return (
@@ -37,8 +39,11 @@ async function RadarStationDetails(props: {
     );
   }
 
-  const { code } = await props.params;
-  const stationCode = code.toUpperCase();
+  const stationCode = props.params
+    ? (await props.params).stationCode
+    : undefined;
+
+  if (!stationCode) return null;
 
   const catalog = await getUsRadarStations().catch((error: unknown) => {
     console.error("Radar station catalog failed:", error);

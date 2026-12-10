@@ -6,7 +6,7 @@ import type { NexradElevations } from "#/app/(v2)/v2/fetch-nexrad-radials-stream
 import { reflectivityDomain } from "#/app/(v2)/v2/reflectivity-domain";
 import { getBeamHeight } from "#/get-beam-height";
 import { readNdjsonBatches } from "#/read-ndjson";
-import { saveRadarScanStats } from "./use-radar-scan-stats";
+import { saveRadarScanStats } from "./radar-render-stats";
 
 const yAccessor = (d: { radialElevation: number }) => d.radialElevation;
 const yMin = 0;
@@ -123,54 +123,8 @@ function drawGatePoint(
   image.data[offset + 3] = 255;
 }
 
-function measureRenderDuration(start: number, end: number) {
-  if (
-    typeof PerformanceObserver === "undefined" ||
-    !PerformanceObserver.supportedEntryTypes?.includes("measure")
-  ) {
-    return null;
-  }
-
-  const name = `radar-render-${nextRenderMeasure++}`;
-  let observer: PerformanceObserver | undefined;
-  try {
-    observer = new PerformanceObserver(() => {});
-    observer.observe({ type: "measure" });
-    performance.measure(name, { end, start });
-    return (
-      observer.takeRecords().find((entry) => entry.name === name)?.duration ??
-      null
-    );
-  } catch {
-    return null;
-  } finally {
-    observer?.disconnect();
-    performance.clearMeasures?.(name);
-  }
-}
-
-function getReflectivityPercentiles(counts: Map<number, number>) {
-  const bins = d3.sort(counts, ([reflectivity]) => reflectivity);
-  const cumulativeCounts = d3.cumsum(bins, ([, count]) => count);
-  const total = cumulativeCounts.at(-1) ?? 0;
-
-  function quantile(p: number) {
-    if (total === 0) return null;
-
-    const rank = (total - 1) * p;
-    const lowerRank = Math.floor(rank);
-    const upperRank = Math.ceil(rank);
-    const [lower] = bins[d3.bisectRight(cumulativeCounts, lowerRank)];
-    const [upper] = bins[d3.bisectRight(cumulativeCounts, upperRank)];
-
-    return lower + (upper - lower) * (rank - lowerRank);
-  }
-
-  return { p10: quantile(0.1), p50: quantile(0.5), p90: quantile(0.9) };
-}
-
 export function ElevationChart(props: {
-  fileKey: string;
+  fileKey?: string;
   geography?: React.ReactNode;
 }) {
   const [progress, setProgress] = React.useState<{
@@ -291,7 +245,7 @@ export function ElevationChart(props: {
     let publishedPoints = 0;
     let profileDirty = false;
     let renderStartedAt: null | number = null;
-    let renderEndedAt: null | number = null;
+    let _renderEndedAt: null | number = null;
     let lastUpdate = -Infinity;
     let lastYield = performance.now();
     let eastWestScale: d3.ScaleLinear<number, number> | null = null;
@@ -310,7 +264,7 @@ export function ElevationChart(props: {
     function publishProgress() {
       if (radialImage && radialContext && pointsRendered !== publishedPoints) {
         radialContext.putImageData(radialImage, 0, 0);
-        renderEndedAt = performance.now();
+        _renderEndedAt = performance.now();
         publishedPoints = pointsRendered;
       }
       if (profileImage && profileContext && profileDirty) {
@@ -479,18 +433,12 @@ export function ElevationChart(props: {
 
     if (signal.aborted) return;
 
+    console.debug("[fetchStream] Save Stats");
+
+    if (!props.fileKey) return;
+
     saveRadarScanStats(props.fileKey, {
       pointsRendered,
-      renderDurationMs:
-        renderStartedAt !== null && renderEndedAt !== null
-          ? measureRenderDuration(renderStartedAt, renderEndedAt)
-          : null,
-      timeDomain:
-        timeDomain ??
-        (firstTimestamp <= lastTimestamp
-          ? [firstTimestamp, lastTimestamp]
-          : null),
-      ...getReflectivityPercentiles(reflectivityCounts),
     });
   });
 

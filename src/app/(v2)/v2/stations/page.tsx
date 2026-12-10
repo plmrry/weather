@@ -58,7 +58,7 @@ async function RadarStationList(props: { fallback?: boolean }) {
         Level II archive for {dateRange} UTC
       </p>
       {stations === null ? (
-        <p>Couldn’t load the radar station list.</p>
+        <p>Couldn't load the radar station list.</p>
       ) : stations.length === 0 ? (
         <p>No stations had archived data in this period.</p>
       ) : (
