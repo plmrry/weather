@@ -1,7 +1,5 @@
 import { cacheLife } from "next/cache";
 
-const usStationId = /^(?:K[A-Z]{3}|P[AH][A-Z]{2}|PGUA|TJUA)$/;
-
 type RadarStationCatalog = {
   features: {
     geometry: {
@@ -31,10 +29,7 @@ export async function getUsRadarStations() {
 
   const catalog: RadarStationCatalog = await response.json();
   return catalog.features
-    .filter(
-      ({ properties }) =>
-        properties.stationType === "WSR-88D" && usStationId.test(properties.id),
-    )
+    .filter(({ properties }) => properties.stationType === "WSR-88D")
     .map(({ geometry, properties: { id, name } }) => ({
       coordinates: geometry.coordinates,
       id,

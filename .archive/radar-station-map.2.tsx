@@ -1,6 +1,8 @@
 import type {
   GeometryCollection,
   GeometryObject,
+  MultiPolygon,
+  Polygon,
   Topology,
 } from "topojson-specification";
 import * as d3 from "d3";
@@ -10,7 +12,7 @@ import Link from "next/link";
 import React from "react";
 import * as topojsonClient from "topojson-client";
 import * as topojsonServer from "topojson-server";
-import type { getAvailableRadarStations } from "./get-available-radar-stations";
+import type { getAvailableRadarStations } from "../src/app/(v2)/v2/stations/get-available-radar-stations";
 
 type RadarStations = Awaited<ReturnType<getAvailableRadarStations>>;
 type ProjectedRadarStations = ReturnType<typeof projectRadarStations>;
@@ -46,7 +48,15 @@ export async function RadarStationMap(props: {
   //   nation,
   // ) as geoJson.FeatureCollection;
 
-  const excludeStates = new Set(["Alaska"]);
+  const excludeStates = new Set([
+    "Alaska",
+    "American Samoa",
+    "Commonwealth of the Northern Mariana Islands",
+    "Guam",
+    "Hawaii",
+    "Puerto Rico",
+    "United States Virgin Islands",
+  ]);
 
   // const selectedStates = geoJson.parse(
   //   states.geometries.map((state) => state),
@@ -57,28 +67,44 @@ export async function RadarStationMap(props: {
 
   // console.log("selectedStates", { selectedStates, states });
 
-  const stateGeometries = states.geometries;
+  // const stateGeometries = states.geometries;
 
-  const stateGeometriesFiltered = stateGeometries.filter(
-    (geometry: GeometryObject<{ name?: string }>) => {
-      if (!geometry.properties) return false;
-      if (!("name" in geometry.properties)) return false;
-      if (!geometry.properties.name) return false;
-      return !excludeStates.has(geometry.properties?.name);
-    },
-  );
+  // const stateGeometriesFiltered = stateGeometries.filter(
+  //   (geometry: GeometryObject<{ name?: string }>) => {
+  //     if (!geometry.properties) return false;
+  //     if (!("name" in geometry.properties)) return false;
+  //     if (!geometry.properties.name) return false;
+  //     return !excludeStates.has(geometry.properties?.name);
+  //   },
+  // );
 
-  // const filteredStates = {
-  //   geometries: states.geometries.filter(
-  //     (geometry: GeometryObject<{ name?: string }>) => {
+  // const collator = new Intl.Collator("en", {
+  //   numeric: false,
+  // });
+
+  // const filteredStates: geoJson.GeometryCollection<
+  //   geoJson.MultiPolygon | geoJson.Polygon
+  // > = {
+  //   geometries: states.geometries
+  //     .filter((geometry): geometry is geoJson.GeometryObject => {
   //       if (!geometry.properties) return false;
   //       if (!("name" in geometry.properties)) return false;
   //       if (!geometry.properties.name) return false;
   //       return !excludeStates.has(geometry.properties?.name);
-  //     },
-  //   ),
+  //     })
+  //     .toSorted((a, b) =>
+  //       collator.compare(a.properties.name, b.properties.name),
+  //     ),
   //   type: "GeometryCollection",
-  // } as GeometryCollection<{ name?: string }>;
+  // };
+
+  // console.log(
+  //   "filteredStates",
+  //   filteredStates.geometries
+  //     .map((geometry) => geometry.properties as any)
+  //     .map((d) => d.name)
+  //     .toSorted(),
+  // );
 
   // console.log("what", {
   //   filteredStates,
@@ -87,36 +113,37 @@ export async function RadarStationMap(props: {
 
   // const topology = topojsonServer.topology({ states: stateGeometriesFiltered });
 
-  const statesFeature = topojsonClient.feature(topology, states);
+  const filteredStates: typeof states = {
+    geometries: states.geometries.filter((geometry) => {
+      const properties = geometry.properties;
+      return (
+        properties != null &&
+        "name" in properties &&
+        typeof properties.name === "string" &&
+        !excludeStates.has(properties.name)
+      );
+    }),
+    type: "GeometryCollection",
+  };
+  const statesFeature = topojsonClient.feature(topology, filteredStates);
 
-  // const projection = d3.geoAlbers().fitExtent(
-  //   [
-  //     [18, 18],
-  //     [mapWidth - 18, mapHeight - 18],
-  //   ],
-  //   statesFeature,
-  // );
+  const stateBorders = topojsonClient.mesh(
+    topology,
+    filteredStates,
+    (left, right) => left !== right,
+  );
 
-  // const geoPath = d3.geoPath(projection).digits(1);
+  const projection = d3.geoAlbers().fitExtent(
+    [
+      [18, 18],
+      [mapWidth - 18, mapHeight - 18],
+    ],
+    statesFeature,
+  );
 
-  // const stateBorders = topojsonClient.mesh(
-  //   topology,
-  //   filteredStates,
-  //   (left, right) => left !== right,
-  // );
+  const geoPath = d3.geoPath(projection).digits(1);
 
-  // const stations = projectRadarStations({
-  //   projection,
-  //   stations: props.stations,
-  // });
-
-  // // const countryPath = geoPath(topojsonClient.feature(topology, nation));
-
-  // const voronoi = d3.Delaunay.from(
-  //   stations,
-  //   (station) => station.position[0],
-  //   (station) => station.position[1],
-  // ).voronoi([0, 0, mapWidth, mapHeight]);
+  const stateBordersPath = geoPath(stateBorders);
 
   return (
     <figure
@@ -129,11 +156,11 @@ export async function RadarStationMap(props: {
         role="group"
         viewBox={`0 0 ${mapWidth} ${mapHeight}`}
       >
-        {/* <path
+        <path
           className="pointer-events-none fill-none stroke-current/30"
-          d={countryPath ?? undefined}
+          d={stateBordersPath ?? undefined}
           vectorEffect="non-scaling-stroke"
-        /> */}
+        />
         {/* {stateBorders && (
           <path
             className="pointer-events-none fill-none stroke-current/30"
@@ -207,10 +234,10 @@ async function getRadarMapTopology() {
   const topology = (await response.json()) as Topology;
 
   const nation = topology.objects.nation as GeometryCollection<{
-    name?: string;
+    name: string;
   }>;
   const states = topology.objects.states as GeometryCollection<{
-    name?: string;
+    name: string;
   }>;
 
   return { nation, states, topology };

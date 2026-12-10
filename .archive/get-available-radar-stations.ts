@@ -1,6 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import { cacheLife } from "next/cache";
-import { getUsRadarStations } from "../get-us-radar-stations";
+import { getUsRadarStations } from "../src/app/(v2)/v2/get-us-radar-stations";
 
 const parser = new XMLParser({
   isArray: (name) => name === "CommonPrefixes",
@@ -16,14 +16,18 @@ type ArchiveListing = {
 };
 
 export async function getAvailableRadarStations(dates: Date[]) {
-  const archiveListings = dates.map((date) => {
-    const prefix = date.toISOString().slice(0, 10).replaceAll("-", "/");
-    return getArchivedStationIds(`${prefix}/`);
-  });
+  const datePrefix = dates.map((date) =>
+    date.toISOString().slice(0, 10).replaceAll("-", "/"),
+  );
+  const archiveListings = datePrefix.map((prefix) =>
+    getArchivedStationIds(`${prefix}/`),
+  );
+  
   const [catalog, dailyStationIds] = await Promise.all([
     getUsRadarStations(),
     Promise.all(archiveListings),
   ]);
+
   const availableIds = new Set(dailyStationIds.flat());
 
   return catalog

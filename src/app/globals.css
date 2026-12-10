@@ -1,31 +1,12 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
   --font-sans: "Geist";
   --font-mono: "Geist Mono";
   --font-pixel: "Geist Pixel";
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-primary: "white";
+  --color-background: "black";
+  --color-foreground: "white";
 }
 
 @utility animate-frames {
@@ -52,32 +33,6 @@
   }
 }
 
-:root {
-  color-scheme: dark;
-  --accent-foreground: #fafafa;
-  --accent: #404040;
-  --background: #0a0a0a;
-  --border: #383838;
-  --card-foreground: #fafafa;
-  --card-spacing: 1rem;
-  --card: #191919;
-  --destructive-foreground: #262626;
-  --destructive: #ff6467;
-  --foreground: #fafafa;
-  --input: #525252;
-  --muted-foreground: #a1a1a1;
-  --muted: #262626;
-  --popover-foreground: #fafafa;
-  --popover: #262626;
-  --primary-foreground: #fafafa;
-  --primary: black;
-  --ring: #737373;
-  --secondary-foreground: #fafafa;
-  --secondary: #262626;
-}
-
-@layer base {
-  body {
-    @apply bg-background text-foreground;
-  }
+@utility grid-area-main {
+  grid-area: 1 / 1 / -1 / -1;
 }
