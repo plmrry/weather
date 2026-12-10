@@ -47,7 +47,6 @@
     "topojson": "^3.0.2",
     "topojson-client": "latest",
     "topojson-server": "^3.0.1",
-    "tw-animate-css": "latest",
     "workflow": "latest",
     "zod": "latest"
   },
