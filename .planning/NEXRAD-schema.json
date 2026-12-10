@@ -1,0 +1,550 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Decoded NEXRAD Level II Message 31 radial",
+  "description": "One JSON-serialized radial returned by getHeader(index) in nexrad-level-2-data 3.0.2, using the Weather project's MessageHeader shape. This schema describes the decoded object, not Archive II bytes or a full volume. NOAA source: 2620002AA, section 3.2.4.17.",
+  "type": "object",
+  "properties": {
+    "aim": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Azimuth indexing code. 0 means off. A documented nonzero value divided by 100 gives the angular increment in degrees."
+    },
+    "ars": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Commanded azimuth spacing code. 1 means 0.5 degrees and 2 means 1 degree."
+    },
+    "azimuth": {
+      "type": "number",
+      "description": "Recorded bearing in degrees clockwise from true north."
+    },
+    "compress_idx": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Message 31 payload compression code. 0 uncompressed, 1 bzip2, 2 zlib, 3 reserved."
+    },
+    "cut": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Cut sector number. Documented values are 0 through 3."
+    },
+    "dcount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535,
+      "description": "Declared data block count, including constant blocks and moment blocks."
+    },
+    "elevation": {
+      "$ref": "#/definitions/Elevation"
+    },
+    "elevation_angle": {
+      "type": "number",
+      "description": "Recorded beam tilt above horizontal in degrees."
+    },
+    "elevation_number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 255,
+      "description": "One-based sweep number within the volume."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 4,
+      "description": "Four-character radar site ID."
+    },
+    "julian_date": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "One-based UTC day count. January 1, 1970 is day 1."
+    },
+    "mseconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86401000,
+      "description": "Collection time in milliseconds since UTC midnight. Upper bound follows the package's leap-second check."
+    },
+    "phi": {
+      "description": "Differential phase in degrees.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/HighResData"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "PHI"
+            }
+          }
+        }
+      ]
+    },
+    "radial": {
+      "$ref": "#/definitions/Radial"
+    },
+    "radial_length": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535,
+      "description": "Uncompressed radial length in bytes, including the Message 31 data header."
+    },
+    "radial_number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "One-based sequence number within the sweep."
+    },
+    "reflect": {
+      "description": "Reflectivity in dBZ.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/HighResData"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "REF"
+            }
+          }
+        }
+      ]
+    },
+    "rho": {
+      "description": "Dimensionless copolar correlation coefficient.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/HighResData"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "RHO"
+            }
+          }
+        }
+      ]
+    },
+    "rs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Radial status code. 0 starts a sweep, 1 is intermediate, 2 ends a sweep, 3 starts a volume, 4 ends a volume, and 5 starts the final sweep. Bit 0x80 flags bad data."
+    },
+    "rsbs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Spot blanking flags. Masks 1, 2, and 4 refer to radial, sweep, and volume."
+    },
+    "sp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Spare byte used for alignment."
+    },
+    "spectrum": {
+      "description": "Doppler spectrum width in m/s. The parser retains the space in the on-wire block name.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/HighResData"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "SW "
+            }
+          }
+        }
+      ]
+    },
+    "velocity": {
+      "description": "Mean Doppler velocity along the beam in m/s. Negative is toward the radar.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/HighResData"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "VEL"
+            }
+          }
+        }
+      ]
+    },
+    "volume": {
+      "$ref": "#/definitions/Volume"
+    },
+    "zdr": {
+      "description": "Differential reflectivity in dB.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/HighResData"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "ZDR"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "azimuth",
+    "elevation_angle",
+    "elevation_number",
+    "julian_date",
+    "mseconds"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "HighResData": {
+      "description": "One decoded radar moment on one radial.",
+      "type": "object",
+      "properties": {
+        "block_type": {
+          "const": "D"
+        },
+        "control_flags": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Recombination code. 0 means none, 1 azimuth radials, 2 range gates, and 3 both."
+        },
+        "data_size": {
+          "type": "integer",
+          "enum": [8, 16],
+          "description": "Raw storage width in bits per gate."
+        },
+        "first_gate": {
+          "type": "number",
+          "description": "Slant distance from radar to the center of the first gate, in km."
+        },
+        "gate_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of range gates in the block."
+        },
+        "gate_size": {
+          "type": "number",
+          "description": "Gate center spacing along the beam, in km. Gate i is centered at first_gate + i * gate_size."
+        },
+        "moment_data": {
+          "type": "array",
+          "items": {
+            "type": ["number", "null"]
+          },
+          "description": "Decoded gate values, in increasing range order. The parser maps raw codes 0 (below threshold) and 1 (range folded) to null. JSON.stringify also maps nonfinite numbers to null. A complete block has gate_count entries."
+        },
+        "name": {
+          "type": "string",
+          "enum": ["REF", "VEL", "SW ", "ZDR", "PHI", "RHO"]
+        },
+        "offset": {
+          "type": "number",
+          "description": "Encoded offset. The decoder has already applied (raw - offset) / scale to moment_data."
+        },
+        "rf_threshold": {
+          "type": "number",
+          "description": "Range-folding threshold as decoded by the package, in dB."
+        },
+        "scale": {
+          "type": "number",
+          "description": "Encoded scale. The decoder has already applied it to moment_data."
+        },
+        "snr_threshold": {
+          "type": "number",
+          "description": "Raw SNR threshold as this version decodes it, read unsigned and divided by 1000."
+        },
+        "spare": {
+          "$ref": "#/definitions/SpareBytes"
+        }
+      },
+      "required": [
+        "block_type",
+        "control_flags",
+        "data_size",
+        "first_gate",
+        "gate_count",
+        "gate_size",
+        "moment_data",
+        "name",
+        "offset",
+        "rf_threshold",
+        "scale",
+        "snr_threshold",
+        "spare"
+      ],
+      "additionalProperties": false
+    },
+    "SpareBytes": {
+      "description": "The parser's four spare bytes after JSON.stringify. The representation depends on whether the bytes are backed by a Uint8Array or a Node.js Buffer.",
+      "oneOf": [
+        {
+          "description": "Uint8Array serialized as an object with numeric keys.",
+          "type": "object",
+          "properties": {
+            "0": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "1": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "3": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "required": ["0", "1", "2", "3"],
+          "additionalProperties": false
+        },
+        {
+          "description": "Node.js Buffer serialized by Buffer.toJSON().",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "Buffer"
+            },
+            "data": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          "required": ["type", "data"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Elevation": {
+      "description": "Elevation data constant block (ELV). Version 3.0.2 parses ELV but its assignment map uses ELE, so this block can be absent.",
+      "type": "object",
+      "properties": {
+        "atmos": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Raw atmospheric attenuation field as read by this parser."
+        },
+        "block_type": {
+          "const": "R"
+        },
+        "calibration": {
+          "type": "number",
+          "description": "Reflectivity calibration constant in dB."
+        },
+        "name": {
+          "const": "ELV"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Block size in bytes."
+        }
+      },
+      "required": ["atmos", "block_type", "calibration", "name", "size"],
+      "additionalProperties": false
+    },
+    "Radial": {
+      "description": "Radial data constant block (RAD).",
+      "type": "object",
+      "properties": {
+        "block_type": {
+          "const": "R"
+        },
+        "horizontal_calibration": {
+          "type": "number",
+          "description": "Horizontal reflectivity calibration in dBZ when present in the block revision."
+        },
+        "horizontal_noise_level": {
+          "type": "number",
+          "description": "Horizontal channel noise in dBm."
+        },
+        "name": {
+          "const": "RAD"
+        },
+        "nyquist_velocity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Raw Nyquist velocity in hundredths of a meter per second. Divide by 100 for m/s."
+        },
+        "radial_flags": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Raw radial processing flags."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Block size in bytes."
+        },
+        "unambiguous_range": {
+          "type": "number",
+          "description": "Unambiguous range in km, already scaled by the parser."
+        },
+        "vertical_calibration": {
+          "type": "number",
+          "description": "Vertical reflectivity calibration in dBZ when present in the block revision."
+        },
+        "vertical_noise_level": {
+          "type": "number",
+          "description": "Vertical channel noise in dBm."
+        }
+      },
+      "required": [
+        "block_type",
+        "horizontal_calibration",
+        "horizontal_noise_level",
+        "name",
+        "nyquist_velocity",
+        "radial_flags",
+        "size",
+        "unambiguous_range",
+        "vertical_calibration",
+        "vertical_noise_level"
+      ],
+      "additionalProperties": false
+    },
+    "Volume": {
+      "description": "Volume data constant block (VOL).",
+      "type": "object",
+      "properties": {
+        "block_type": {
+          "const": "R"
+        },
+        "calibration": {
+          "type": "number",
+          "description": "Volume reflectivity calibration in dB."
+        },
+        "differential_phase": {
+          "type": "number",
+          "description": "Initial system differential phase in degrees."
+        },
+        "differential_reflectivity": {
+          "type": "number",
+          "description": "System differential reflectivity calibration in dB."
+        },
+        "elevation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Raw site elevation field in meters above mean sea level. The wire field is signed, but this version reads it unsigned."
+        },
+        "feedhorn_height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Antenna feedhorn height above ground in meters."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Radar site latitude in decimal degrees."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Radar site longitude in decimal degrees."
+        },
+        "name": {
+          "const": "VOL"
+        },
+        "processing_status": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Raw volume processing status flags."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Block size in bytes."
+        },
+        "tx_horizontal": {
+          "type": "number",
+          "description": "Horizontal transmitter power in kW."
+        },
+        "tx_vertical": {
+          "type": "number",
+          "description": "Vertical transmitter power in kW."
+        },
+        "version_major": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Volume block major version."
+        },
+        "version_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Volume block minor version."
+        },
+        "volume_coverage_pattern": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Volume Coverage Pattern (VCP) number."
+        },
+        "zdr_bias_estimate": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Raw encoded ZDR bias estimate. Zero means unavailable."
+        }
+      },
+      "required": [
+        "block_type",
+        "calibration",
+        "differential_phase",
+        "differential_reflectivity",
+        "elevation",
+        "feedhorn_height",
+        "latitude",
+        "longitude",
+        "name",
+        "processing_status",
+        "size",
+        "tx_horizontal",
+        "tx_vertical",
+        "version_major",
+        "version_minor",
+        "volume_coverage_pattern",
+        "zdr_bias_estimate"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

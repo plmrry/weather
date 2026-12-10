@@ -13,7 +13,9 @@
     "noEmit": true,
     "noErrorTruncation": true,
     "paths": {
-      "#/*": ["./src/*"]
+      "#/*": [
+        "./src/*"
+      ]
     },
     "plugins": [
       {
@@ -26,10 +28,20 @@
     "strictNullChecks": true,
     "target": "ESNext",
     "tsBuildInfoFile": "node_modules/.tsbuildinfo",
-    "types": ["node"],
-    "useUnknownInCatchVariables": true
+    "types": [
+      "node"
+    ],
+    "useUnknownInCatchVariables": true,
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ]
   },
-  "exclude": ["node_modules", ".archive"],
+  "exclude": [
+    "node_modules",
+    ".archive"
+  ],
   "include": [
     "*.ts",
     "*.mts",
