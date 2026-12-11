@@ -24,7 +24,7 @@
     "@vercel/connect": "latest",
     "@vercel/functions": "latest",
     "@vercel/oidc": "latest",
-    "@vercel/sandbox": "latest",
+    "@vercel/sandbox": "5.3.0",
     "@vercel/speed-insights": "latest",
     "ai": "latest",
     "case-anything": "latest",
@@ -37,14 +37,13 @@
     "geojson": "^0.5.0",
     "lucide-react": "latest",
     "lucide-static": "latest",
-    "nexrad-level-2-data": "latest",
+    "nexrad-level-2-data": "3.0.2",
     "nexrad-level-3-data": "^1.0.1",
     "next": "canary",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "latest",
     "temporal-polyfill": "^1.0.9",
-    "topojson": "^3.0.2",
     "topojson-client": "latest",
     "topojson-server": "^3.0.1",
     "workflow": "latest",
@@ -93,7 +92,7 @@
     },
     "runtime": {
       "name": "node",
-      "version": "26.x",
+      "version": "26.14.x",
       "onFail": "warn"
     }
   },

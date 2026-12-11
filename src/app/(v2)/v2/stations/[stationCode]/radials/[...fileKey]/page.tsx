@@ -1,15 +1,20 @@
+import type Level2Radar from "nexrad-level-2-data";
+import type { Header, MessageHeader } from "nexrad-level-2-data";
 import * as d3 from "d3";
-import { cacheLife } from "next/cache";
+import NexradLevel2Data from "nexrad-level-2-data";
+import { cacheLife, cacheTag } from "next/cache";
+import { notFound } from "next/navigation";
 import React from "react";
-import { NexradFile } from "./nexrad-file-viewer";
+import { fetchRadarStationDetails } from "#/app/(v2)/v2/stations/[stationCode]/fetch-station-details";
+import { NexradViewerClient } from "#/app/(v2)/v2/stations/[stationCode]/radials/[...fileKey]/nexrad-viewer-client.tsx";
+import { fetchNexradFile } from "#/app/(v2)/v2/stream/[...key]/fetch-nexrad-file";
 import { RadarRenderStats } from "./radar-render-stats";
 
-export default function StationRadialsPage(
+export default async function StationRadialsPage(
   props: PageProps<"/v2/stations/[stationCode]/radials/[...fileKey]">,
 ) {
   return (
     <div className="w-full max-w-3xl">
-      <h2>Nexrad File</h2>
       <React.Suspense
         fallback={<RadarStationDetails />}
         name="RadarStationDetails"
@@ -18,43 +23,154 @@ export default function StationRadialsPage(
           <RadarRenderStats params={props.params} />
         </RadarStationDetails>
       </React.Suspense>
-      <React.Suspense fallback={<NexradFileShell />} name="StationNexradFile">
-        <StationNexradFile params={props.params} />
+      <React.Suspense fallback={<div>Loading Test...</div>} name="NexradViewer">
+        <NexradViewer params={props.params} />
       </React.Suspense>
     </div>
   );
 }
 export type StationRadialsPage = typeof StationRadialsPage;
 
-async function StationNexradFile(props: {
+async function NexradViewer(props: {
   params?: Promise<{ fileKey?: string[]; stationCode?: string }>;
 }) {
-  return (
-    <NexradFileShell>
-      <NexradFile
-        fileKey={
-          props?.params ? (await props.params)?.fileKey?.join("/") : undefined
-        }
-        stationCode={
-          props?.params ? (await props.params)?.stationCode : undefined
-        }
-      />
-    </NexradFileShell>
+  const params = await props.params;
+  const fileKey = params?.fileKey?.join("/");
+
+  if (!fileKey) {
+    notFound();
+  }
+
+  const radarHeader = getRadarData({ fileKey }).then(
+    (radarData) => radarData.header,
   );
+
+  return (
+    <NexradViewerClient
+      getElevationData={async () => {
+        "use server";
+        const radarData = await getRadarData({ fileKey });
+        const generator = getElevationData({ radarData });
+        return generator;
+      }}
+      getHighResData={async ({
+        elevationNumber,
+        radialNumber,
+      }: {
+        elevationNumber: number;
+        radialNumber: number;
+      }) => {
+        "use server";
+        const radarData = await getRadarData({ fileKey });
+        const generator = getHighResData({
+          elevationNumber,
+          radarData,
+          radialNumber,
+        });
+        return generator;
+      }}
+
+      getRadialHeaders={async ({
+        elevationNumber,
+      }: {
+        elevationNumber: number;
+      }) => {
+        "use server";
+        const radarData = await getRadarData({ fileKey });
+        const generator = getRadialHeaders({
+          elevationNumber,
+          radarData,
+        });
+        return generator;
+      }}
+      radarHeader={radarHeader}
+    />
+  );
+}
+type NexradViewer = typeof NexradViewer;
+
+let radarData: NexradLevel2Data | null = null;
+
+async function getRadarData({
+  fileKey,
+}: {
+  fileKey: string;
+}): Promise<Level2Radar> {
+  if (radarData) return radarData;
+  const array = await fetchNexradFileCached({ fileKey });
+  radarData = new NexradLevel2Data(array);
+  return radarData;
+}
+type getRadarData = typeof getRadarData;
+
+async function* getElevationData({
+  radarData,
+}: {
+  radarData: NexradLevel2Data;
+}) {
+  const elevations = radarData.listElevations();
+  for (const elevationNumber of elevations) {
+    radarData.setElevation(elevationNumber);
+    const numRadials = radarData.getScans();
+    yield { elevationNumber, numRadials };
+  }
+  return;
 }
 
-export function NexradFileShell(props: {
-  children?: React.ReactNode;
-  fileKey?: string;
-  stationCode?: string;
+async function* getHighResData({
+  elevationNumber,
+  radarData,
+  radialNumber,
+}: {
+  elevationNumber: number;
+  radarData: NexradLevel2Data;
+  radialNumber: number;
 }) {
-  return (
-    <div className="mx-auto w-full max-w-3xl">
-      <React.Suspense name="NexradFile">{props.children}</React.Suspense>
-    </div>
-  );
+  radarData.setElevation(elevationNumber);
+  const header = radarData.getHeader(radialNumber);
+  const highResData = radarData.getHighresReflectivity(radialNumber);
+  console.log(`High-res data for radial ${radialNumber}:`, highResData);
+  return yield {
+    header,
+    highResData,
+  };
 }
-export type NexradFileShell = typeof NexradFileShell;
+
+async function* getRadialHeaders({
+  elevationNumber,
+  radarData,
+}: {
+  elevationNumber: number;
+  radarData: NexradLevel2Data;
+}): AsyncGenerator<{ radialHeader: MessageHeader }> {
+  radarData.setElevation(elevationNumber);
+  const numRadials = radarData.getScans();
+  for (const radialNumber of d3.range(numRadials)) {
+    const radialHeader = radarData.getHeader(radialNumber);
+    yield { radialHeader };
+  }
+  return;
+}
+
+const fetchNexradFileCached = React.cache(async function fetchNexradFileCached({
+  fileKey,
+}: {
+  fileKey: string;
+}): Promise<Uint8Array> {
+  "use cache: remote";
+  cacheLife("seconds");
+
+  const response = await fetchNexradFile({
+    fileKey: fileKey ?? "",
+  });
+
+  const arrayBuffer = await response.arrayBuffer();
+
+  const typedArray = new Uint8Array(arrayBuffer);
+
+  return typedArray;
+});
+type fetchNexradFileCached = typeof fetchNexradFileCached;
 
 export async function RadarStationDetails(props: {
   children?: React.ReactNode;
@@ -68,33 +184,38 @@ export async function RadarStationDetails(props: {
   const stationCode = params?.stationCode ?? "-";
 
   const stationDetails = stationCode
-    ? await fetchStationDetails(stationCode)
+    ? await fetchRadarStationDetails({ stationCode })
     : null;
+
+  if (!props.fallback && !stationDetails) {
+    notFound();
+  }
 
   const stationName = stationDetails?.name ?? "—";
 
-  const stationCoordinates = stationDetails?.coordinates ?? [0, 0];
+  const { latitude: stationLatitude, longitude: stationLongitude } =
+    stationDetails?.coordinates ?? {};
 
   return (
     <dl
       aria-label="Radar station details"
-      className="grid grid-cols-3 gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-sm [text-wrap-mode:nowrap]"
+      className="bg-card grid grid-cols-3 gap-x-4 gap-y-2 rounded-lg border border-border px-4 py-3 text-sm [text-wrap-mode:nowrap]"
     >
       <div>
-        <dt className="text-xs text-muted-foreground">Station code</dt>
+        <dt className="text-muted-foreground text-xs">Station code</dt>
         <dd className="font-mono">{stationCode}</dd>
       </div>
       <div>
-        <dt className="text-xs text-muted-foreground">Site name</dt>
+        <dt className="text-muted-foreground text-xs">Site name</dt>
         <dd>{stationName}</dd>
       </div>
       <div>
-        <dt className="text-xs text-muted-foreground">Coordinates</dt>
+        <dt className="text-muted-foreground text-xs">Coordinates</dt>
         <dd className="tabular-nums">
-          {stationCoordinates
+          {stationLatitude !== undefined && stationLongitude !== undefined
             ? formatCoordinates({
-                latitude: stationCoordinates[0],
-                longitude: stationCoordinates[1],
+                latitude: stationLatitude,
+                longitude: stationLongitude,
               })
             : "—"}
         </dd>
@@ -127,68 +248,3 @@ function formatCoordinates({
       : formatEast(Math.abs(longitude));
   return [latitudeFormatted, longitudeFormatted].join(", ");
 }
-
-type HomeStation = {
-  header?: {
-    latitude_dec?: string;
-    longitude_dec?: string;
-    preferredName?: string;
-  };
-  location?: { elevations?: { elevationFeet?: string }[] };
-};
-
-const fetchStationDetails = React.cache(async function fetchRadarStation(
-  stationCode: string,
-) {
-  "use cache";
-  cacheLife("weeks");
-
-  const url = new URL(
-    "https://www.ncei.noaa.gov/access/homr/services/station/search",
-  );
-  url.search = new URLSearchParams({
-    definitions: "false",
-    phrData: "false",
-    platform: "NEXRAD",
-    qid: `ICAO:${stationCode}`,
-  }).toString();
-
-  const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-
-  if (!response.ok) {
-    throw new Error(`Radar station lookup failed: ${response.status}`);
-  }
-
-  const data: { stationCollection?: { stations?: HomeStation[] } } =
-    await response.json();
-
-  const stations = data.stationCollection?.stations;
-
-  if (stations?.length !== 1) return null;
-
-  const [station] = stations;
-
-  const latitude = Number(station.header?.latitude_dec?.trim() || undefined);
-
-  const longitude = Number(station.header?.longitude_dec?.trim() || undefined);
-
-  const elevation = Number(
-    station.location?.elevations?.[0]?.elevationFeet?.trim() || undefined,
-  );
-
-  const name = station.header?.preferredName
-    ?.trim()
-    .toLowerCase()
-    .replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
-    .replace(/, [A-Za-z]{2}$/, (region) => region.toUpperCase());
-
-  return {
-    coordinates:
-      Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
-        ? ([latitude, longitude] as const)
-        : null,
-    elevation:
-      Number.isFinite(elevation) && elevation !== -99999 ? elevation : null,
-    name: name || null,
-  };
-});
