@@ -5,14 +5,9 @@ minimumReleaseAge: 0
 allowedDeprecatedVersions:
   node-domexception: "*"
 
-overrides:
-  "@vercel/*>next:peer": "-"
-  "@vercel/analytics>next:peer": "-"
-  "@vercel/speed-insights>next:peer": "-"
-  "@typescript-eslint/utils>typescript:peer": "*"
-  "@typescript-eslint/typescript-estree>typescript:peer": "*"
-  "@typescript-eslint/tsconfig-utils>typescript:peer": "*"
-  "@typescript-eslint/project-service>typescript:peer": "*"
+peerDependencyRules:
+  ignoreMissing:
+    - next
 
 permissions:
   ai:
