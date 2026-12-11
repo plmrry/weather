@@ -92,7 +92,7 @@
     },
     "runtime": {
       "name": "node",
-      "version": "26.14.x",
+      "version": "26.x",
       "onFail": "warn"
     }
   },
