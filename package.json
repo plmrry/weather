@@ -24,7 +24,7 @@
     "@vercel/connect": "latest",
     "@vercel/functions": "latest",
     "@vercel/oidc": "latest",
-    "@vercel/sandbox": "latest",
+    "@vercel/sandbox": "5.3.0",
     "@vercel/speed-insights": "latest",
     "ai": "latest",
     "case-anything": "latest",
