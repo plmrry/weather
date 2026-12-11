@@ -181,15 +181,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@vercel/*>next:peer': '-'
-  '@vercel/analytics>next:peer': '-'
-  '@vercel/speed-insights>next:peer': '-'
-  '@typescript-eslint/utils>typescript:peer': '*'
-  '@typescript-eslint/typescript-estree>typescript:peer': '*'
-  '@typescript-eslint/tsconfig-utils>typescript:peer': '*'
-  '@typescript-eslint/project-service>typescript:peer': '*'
-
 importers:
 
   .:
@@ -205,7 +196,7 @@ importers:
         version: 7.5.1
       '@vercel/analytics':
         specifier: latest
-        version: 2.0.1(react@19.3.1)
+        version: 2.0.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@vercel/blob':
         specifier: latest
         version: 2.9.0
@@ -226,7 +217,7 @@ importers:
         version: 5.3.0
       '@vercel/speed-insights':
         specifier: latest
-        version: 2.1.1(react@19.3.1)
+        version: 2.1.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       ai:
         specifier: latest
         version: 7.1.4(zod@4.6.7)
@@ -1669,7 +1660,7 @@ packages:
     resolution: {integrity: sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      typescript: '*'
+      typescript: '>=4.8.4 <6.1.0'
 
   '@typescript-eslint/scope-manager@8.75.0':
     resolution: {integrity: sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==}
@@ -1679,7 +1670,7 @@ packages:
     resolution: {integrity: sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      typescript: '*'
+      typescript: '>=4.8.4 <6.1.0'
 
   '@typescript-eslint/types@8.75.0':
     resolution: {integrity: sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==}
@@ -1690,7 +1681,7 @@ packages:
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@typescript/native': npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
-      typescript: '*'
+      typescript: '>=4.8.4 <6.1.0'
     peerDependenciesMeta:
       '@typescript/native':
         optional: true
@@ -1700,7 +1691,7 @@ packages:
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-      typescript: '*'
+      typescript: '>=4.8.4 <6.1.0'
 
   '@typescript-eslint/visitor-keys@8.75.0':
     resolution: {integrity: sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==}
@@ -1836,6 +1827,7 @@ packages:
     peerDependencies:
       '@remix-run/react': ^2
       '@sveltejs/kit': ^1 || ^2
+      next: '>= 13'
       nuxt: '>= 3'
       react: ^18 || ^19 || ^19.0.0-rc
       svelte: '>= 4'
@@ -1845,6 +1837,8 @@ packages:
       '@remix-run/react':
         optional: true
       '@sveltejs/kit':
+        optional: true
+      next:
         optional: true
       nuxt:
         optional: true
@@ -1999,6 +1993,7 @@ packages:
     resolution: {integrity: sha512-gaaFVQ4Rv5IfuGU5qpvN1h+A+XvezAJZOMHAziapyWqLPzq3dmS+hUNeuAJcD55zUYAfrJIMTbSh39+xElp0+Q==}
     peerDependencies:
       '@sveltejs/kit': ^1 || ^2 || ^3 || ^3.0.0-next.0
+      next: '>= 13'
       nuxt: '>= 3'
       react: ^18 || ^19 || ^19.0.0-rc
       svelte: '>= 4'
@@ -2006,6 +2001,8 @@ packages:
       vue-router: ^4 || ^5
     peerDependenciesMeta:
       '@sveltejs/kit':
+        optional: true
+      next:
         optional: true
       nuxt:
         optional: true
@@ -4639,8 +4636,9 @@ snapshots:
     dependencies:
       valibot: 1.6.0(typescript@7.0.2)
 
-  '@vercel/analytics@2.0.1(react@19.3.1)':
+  '@vercel/analytics@2.0.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
+      next: 16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
   '@vercel/blob@2.9.0':
@@ -4797,8 +4795,9 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
-  '@vercel/speed-insights@2.1.1(react@19.3.1)':
+  '@vercel/speed-insights@2.1.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
+      next: 16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
   '@workflow/astro@5.0.23(@swc/helpers@0.5.24)(ws@8.23.2)':
