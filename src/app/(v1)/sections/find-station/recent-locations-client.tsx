@@ -113,7 +113,7 @@ export function RecentLocationsClient({
         <Menu.Trigger
           render={
             <Button
-              className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-base font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 enabled:cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
+              className="text-primary-foreground focus-visible:ring-ring/50 inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-base font-medium whitespace-nowrap transition-colors outline-none hover:bg-primary/90 focus-visible:ring-2 enabled:cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
               disabled={recentLocations.length === 0 || isPending}
             />
           }
@@ -128,14 +128,14 @@ export function RecentLocationsClient({
             side="bottom"
             sideOffset={4}
           >
-            <Menu.Popup className="max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none">
+            <Menu.Popup className="bg-popover text-popover-foreground max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-y-auto rounded-lg border border-border p-1 shadow-md outline-none">
               {[...recentLocations]
                 .sort(
                   (a, b) => Date.parse(b.lastUsedAt) - Date.parse(a.lastUsedAt),
                 )
                 .map((location) => (
                   <Menu.Item
-                    className="relative flex min-h-12 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-none select-none focus:bg-muted focus:text-foreground focus:**:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                    className="focus:bg-muted relative flex min-h-12 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-none select-none focus:text-foreground focus:**:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
                     key={location.name}
                     label={location.name}
                     onClick={() => selectRecentLocation(location.name)}
@@ -143,7 +143,7 @@ export function RecentLocationsClient({
                     {location.name}
                     <button
                       aria-label={`Remove ${location.name} from recent searches`}
-                      className="ms-auto cursor-pointer rounded px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="text-muted-foreground hover:bg-muted ms-auto cursor-pointer rounded px-2 py-1 text-sm hover:text-foreground"
                       onClick={(event) => {
                         event.stopPropagation();
                         removeRecentLocation(location.name);

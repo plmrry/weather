@@ -63,7 +63,7 @@ async function CurrentStationRendered({
           <dd className="font-medium text-foreground">
             {station ? station.stationName : "—"}
             {station ? (
-              <span className="ms-2 font-mono text-xs text-muted-foreground">
+              <span className="text-muted-foreground ms-2 font-mono text-xs">
                 {station.stationId}
               </span>
             ) : null}

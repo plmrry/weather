@@ -46,7 +46,7 @@ export function NexradFileClient() {
 
   return (
     <div className="w-[calc(100dvw-2rem)] max-w-3xl space-y-3">
-      <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
+      <div className="text-muted-foreground font-mono text-xs wrap-anywhere">
         {key}
       </div>
       <ElevationChart lines={lines} />
@@ -214,7 +214,7 @@ function ElevationChart(props: { lines: string[] }) {
   }, [paint]);
 
   return (
-    <figure className="relative h-80 overflow-hidden rounded-lg border border-border bg-card font-mono text-xs text-muted-foreground">
+    <figure className="bg-card text-muted-foreground relative h-80 overflow-hidden rounded-lg border border-border font-mono text-xs">
       <span
         aria-hidden="true"
         className="absolute inset-s-3 inset-bs-1/2 -translate-1/2 -rotate-90 whitespace-nowrap text-foreground"

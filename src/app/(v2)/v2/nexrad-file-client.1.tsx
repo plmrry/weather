@@ -43,7 +43,7 @@ export function NexradFileClient(props: { fileKey?: string }) {
 
   return (
     <div className="w-[calc(100dvw-2rem)] max-w-3xl space-y-3">
-      <div className="font-mono text-xs wrap-anywhere text-muted-foreground">
+      <div className="text-muted-foreground font-mono text-xs wrap-anywhere">
         {props.fileKey}
       </div>
       <ElevationChart lines={lines} />
@@ -116,7 +116,7 @@ function ElevationChart(props: { lines: string[] }) {
   return (
     <figure
       aria-label="UTC time on the x-axis and elevation in degrees on the y-axis"
-      className="relative h-80 overflow-hidden rounded-lg border border-border bg-card ps-16 pe-10.5 pbs-4 pbe-12.5 font-mono text-xs text-muted-foreground"
+      className="bg-card text-muted-foreground relative h-80 overflow-hidden rounded-lg border border-border ps-16 pe-10.5 pbs-4 pbe-12.5 font-mono text-xs"
     >
       <div
         aria-hidden="true"

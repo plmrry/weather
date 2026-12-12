@@ -1,8 +1,8 @@
 import type Level2Radar from "nexrad-level-2-data";
-import type { Header, MessageHeader } from "nexrad-level-2-data";
+import type { MessageHeader } from "nexrad-level-2-data";
 import * as d3 from "d3";
 import NexradLevel2Data from "nexrad-level-2-data";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import React from "react";
 import { fetchRadarStationDetails } from "#/app/(v2)/v2/stations/[stationCode]/fetch-station-details";

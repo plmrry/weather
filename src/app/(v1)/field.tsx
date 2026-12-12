@@ -122,7 +122,7 @@ function FieldTitle({ children }: { children?: React.ReactNode }) {
 function FieldDescription({ children }: { children?: React.ReactNode }) {
   return (
     <p
-      className="text-start text-sm/normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance last:mbs-0 nth-last-2:-mbs-1 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary [[data-variant=legend]+&]:-mbs-1.5"
+      className="text-muted-foreground text-start text-sm/normal font-normal group-has-data-horizontal/field:text-balance last:mbs-0 nth-last-2:-mbs-1 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary [[data-variant=legend]+&]:-mbs-1.5"
       data-slot="field-description"
     >
       {children}
@@ -143,7 +143,7 @@ function FieldSeparator({ children }: { children?: React.ReactNode }) {
       />
       {children && (
         <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
+          className="text-muted-foreground relative mx-auto block w-fit bg-background px-2"
           data-slot="field-separator-content"
         >
           {children}
@@ -193,7 +193,7 @@ function FieldError({
 
   return (
     <div
-      className="text-sm font-normal text-destructive"
+      className="text-destructive text-sm font-normal"
       data-slot="field-error"
       role="alert"
     >

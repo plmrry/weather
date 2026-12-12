@@ -15,9 +15,7 @@ export default defineConfig({
         "**/*.ts",
         "**/*.tsx",
       ],
-      options: {
-        trailingComma: "all",
-      },
+      options: { trailingComma: "all" },
     },
   ],
   printWidth: 80,

@@ -18,3 +18,9 @@ skills:
     - .agents/skills
     - .claude/skills
     - .github/skills
+addMissingPeerTypes: true
+pmOnFail: ignore
+minimumReleaseAgeStrict: false
+overrides:
+  "@vercel/*>next": "*"
+  "@typescript-eslint/*>typescript": "*"

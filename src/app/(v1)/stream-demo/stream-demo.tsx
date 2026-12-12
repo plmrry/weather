@@ -55,7 +55,7 @@ function SweepChart(props: {
   return (
     <figure className="grid min-w-0 gap-1.5">
       <figcaption className="text-sm font-medium">Sweeps 1–8</figcaption>
-      <div className="flex justify-between text-xs text-muted-foreground">
+      <div className="text-muted-foreground flex justify-between text-xs">
         <span>Gate distance</span>
         <span>{props.maxRangeKm} km</span>
       </div>
@@ -127,7 +127,7 @@ function NorthFacingChart(props: {
       <figcaption className="text-sm font-medium">
         Looking north · Sweeps 1–8
       </figcaption>
-      <div className="flex justify-between text-xs text-muted-foreground">
+      <div className="text-muted-foreground flex justify-between text-xs">
         <span>Estimated height above radar</span>
         <span>{props.maxHeightKm} km</span>
       </div>
@@ -154,7 +154,7 @@ function NorthFacingChart(props: {
         />
       </div>
       <div
-        className="grid grid-cols-3 px-[5%] text-xs text-muted-foreground"
+        className="text-muted-foreground grid grid-cols-3 px-[5%] text-xs"
         dir="ltr"
       >
         <span>{props.maxRangeKm} km W</span>
@@ -349,7 +349,7 @@ export function StreamDemo() {
       className="grid justify-items-start gap-2"
     >
       <button
-        className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
+        className="hover:bg-muted rounded-md border px-3 py-2 text-sm font-medium disabled:opacity-50"
         disabled={status === "loading"}
         onClick={fetchStream}
         type="button"
@@ -415,7 +415,7 @@ export function StreamDemo() {
           )}
           {volume && layers && (
             <div className="grid w-full gap-5">
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                 <span>Reflectivity (dBZ)</span>
                 {REFLECTIVITY_STYLES.map((color, index) => (
                   <span
@@ -428,7 +428,7 @@ export function StreamDemo() {
                   </span>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground text-xs">
                 Larger rings indicate a higher elevation angle.
               </p>
               <SweepChart

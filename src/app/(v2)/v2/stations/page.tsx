@@ -54,15 +54,8 @@ async function StateBorders() {
 
   const geoPath = d3.geoPath(projection).digits(1);
 
-  const nationFeature = topojsonClient.feature(
-    mapData.topology,
-    mapData.topology.objects.nation,
-  );
-
   const stateBordersPath = geoPath(mapData.stateBordersMesh) ?? undefined;
   const statesOutlinePath = geoPath(mapData.statesOutline) ?? undefined;
-
-  const nationPath = geoPath(nationFeature) ?? undefined;
 
   return (
     <>

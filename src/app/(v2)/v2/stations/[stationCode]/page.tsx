@@ -33,7 +33,7 @@ async function RadarStationDetails(props: {
 }) {
   if (props.fallback) {
     return (
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="text-muted-foreground text-sm" role="status">
         Loading radar station…
       </p>
     );
@@ -63,12 +63,12 @@ async function RadarStationDetails(props: {
   return (
     <>
       <h2 className="text-lg font-semibold">{station.name}</h2>
-      <p className="text-sm text-muted-foreground">{station.id}</p>
+      <p className="text-muted-foreground text-sm">{station.id}</p>
       <section aria-labelledby="nexrad-files-title" className="mbs-6">
         <h3 className="font-semibold" id="nexrad-files-title">
           NEXRAD Level II files
         </h3>
-        <p className="mbe-3 text-sm text-muted-foreground">
+        <p className="text-muted-foreground mbe-3 text-sm">
           Past 48 hours · UTC
         </p>
         <React.Suspense
@@ -88,7 +88,7 @@ async function StationNexradFiles(props: {
 }) {
   if (props.fallback) {
     return (
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="text-muted-foreground text-sm" role="status">
         Loading NEXRAD files…
       </p>
     );
@@ -114,7 +114,7 @@ async function StationNexradFiles(props: {
         {files.length === 1 ? "file" : "files"}
       </p>
       <ul
-        className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card"
+        className="bg-card divide-y divide-border overflow-hidden rounded-lg border border-border"
         role="list"
       >
         {files.map((file) => {
@@ -123,7 +123,7 @@ async function StationNexradFiles(props: {
           return (
             <li key={file.key}>
               <Link
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm hover:bg-accent focus-visible:bg-accent"
+                className="hover:bg-accent focus-visible:bg-accent flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm"
                 href={`/v2/stations/${props.stationCode}/radials/${file.key}`}
                 prefetch={false}
               >

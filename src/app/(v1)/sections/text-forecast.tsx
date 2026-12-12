@@ -56,7 +56,7 @@ async function TextForecastRendered({
           {periods.map((period) => (
             <div key={period.number}>
               <dt className="font-semibold">{period.name}</dt>
-              <dd className="mbs-1 leading-relaxed text-muted-foreground">
+              <dd className="text-muted-foreground mbs-1 leading-relaxed">
                 {period.detailedForecast}
               </dd>
             </div>

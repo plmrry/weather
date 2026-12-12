@@ -178,8 +178,13 @@ snapshots:
 lockfileVersion: '9.0'
 
 settings:
+  addMissingPeerTypes: true
   autoInstallPeers: true
   excludeLinksFromLockfile: false
+
+overrides:
+  '@vercel/*>next': '*'
+  '@typescript-eslint/*>typescript': '*'
 
 importers:
 
@@ -187,16 +192,16 @@ importers:
     dependencies:
       '@base-ui/react':
         specifier: latest
-        version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.9.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@comark/react':
         specifier: latest
-        version: 0.10.0(react@19.3.1)
+        version: 0.10.0(@types/react@19.3.3)(react@19.3.1)
       '@turf/destination':
         specifier: latest
         version: 7.5.1
       '@vercel/analytics':
         specifier: latest
-        version: 2.0.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.0.1(@types/react@19.3.3)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@vercel/blob':
         specifier: latest
         version: 2.9.0
@@ -213,11 +218,11 @@ importers:
         specifier: latest
         version: 6.0.0
       '@vercel/sandbox':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: latest
+        version: 5.3.1
       '@vercel/speed-insights':
         specifier: latest
-        version: 2.1.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 2.1.1(@types/react@19.3.3)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(react@19.3.1)
       ai:
         specifier: latest
         version: 7.1.4(zod@4.6.7)
@@ -229,9 +234,9 @@ importers:
         version: 0.7.1
       d3:
         specifier: latest
-        version: 7.9.2
+        version: 7.9.2(@types/d3-selection@3.0.14)
       d3-format:
-        specifier: ^3.1.3
+        specifier: latest
         version: 3.1.3
       d3-geo-projection:
         specifier: latest
@@ -241,9 +246,9 @@ importers:
         version: 5.12.1
       geist:
         specifier: latest
-        version: 1.10.0(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 1.10.0(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))
       geojson:
-        specifier: ^0.5.0
+        specifier: latest
         version: 0.5.0
       lucide-react:
         specifier: latest
@@ -252,35 +257,35 @@ importers:
         specifier: latest
         version: 1.90.0
       nexrad-level-2-data:
-        specifier: 3.0.2
+        specifier: latest
         version: 3.0.2
       nexrad-level-3-data:
-        specifier: ^1.0.1
+        specifier: latest
         version: 1.0.1
       next:
         specifier: canary
-        version: 16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       react:
-        specifier: ^19.3.1
+        specifier: '19'
         version: 19.3.1
       react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
+        specifier: '19'
+        version: 19.3.1(@types/react@19.3.3)(react@19.3.1)
       sharp:
         specifier: latest
         version: 0.35.6(@types/node@26.6.11)
       temporal-polyfill:
-        specifier: ^1.0.9
+        specifier: latest
         version: 1.0.9
       topojson-client:
         specifier: latest
         version: 3.1.0
       topojson-server:
-        specifier: ^3.0.1
+        specifier: latest
         version: 3.0.1
       workflow:
         specifier: latest
-        version: 5.10.1(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)(ws@8.23.2)
+        version: 5.10.1(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(typescript@7.0.2)(ws@8.23.2)
       zod:
         specifier: latest
         version: 4.6.7
@@ -292,31 +297,31 @@ importers:
         specifier: latest
         version: 7.4.3
       '@types/d3-format':
-        specifier: ^3.0.4
+        specifier: latest
         version: 3.0.4
       '@types/geojson':
         specifier: latest
         version: 7946.0.16
       '@types/node':
-        specifier: ^26.6.11
+        specifier: '26'
         version: 26.6.11
       '@types/react':
-        specifier: ^19.3.3
+        specifier: '19'
         version: 19.3.3
       '@types/react-dom':
-        specifier: ^19.3.0
+        specifier: '19'
         version: 19.3.0(@types/react@19.3.3)
       '@types/topojson':
-        specifier: ^3.2.6
+        specifier: latest
         version: 3.2.6
       '@types/topojson-client':
         specifier: latest
         version: 3.1.5
       '@types/topojson-server':
-        specifier: ^3.0.4
+        specifier: latest
         version: 3.0.4
       '@types/topojson-specification':
-        specifier: ^1.0.5
+        specifier: latest
         version: 1.0.5
       eslint-plugin-better-tailwindcss:
         specifier: latest
@@ -364,13 +369,21 @@ packages:
     resolution: {integrity: sha512-lZ3TjNFGISZNg3EkoV9N3AhL/zFu9nhu0Q+sivjY6HXsFxE6z0tm8nyicr02l20F0WGQDe0w7Dn/UA9Fhl2TrQ==}
     engines: {node: '>=22'}
     peerDependencies:
+      '@types/zod': '*'
       zod: ^3.25.76 || ^4.1.8
+    peerDependenciesMeta:
+      '@types/zod':
+        optional: true
 
   '@ai-sdk/provider-utils@5.0.91':
     resolution: {integrity: sha512-gNjTUeXwwvVjZuHLl8jYBmrimK8Z8ah7ZoLkZmvDlHXImUEvMfMKT3S2rQRG1jBPxXXRYFygmC5X1cNoeUnSTg==}
     engines: {node: '>=22'}
     peerDependencies:
+      '@types/zod': '*'
       zod: ^3.25.76 || ^4.1.8
+    peerDependenciesMeta:
+      '@types/zod':
+        optional: true
 
   '@ai-sdk/provider@4.0.40':
     resolution: {integrity: sha512-NtOF+ZFG6L1LIADoPAWy3yKMJgUOMlnB26eF/Qo9G5rMT6QkorqjJ03jX+i0t0Qm8fpC6ZkL7cInn92r6cmngA==}
@@ -388,14 +401,23 @@ packages:
     engines: {node: '>=14.0.0'}
     peerDependencies:
       '@date-fns/tz': ^1.2.0
+      '@types/date-fns': '*'
+      '@types/date-fns__tz': '*'
       '@types/react': ^17 || ^18 || ^19
+      '@types/react-dom': '*'
       date-fns: ^4.0.0
       react: ^17 || ^18 || ^19
       react-dom: ^17 || ^18 || ^19
     peerDependenciesMeta:
       '@date-fns/tz':
         optional: true
+      '@types/date-fns':
+        optional: true
+      '@types/date-fns__tz':
+        optional: true
       '@types/react':
+        optional: true
+      '@types/react-dom':
         optional: true
       date-fns:
         optional: true
@@ -404,10 +426,13 @@ packages:
     resolution: {integrity: sha512-dYGGcEttjkYiMoa5nHm8vLaJ2UcuTWxo3BFAwOYXeRg/q7UVVvA6cacEIXEs3FgBfK1CGtW1ptElqs7wsx+t9A==}
     peerDependencies:
       '@types/react': ^17 || ^18 || ^19
+      '@types/react-dom': '*'
       react: ^17 || ^18 || ^19
       react-dom: ^17 || ^18 || ^19
     peerDependenciesMeta:
       '@types/react':
+        optional: true
+      '@types/react-dom':
         optional: true
 
   '@cacheable/memory@2.2.0':
@@ -449,7 +474,11 @@ packages:
   '@comark/react@0.10.0':
     resolution: {integrity: sha512-Kba9fL7TwbnrVsbi0PPCkEHJyzX5wP0dCxe4cSpdsnQj/5Z8yIrIXRPxuo3q6dR64vk0hduplGoJsLYsd3fo4g==}
     peerDependencies:
+      '@types/react': '*'
       react: ^19.3.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
@@ -617,7 +646,11 @@ packages:
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
     peerDependencies:
+      '@types/eslint': '*'
       eslint: ^6.0.0 || ^7.0.0 || >=8.0.0
+    peerDependenciesMeta:
+      '@types/eslint':
+        optional: true
 
   '@eslint-community/regexpp@4.12.4':
     resolution: {integrity: sha512-1qH3WeISXHFS8P3QI0lntHlMrlfTh1OarxlRbPNDEkSCqoyXC3apBE7MDyRKOL8HpuW48aQtff30wvEFww/4ww==}
@@ -656,8 +689,15 @@ packages:
   '@floating-ui/react-dom@2.1.9':
     resolution: {integrity: sha512-JDjEFGCpImxDCA7JJKviA0M9+RtmJdj0m/NVU5IMgBK+AmZouAQQ7/+2GLH0GXXY0YMw9oXPB8hKdbPYg5QLYg==}
     peerDependencies:
+      '@types/react': '*'
+      '@types/react-dom': '*'
       react: '>=16.8.0'
       react-dom: '>=16.8.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
@@ -870,7 +910,11 @@ packages:
     resolution: {integrity: sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==}
     engines: {node: '>= 18'}
     peerDependencies:
+      '@types/keyv': '*'
       keyv: ^5.6.0
+    peerDependenciesMeta:
+      '@types/keyv':
+        optional: true
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
@@ -941,8 +985,11 @@ packages:
     engines: {node: '>= 20.9.0'}
     peerDependencies:
       '@next/safe-image-optimization-wasm32': 0.0.5
+      '@types/next__safe-image-optimization-wasm32': '*'
     peerDependenciesMeta:
       '@next/safe-image-optimization-wasm32':
+        optional: true
+      '@types/next__safe-image-optimization-wasm32':
         optional: true
 
   '@next/swc-darwin-arm64@16.6.0-canary.12':
@@ -1376,8 +1423,11 @@ packages:
     engines: {node: '>=10'}
     peerDependencies:
       '@swc/helpers': '>=0.5.17'
+      '@types/swc__helpers': '*'
     peerDependenciesMeta:
       '@swc/helpers':
+        optional: true
+      '@types/swc__helpers':
         optional: true
 
   '@swc/counter@0.1.3':
@@ -1660,7 +1710,11 @@ packages:
     resolution: {integrity: sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
+      '@types/typescript': '*'
+      typescript: '*'
+    peerDependenciesMeta:
+      '@types/typescript':
+        optional: true
 
   '@typescript-eslint/scope-manager@8.75.0':
     resolution: {integrity: sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==}
@@ -1670,7 +1724,11 @@ packages:
     resolution: {integrity: sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
+      '@types/typescript': '*'
+      typescript: '*'
+    peerDependenciesMeta:
+      '@types/typescript':
+        optional: true
 
   '@typescript-eslint/types@8.75.0':
     resolution: {integrity: sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==}
@@ -1680,9 +1738,15 @@ packages:
     resolution: {integrity: sha512-/YV664D7yeU8cQDrEFZTBJQYJVHcCBS1KF5SvpxBdrLlSxC1Y/UYFZ63sg5EvsKa4ttmyVtWJ6esDn0oiShwiw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
+      '@types/typescript': '*'
+      '@types/typescript__native': '*'
       '@typescript/native': npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
-      typescript: '>=4.8.4 <6.1.0'
+      typescript: '*'
     peerDependenciesMeta:
+      '@types/typescript':
+        optional: true
+      '@types/typescript__native':
+        optional: true
       '@typescript/native':
         optional: true
 
@@ -1690,8 +1754,15 @@ packages:
     resolution: {integrity: sha512-VEYPv7w9qaqhXWmrueSMdKvlMUyPKYzXuIaJNQsns/l/fcS/2mZ3RmL1RyW9fnO3Q+odgu7SF/Qv1idQigaAlQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
+      '@types/eslint': '*'
+      '@types/typescript': '*'
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-      typescript: '>=4.8.4 <6.1.0'
+      typescript: '*'
+    peerDependenciesMeta:
+      '@types/eslint':
+        optional: true
+      '@types/typescript':
+        optional: true
 
   '@typescript-eslint/visitor-keys@8.75.0':
     resolution: {integrity: sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==}
@@ -1820,14 +1891,26 @@ packages:
   '@valibot/to-json-schema@1.8.1':
     resolution: {integrity: sha512-7/3ZZ22mE29z7Y+TPg0xW5/KhvZtTEhgRDBwA4PfxUKRaJBXH+01UO5yJci7YdSlN4Pkej4sehQPaZgEnoDq+A==}
     peerDependencies:
+      '@types/valibot': '*'
       valibot: ^1.5.0
+    peerDependenciesMeta:
+      '@types/valibot':
+        optional: true
 
   '@vercel/analytics@2.0.1':
     resolution: {integrity: sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g==}
     peerDependencies:
       '@remix-run/react': ^2
       '@sveltejs/kit': ^1 || ^2
-      next: '>= 13'
+      '@types/next': '*'
+      '@types/nuxt': '*'
+      '@types/react': '*'
+      '@types/remix-run__react': '*'
+      '@types/svelte': '*'
+      '@types/sveltejs__kit': '*'
+      '@types/vue': '*'
+      '@types/vue-router': '*'
+      next: '*'
       nuxt: '>= 3'
       react: ^18 || ^19 || ^19.0.0-rc
       svelte: '>= 4'
@@ -1837,6 +1920,22 @@ packages:
       '@remix-run/react':
         optional: true
       '@sveltejs/kit':
+        optional: true
+      '@types/next':
+        optional: true
+      '@types/nuxt':
+        optional: true
+      '@types/react':
+        optional: true
+      '@types/remix-run__react':
+        optional: true
+      '@types/svelte':
+        optional: true
+      '@types/sveltejs__kit':
+        optional: true
+      '@types/vue':
+        optional: true
+      '@types/vue-router':
         optional: true
       next:
         optional: true
@@ -1860,9 +1959,6 @@ packages:
 
   '@vercel/cli-config@0.3.1':
     resolution: {integrity: sha512-sISbygqlFXYb8qfPu/+2Cf/A8IjrlAuZePdag3EDQr2PRA455s7UZtl9Ro674CWsB/saBRmz3jEkw0YsQs8OoQ==}
-
-  '@vercel/cli-config@0.4.0':
-    resolution: {integrity: sha512-7+DnWjfcHA/u2FjiPMknhlqZFmJZZq1qS5ziIxNH+3zNBo2U4NQjkJABKDGMZlLBlBLK94RXuA2dceC4SCFumA==}
 
   '@vercel/cli-config@0.5.0':
     resolution: {integrity: sha512-ERn+yBAmw/SpMRZnA1CAIUxG2RfA+KbQqLtN41AltXxZSyTDVHfXoZprmXrCVIEQmYdWOQ7grmfyESTAS+K7yA==}
@@ -1894,6 +1990,13 @@ packages:
       '@auth/core': '>=0.41.3'
       '@chat-adapter/slack': ^4.0.0
       '@modelcontextprotocol/sdk': ^1.29.0
+      '@types/ai': '*'
+      '@types/ai-sdk__mcp': '*'
+      '@types/auth__core': '*'
+      '@types/better-auth': '*'
+      '@types/chat-adapter__slack': '*'
+      '@types/eve': '*'
+      '@types/modelcontextprotocol__sdk': '*'
       ai: ^6 || ^7.0.0-beta.0
       better-auth: '>=1.5.0'
       eve: '>=0.39.1 || >=1.0.0-0'
@@ -1906,6 +2009,20 @@ packages:
         optional: true
       '@modelcontextprotocol/sdk':
         optional: true
+      '@types/ai':
+        optional: true
+      '@types/ai-sdk__mcp':
+        optional: true
+      '@types/auth__core':
+        optional: true
+      '@types/better-auth':
+        optional: true
+      '@types/chat-adapter__slack':
+        optional: true
+      '@types/eve':
+        optional: true
+      '@types/modelcontextprotocol__sdk':
+        optional: true
       ai:
         optional: true
       better-auth:
@@ -1917,8 +2034,12 @@ packages:
     resolution: {integrity: sha512-5tWaC9V+u4SHcSMKBz9FQb3Dhl/1A2lQ6QqHovu8uQeb8dTyjEevpJMANm/uQEn/usYB63fpdjWYjkJ8/bGtjA==}
     engines: {node: '>=14'}
 
-  '@vercel/drives@1.2.1':
-    resolution: {integrity: sha512-BM1276IQ33gXh+W9JZjEKSh/4NxKYZS1Y3KttQqGbcLiQKlFqDXeQ6OpipkTujoIExYH4vHSvYXQRRcwpii72g==}
+  '@vercel/detect-agent@2.0.0':
+    resolution: {integrity: sha512-ekW8fOwyeW9YUiShp8Cb7puriW36zqphNjSLaKgX1+tEG0zRHXu1qXDoyXZxiO4eoQuGtUFMXjANSxT7ZJAh/w==}
+    engines: {node: '>= 22'}
+
+  '@vercel/drives@1.2.5':
+    resolution: {integrity: sha512-x/6r9BiCB7tnUcp4ERuWkYRVByefq8UY1golBtgqLButggGWmyQj2bmzW5X67AWDsGxXF6RAeDbqK6EkiIUT/A==}
     engines: {node: '>=22.19.0'}
 
   '@vercel/functions@3.12.2':
@@ -1926,9 +2047,15 @@ packages:
     engines: {node: '>= 20'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
+      '@types/aws-sdk__credential-provider-web-identity': '*'
+      '@types/ws': '*'
       ws: '>=8'
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-web-identity':
+        optional: true
+      '@types/aws-sdk__credential-provider-web-identity':
+        optional: true
+      '@types/ws':
         optional: true
       ws:
         optional: true
@@ -1938,9 +2065,15 @@ packages:
     engines: {node: '>= 22'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
+      '@types/aws-sdk__credential-provider-web-identity': '*'
+      '@types/ws': '*'
       ws: '>=8'
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-web-identity':
+        optional: true
+      '@types/aws-sdk__credential-provider-web-identity':
+        optional: true
+      '@types/ws':
         optional: true
       ws:
         optional: true
@@ -1961,10 +2094,6 @@ packages:
     resolution: {integrity: sha512-ko6ATeRUlHZMB5hLFdC7+/Q1dI2f3NX3gZHxtpALdkxurwjD5HFHGWYF+4o+4SF0E47jg6KzcHknmRpHcKgJ5A==}
     engines: {node: '>= 20'}
 
-  '@vercel/oidc@5.0.1':
-    resolution: {integrity: sha512-AaJchX1vXUOJy8WsBFRqJ0nANcCzyPebYE5tu4Ld6WC0O4/bMQM9C5EmZrI0lrFXdcGcy2QyVmTma8GcncmTTw==}
-    engines: {node: '>= 20'}
-
   '@vercel/oidc@5.0.2':
     resolution: {integrity: sha512-ZCwJ923DzaGq+j5B0LB1cTacQ+kCp9q6QbHkEeRvaDmrYKSBHouzHTEzwjEajpfB/+hw9qKSAD4cQUBTBzSbaw==}
     engines: {node: '>= 20'}
@@ -1978,22 +2107,32 @@ packages:
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.0.0
+      '@types/opentelemetry__api': '*'
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+      '@types/opentelemetry__api':
         optional: true
 
   '@vercel/routing-utils@6.6.2':
     resolution: {integrity: sha512-1oc/cxtSf8v/LXxvHhdMGCqSXSBLhkyCxd2fXNoGYJ/nk9VRtyQvfFkREYdUU+C4Dyi5rgcx6+Kznv6ooGndZg==}
 
-  '@vercel/sandbox@5.3.0':
-    resolution: {integrity: sha512-6+A5tbvs2NzkfbJyHYvEul0qAdNfy3/z/1lSUYR5SAu1dn11SwK0VcMaZEUI/TBtXylt9g2FNwWfR7zQyATJcQ==}
+  '@vercel/sandbox@5.3.1':
+    resolution: {integrity: sha512-+j88j7bSqchmboA2wpphDPpkrGJ3pJvNQJBS5e/AIkLIKqo74Tb9Y6Fpi6Tq1FvoIdRudzCv3y2jkRJkAZP5YA==}
     engines: {node: '>=22.19.0'}
 
   '@vercel/speed-insights@2.1.1':
     resolution: {integrity: sha512-gaaFVQ4Rv5IfuGU5qpvN1h+A+XvezAJZOMHAziapyWqLPzq3dmS+hUNeuAJcD55zUYAfrJIMTbSh39+xElp0+Q==}
     peerDependencies:
       '@sveltejs/kit': ^1 || ^2 || ^3 || ^3.0.0-next.0
-      next: '>= 13'
+      '@types/next': '*'
+      '@types/nuxt': '*'
+      '@types/react': '*'
+      '@types/svelte': '*'
+      '@types/sveltejs__kit': '*'
+      '@types/vue': '*'
+      '@types/vue-router': '*'
+      next: '*'
       nuxt: '>= 3'
       react: ^18 || ^19 || ^19.0.0-rc
       svelte: '>= 4'
@@ -2001,6 +2140,20 @@ packages:
       vue-router: ^4 || ^5
     peerDependenciesMeta:
       '@sveltejs/kit':
+        optional: true
+      '@types/next':
+        optional: true
+      '@types/nuxt':
+        optional: true
+      '@types/react':
+        optional: true
+      '@types/svelte':
+        optional: true
+      '@types/sveltejs__kit':
+        optional: true
+      '@types/vue':
+        optional: true
+      '@types/vue-router':
         optional: true
       next:
         optional: true
@@ -2025,8 +2178,11 @@ packages:
     resolution: {integrity: sha512-K0XLviXJ70n5StKo3jNtaluAzoBAbMkpxJXi/TMUAXUUKsXytTtire0XmXki0RrlCCGGFg2MVOFljJrgao8DuA==}
     hasBin: true
     peerDependencies:
+      '@types/typescript': '*'
       typescript: '>=5.0.0'
     peerDependenciesMeta:
+      '@types/typescript':
+        optional: true
       typescript:
         optional: true
 
@@ -2034,8 +2190,11 @@ packages:
     resolution: {integrity: sha512-zfDKRGJc3vOjQ/4+C9WrJw///2SPhppxsJrJa5GH5Gs4knmkbC7g0m7Tdk5SKkj2u+uNadNv0auD7frbV/NKsw==}
     peerDependencies:
       '@opentelemetry/api': '1'
+      '@types/opentelemetry__api': '*'
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+      '@types/opentelemetry__api':
         optional: true
 
   '@workflow/errors@5.2.5':
@@ -2049,6 +2208,10 @@ packages:
       '@nestjs/core': '>=10.0.0'
       '@swc/cli': '>=0.4.0'
       '@swc/core': '>=1.5.0'
+      '@types/nestjs__common': '*'
+      '@types/nestjs__core': '*'
+      '@types/swc__cli': '*'
+      '@types/swc__core': '*'
     peerDependenciesMeta:
       '@nestjs/common':
         optional: true
@@ -2058,12 +2221,23 @@ packages:
         optional: true
       '@swc/core':
         optional: true
+      '@types/nestjs__common':
+        optional: true
+      '@types/nestjs__core':
+        optional: true
+      '@types/swc__cli':
+        optional: true
+      '@types/swc__core':
+        optional: true
 
   '@workflow/next@5.1.14':
     resolution: {integrity: sha512-LQpRJC9THrWfShjt6OEPswrOdfqpzHMdAR/jk8zQTqyqyQQuqdSOd5Txrp4Uj+dD3cROuCLhvGSzs0TLFM4gyA==}
     peerDependencies:
+      '@types/next': '*'
       next: '>13'
     peerDependenciesMeta:
+      '@types/next':
+        optional: true
       next:
         optional: true
 
@@ -2074,8 +2248,11 @@ packages:
     resolution: {integrity: sha512-eJCPdXg+3mM/g0rbfWId8vrFjVgTOInWXStfoOdcF/zmFYayYKjEGZDPGLWkPoSGc1jkCV/QZrEExBPeL/ZxuA==}
     peerDependencies:
       '@nuxt/kit': ^3.0.0 || ^4.0.0 || ^5.0.0-0
+      '@types/nuxt__kit': '*'
     peerDependenciesMeta:
       '@nuxt/kit':
+        optional: true
+      '@types/nuxt__kit':
         optional: true
 
   '@workflow/rollup@5.0.23':
@@ -2097,12 +2274,19 @@ packages:
     resolution: {integrity: sha512-zrwOEI/PS87IslMdVBIQcWwlEvg3MBnGcEYWC9sJmAlGiJAKrBdbrWHzq7avOOYLdT1vTN5AV9CSrGjencFJdg==}
     peerDependencies:
       '@swc/core': '>=1.15.0 <1.17.0'
+      '@types/swc__core': '*'
+    peerDependenciesMeta:
+      '@types/swc__core':
+        optional: true
 
   '@workflow/typescript-plugin@5.0.1':
     resolution: {integrity: sha512-NAjQpmiihDKsRh5Ywd1P0Xg9D6LN6otM3s1Il/80o2Cn4vmVMFtstdcG0JmM9OiGYxDkIY8T2xZSJB5MupMCtw==}
     peerDependencies:
+      '@types/typescript': '*'
       typescript: '>=5.0.0'
     peerDependenciesMeta:
+      '@types/typescript':
+        optional: true
       typescript:
         optional: true
 
@@ -2120,16 +2304,22 @@ packages:
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@opentelemetry/api': '1'
+      '@types/opentelemetry__api': '*'
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+      '@types/opentelemetry__api':
         optional: true
 
   '@workflow/world-vercel@5.10.1':
     resolution: {integrity: sha512-w98U75gX17wgeIs+AVHNV3N5HJGB4Byd/4ZPq4Hn7qBLwvpizLx4Ub5reH1R3DbTQWFx32ovP4Ml179QHBTiQw==}
     peerDependencies:
       '@opentelemetry/api': '1'
+      '@types/opentelemetry__api': '*'
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+      '@types/opentelemetry__api':
         optional: true
 
   '@workflow/world@5.4.5':
@@ -2138,7 +2328,11 @@ packages:
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
+      '@types/acorn': '*'
       acorn: ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      '@types/acorn':
+        optional: true
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
@@ -2149,7 +2343,11 @@ packages:
     resolution: {integrity: sha512-4mxqX35u/jj9aldNSWFdNw0a4b1GV6MHrsfKwOWSFiZYtgs7em8n4aFJjx9hnKF1TeDB/U1Teo1RF4iqctM5Xw==}
     engines: {node: '>=22'}
     peerDependencies:
+      '@types/zod': '*'
       zod: ^3.25.76 || ^4.1.8
+    peerDependenciesMeta:
+      '@types/zod':
+        optional: true
 
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
@@ -2207,8 +2405,11 @@ packages:
   b4a@1.9.1:
     resolution: {integrity: sha512-wQ4kgHP47WD4hWCOU8O5F+uqRpalCJLHxWmuY8KSjg2TttSIe7UP/MRvXHQi7jiV5B6N0aVWnMEZed0rDYtGdg==}
     peerDependencies:
+      '@types/react-native-b4a': '*'
       react-native-b4a: '*'
     peerDependenciesMeta:
+      '@types/react-native-b4a':
+        optional: true
       react-native-b4a:
         optional: true
 
@@ -2222,8 +2423,11 @@ packages:
   bare-events@2.10.3:
     resolution: {integrity: sha512-FA6flBh37AHHzhKco3xneGIfGYaMiPw1D5mn7SlWkqV/QLLqi46ZOSzULnaiATntxshiB1OAdte+B1bHnIw38Q==}
     peerDependencies:
+      '@types/bare-abort-controller': '*'
       bare-abort-controller: '*'
     peerDependenciesMeta:
+      '@types/bare-abort-controller':
+        optional: true
       bare-abort-controller:
         optional: true
 
@@ -2461,7 +2665,11 @@ packages:
     resolution: {integrity: sha512-RcjCsdFgyFoDB+QXLC5m60ZkTN0k9zH+ovoLlTdJnDS1AbfbcuowiM4pCKSTOclNibS4f4J4cbv2m7O7y8NTOQ==}
     engines: {node: '>=12'}
     peerDependencies:
+      '@types/d3-selection': '*'
       d3-selection: 2 - 3
+    peerDependenciesMeta:
+      '@types/d3-selection':
+        optional: true
 
   d3-zoom@3.0.1:
     resolution: {integrity: sha512-kfjD3BDQu/FOatpZ6JdMSyIoDwTxIpI29ySTI2J5ZlDaH1WbuJGQJ2Q9oJkWTEZEW98j6idezoomSD3Cn2zwiw==}
@@ -2556,10 +2764,19 @@ packages:
     resolution: {integrity: sha512-Fk0wEjBJa5/JX4GvjSAoW3XAwzoTMDxcrh30m/Gzqg3M7EYQfGuXlKhW2PM6tvp60vU/LH/bQ4VeiHibDwVZuQ==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23.0.0}
     peerDependencies:
+      '@types/eslint': '*'
+      '@types/oxlint': '*'
+      '@types/tailwindcss': '*'
       eslint: ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
       oxlint: ^1.35.0
       tailwindcss: ^3.3.0 || ^4.1.17
     peerDependenciesMeta:
+      '@types/eslint':
+        optional: true
+      '@types/oxlint':
+        optional: true
+      '@types/tailwindcss':
+        optional: true
       eslint:
         optional: true
       oxlint:
@@ -2569,8 +2786,11 @@ packages:
     resolution: {integrity: sha512-z8mINHD3a4lMwtCuBJ5d5oZjfKwFjWF1gVKXxnUr04beCFwFYQP4TWd+182Mnk038n5Wc+LtSuvQMpbnPvdVSg==}
     engines: {node: ^20.0.0 || >=22.0.0}
     peerDependencies:
+      '@types/eslint': '*'
       eslint: ^8.45.0 || ^9.0.0 || ^10.0.0
     peerDependenciesMeta:
+      '@types/eslint':
+        optional: true
       eslint:
         optional: true
 
@@ -2591,8 +2811,11 @@ packages:
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     hasBin: true
     peerDependencies:
+      '@types/jiti': '*'
       jiti: '*'
     peerDependenciesMeta:
+      '@types/jiti':
+        optional: true
       jiti:
         optional: true
 
@@ -2653,8 +2876,11 @@ packages:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
     engines: {node: '>=12.0.0'}
     peerDependencies:
+      '@types/picomatch': '*'
       picomatch: ^3 || ^4
     peerDependenciesMeta:
+      '@types/picomatch':
+        optional: true
       picomatch:
         optional: true
 
@@ -2685,8 +2911,11 @@ packages:
   geist@1.10.0:
     resolution: {integrity: sha512-se//HRh8eqvCv5jtWppNgmtAegg9tDHEfLJJcd7uJTDD0PLNwD3HcLQISGXzksmKGEEqSOK2mAxU3foHLI1fjQ==}
     peerDependencies:
+      '@types/next': '*'
       next: '>=13.2.0'
     peerDependenciesMeta:
+      '@types/next':
+        optional: true
       next:
         optional: true
 
@@ -3026,6 +3255,12 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.1.0
       '@playwright/test': ^1.51.1
+      '@types/babel-plugin-react-compiler': '*'
+      '@types/opentelemetry__api': '*'
+      '@types/playwright__test': '*'
+      '@types/react': '*'
+      '@types/react-dom': '*'
+      '@types/sass': '*'
       babel-plugin-react-compiler: '*'
       react: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
       react-dom: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
@@ -3034,6 +3269,18 @@ packages:
       '@opentelemetry/api':
         optional: true
       '@playwright/test':
+        optional: true
+      '@types/babel-plugin-react-compiler':
+        optional: true
+      '@types/opentelemetry__api':
+        optional: true
+      '@types/playwright__test':
+        optional: true
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+      '@types/sass':
         optional: true
       babel-plugin-react-compiler:
         optional: true
@@ -3074,10 +3321,19 @@ packages:
     hasBin: true
     peerDependencies:
       '@astrojs/compiler-rs': ^0.5.0
+      '@types/astrojs__compiler-rs': '*'
+      '@types/svelte': '*'
+      '@types/vite-plus': '*'
       svelte: ^5.0.0
       vite-plus: '*'
     peerDependenciesMeta:
       '@astrojs/compiler-rs':
+        optional: true
+      '@types/astrojs__compiler-rs':
+        optional: true
+      '@types/svelte':
+        optional: true
+      '@types/vite-plus':
         optional: true
       svelte:
         optional: true
@@ -3097,9 +3353,15 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
+      '@types/oxlint-tsgolint': '*'
+      '@types/vite-plus': '*'
       oxlint-tsgolint: '>=7.0.2008'
       vite-plus: '*'
     peerDependenciesMeta:
+      '@types/oxlint-tsgolint':
+        optional: true
+      '@types/vite-plus':
+        optional: true
       oxlint-tsgolint:
         optional: true
       vite-plus:
@@ -3166,11 +3428,23 @@ packages:
     resolution: {integrity: sha512-oPtTM4oerL+UXmx+93ytZVN82RrlY/wPUV8IeDxFrzIjXOLF1pN+EmKPLbubvKHT2HC20xXsCAH2Z+CKV6Oz/g==}
     engines: {node: '>= 18'}
     peerDependencies:
+      '@types/jiti': '*'
+      '@types/postcss': '*'
+      '@types/tsx': '*'
+      '@types/yaml': '*'
       jiti: '>=1.21.0'
       postcss: '>=8.0.9'
       tsx: ^4.8.1
       yaml: ^2.4.2
     peerDependenciesMeta:
+      '@types/jiti':
+        optional: true
+      '@types/postcss':
+        optional: true
+      '@types/tsx':
+        optional: true
+      '@types/yaml':
+        optional: true
       jiti:
         optional: true
       postcss:
@@ -3214,7 +3488,11 @@ packages:
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
+      '@types/react': '*'
       react: ^19.3.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react@19.3.1:
     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
@@ -3315,10 +3593,13 @@ packages:
     engines: {node: '>= 12.0.0'}
     peerDependencies:
       '@babel/core': '*'
+      '@types/react': '*'
       babel-plugin-macros: '*'
       react: '>= 16.8.0 || 17.x.x || ^18.0.0-0 || ^19.0.0-0'
     peerDependenciesMeta:
       '@babel/core':
+        optional: true
+      '@types/react':
         optional: true
       babel-plugin-macros:
         optional: true
@@ -3344,8 +3625,11 @@ packages:
     engines: {node: '>=18.18'}
     peerDependencies:
       '@eslint/css': '>=1.0.0'
+      '@types/eslint__css': '*'
     peerDependenciesMeta:
       '@eslint/css':
+        optional: true
+      '@types/eslint__css':
         optional: true
 
   tailwindcss@4.3.5:
@@ -3402,7 +3686,11 @@ packages:
     resolution: {integrity: sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==}
     engines: {node: '>=18.12'}
     peerDependencies:
+      '@types/typescript': '*'
       typescript: '>=4.8.4'
+    peerDependenciesMeta:
+      '@types/typescript':
+        optional: true
 
   ts-morph@28.0.0:
     resolution: {integrity: sha512-Wp3tnZ2bzwxyTZMtgWVzXDfm7lB1Drz+y9DmmYH/L702PQhPyVrp3pkou3yIz4qjS14GY9kcpmLiOOMvl8oG1g==}
@@ -3467,13 +3755,20 @@ packages:
   use-sync-external-store@1.7.0:
     resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
     peerDependencies:
+      '@types/react': '*'
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   valibot@1.6.0:
     resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
     peerDependencies:
+      '@types/typescript': '*'
       typescript: '>=5'
     peerDependenciesMeta:
+      '@types/typescript':
+        optional: true
       typescript:
         optional: true
 
@@ -3509,8 +3804,11 @@ packages:
     hasBin: true
     peerDependencies:
       '@opentelemetry/api': '1'
+      '@types/opentelemetry__api': '*'
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+      '@types/opentelemetry__api':
         optional: true
 
   wrap-ansi@7.0.0:
@@ -3525,9 +3823,15 @@ packages:
     resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
+      '@types/bufferutil': '*'
+      '@types/utf-8-validate': '*'
       bufferutil: ^4.0.1
       utf-8-validate: '>=5.0.2'
     peerDependenciesMeta:
+      '@types/bufferutil':
+        optional: true
+      '@types/utf-8-validate':
+        optional: true
       bufferutil:
         optional: true
       utf-8-validate:
@@ -3592,28 +3896,30 @@ snapshots:
 
   '@babel/runtime@8.1.5': {}
 
-  '@base-ui/react@1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@base-ui/react@1.9.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 8.1.5
-      '@base-ui/utils': 0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@base-ui/utils': 0.5.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      '@floating-ui/react-dom': 2.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@floating-ui/utils': 0.2.12
       react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      use-sync-external-store: 1.7.0(react@19.3.1)
+      react-dom: 19.3.1(@types/react@19.3.3)(react@19.3.1)
+      use-sync-external-store: 1.7.0(@types/react@19.3.3)(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.3
+      '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
-  '@base-ui/utils@0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@base-ui/utils@0.5.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 8.1.5
       '@floating-ui/utils': 0.2.12
       react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
+      react-dom: 19.3.1(@types/react@19.3.3)(react@19.3.1)
       reselect: 5.3.0
-      use-sync-external-store: 1.7.0(react@19.3.1)
+      use-sync-external-store: 1.7.0(@types/react@19.3.3)(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.3
+      '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
   '@cacheable/memory@2.2.0':
     dependencies:
@@ -3621,6 +3927,8 @@ snapshots:
       '@keyv/bigmap': 1.3.1(keyv@5.6.0)
       hookified: 1.15.1
       keyv: 5.6.0
+    transitivePeerDependencies:
+      - '@types/keyv'
 
   '@cacheable/utils@2.5.0':
     dependencies:
@@ -3645,10 +3953,12 @@ snapshots:
   '@cbor-extract/cbor-extract-win32-x64@2.2.3':
     optional: true
 
-  '@comark/react@0.10.0(react@19.3.1)':
+  '@comark/react@0.10.0(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
       comark: 0.10.0
       react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 
@@ -3779,11 +4089,14 @@ snapshots:
       '@floating-ui/core': 1.8.0
       '@floating-ui/utils': 0.2.12
 
-  '@floating-ui/react-dom@2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@floating-ui/react-dom@2.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@floating-ui/dom': 1.8.0
       react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
+      react-dom: 19.3.1(@types/react@19.3.3)(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.3
+      '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
   '@floating-ui/utils@0.2.12': {}
 
@@ -4037,10 +4350,14 @@ snapshots:
       widest-line: 3.1.0
       wordwrap: 1.0.0
       wrap-ansi: 7.0.0
+    transitivePeerDependencies:
+      - '@types/picomatch'
 
   '@oclif/plugin-help@6.2.37':
     dependencies:
       '@oclif/core': 4.11.4
+    transitivePeerDependencies:
+      - '@types/picomatch'
 
   '@oxfmt/binding-android-arm-eabi@0.82.0':
     optional: true
@@ -4317,6 +4634,8 @@ snapshots:
       minimatch: 11.0.12
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
+    transitivePeerDependencies:
+      - '@types/picomatch'
 
   '@turbo/darwin-64@2.11.14':
     optional: true
@@ -4553,6 +4872,7 @@ snapshots:
       ts-api-utils: 2.5.0(typescript@7.0.2)
       typescript: 7.0.2
     transitivePeerDependencies:
+      - '@types/picomatch'
       - supports-color
 
   '@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.0.2)':
@@ -4564,6 +4884,8 @@ snapshots:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@8.1.1)
       typescript: 7.0.2
     transitivePeerDependencies:
+      - '@types/picomatch'
+      - '@types/typescript__native'
       - '@typescript/native'
       - supports-color
 
@@ -4636,9 +4958,10 @@ snapshots:
     dependencies:
       valibot: 1.6.0(typescript@7.0.2)
 
-  '@vercel/analytics@2.0.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@vercel/analytics@2.0.1(@types/react@19.3.3)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
-      next: 16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react': 19.3.3
+      next: 16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
   '@vercel/blob@2.9.0':
@@ -4661,11 +4984,6 @@ snapshots:
     dependencies:
       xdg-app-paths: 5.5.1
       zod: 4.1.11
-
-  '@vercel/cli-config@0.4.0':
-    dependencies:
-      xdg-app-paths: 5.1.0
-      zod: 4.6.7
 
   '@vercel/cli-config@0.5.0':
     dependencies:
@@ -4704,11 +5022,13 @@ snapshots:
 
   '@vercel/detect-agent@1.2.7': {}
 
-  '@vercel/drives@1.2.1':
+  '@vercel/detect-agent@2.0.0': {}
+
+  '@vercel/drives@1.2.5':
     dependencies:
-      '@vercel/cli-config': 0.4.0
-      '@vercel/detect-agent': 1.2.7
-      '@vercel/oidc': 5.0.1
+      '@vercel/cli-config': 0.5.1
+      '@vercel/detect-agent': 2.0.0
+      '@vercel/oidc': 6.0.0
       '@workflow/serde': 4.1.0-beta.2
       async-retry: 1.3.3
       ms: 2.1.3
@@ -4746,11 +5066,6 @@ snapshots:
       '@vercel/cli-exec': 1.0.1
       jose: 5.10.0
 
-  '@vercel/oidc@5.0.1':
-    dependencies:
-      '@vercel/cli-config': 0.4.0
-      '@vercel/cli-exec': 1.1.0
-
   '@vercel/oidc@5.0.2':
     dependencies:
       '@vercel/cli-config': 0.5.0
@@ -4775,10 +5090,10 @@ snapshots:
     optionalDependencies:
       ajv: 6.15.0
 
-  '@vercel/sandbox@5.3.0':
+  '@vercel/sandbox@5.3.1':
     dependencies:
       '@vercel/detect-agent': 1.2.7
-      '@vercel/drives': 1.2.1
+      '@vercel/drives': 1.2.5
       '@vercel/oidc': 4.0.0
       '@workflow/serde': 4.1.0-beta.2
       async-retry: 1.3.3
@@ -4792,12 +5107,15 @@ snapshots:
       xdg-app-paths: 5.1.0
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@types/bare-abort-controller'
+      - '@types/react-native-b4a'
       - bare-abort-controller
       - react-native-b4a
 
-  '@vercel/speed-insights@2.1.1(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@vercel/speed-insights@2.1.1(@types/react@19.3.3)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
-      next: 16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react': 19.3.3
+      next: 16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
   '@workflow/astro@5.0.23(@swc/helpers@0.5.24)(ws@8.23.2)':
@@ -4809,6 +5127,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4832,6 +5158,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4864,6 +5198,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4890,6 +5232,10 @@ snapshots:
       zod: 4.6.7
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-web-identity'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4912,11 +5258,18 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
 
-  '@workflow/next@5.1.14(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ws@8.23.2)':
+  '@workflow/next@5.1.14(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(ws@8.23.2)':
     dependencies:
       '@swc/core': 1.16.30(@swc/helpers@0.5.24)
       '@workflow/builders': 5.2.2(@swc/helpers@0.5.24)(ws@8.23.2)
@@ -4926,11 +5279,19 @@ snapshots:
       semver: 7.8.6
       watchpack: 2.6.4
     optionalDependencies:
-      next: 16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4947,6 +5308,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4958,6 +5327,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4972,6 +5349,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -4993,6 +5378,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -5016,6 +5409,14 @@ snapshots:
       - '@aws-sdk/credential-provider-web-identity'
       - '@opentelemetry/api'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/opentelemetry__api'
+      - '@types/picomatch'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
       - ws
@@ -5027,6 +5428,7 @@ snapshots:
       srvx: 0.12.8
     transitivePeerDependencies:
       - '@opentelemetry/api'
+      - '@types/opentelemetry__api'
 
   '@workflow/world-local@5.6.6':
     dependencies:
@@ -5053,6 +5455,10 @@ snapshots:
       zod: 4.6.7
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-web-identity'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - utf-8-validate
 
@@ -5162,6 +5568,8 @@ snapshots:
       hookified: 1.15.1
       keyv: 5.6.0
       qified: 0.10.1
+    transitivePeerDependencies:
+      - '@types/keyv'
 
   camelcase@8.0.0: {}
 
@@ -5246,13 +5654,15 @@ snapshots:
 
   d3-axis@3.0.1: {}
 
-  d3-brush@3.0.1:
+  d3-brush@3.0.1(@types/d3-selection@3.0.14):
     dependencies:
       d3-dispatch: 3.0.2
       d3-drag: 3.0.1
       d3-interpolate: 3.0.2
       d3-selection: 3.0.1
-      d3-transition: 3.0.2(d3-selection@3.0.1)
+      d3-transition: 3.0.2(@types/d3-selection@3.0.14)(d3-selection@3.0.1)
+    transitivePeerDependencies:
+      - '@types/d3-selection'
 
   d3-chord@3.0.2:
     dependencies:
@@ -5349,7 +5759,7 @@ snapshots:
 
   d3-timer@3.0.2: {}
 
-  d3-transition@3.0.2(d3-selection@3.0.1):
+  d3-transition@3.0.2(@types/d3-selection@3.0.14)(d3-selection@3.0.1):
     dependencies:
       d3-color: 3.1.1
       d3-dispatch: 3.0.2
@@ -5357,20 +5767,24 @@ snapshots:
       d3-interpolate: 3.0.2
       d3-selection: 3.0.1
       d3-timer: 3.0.2
+    optionalDependencies:
+      '@types/d3-selection': 3.0.14
 
-  d3-zoom@3.0.1:
+  d3-zoom@3.0.1(@types/d3-selection@3.0.14):
     dependencies:
       d3-dispatch: 3.0.2
       d3-drag: 3.0.1
       d3-interpolate: 3.0.2
       d3-selection: 3.0.1
-      d3-transition: 3.0.2(d3-selection@3.0.1)
+      d3-transition: 3.0.2(@types/d3-selection@3.0.14)(d3-selection@3.0.1)
+    transitivePeerDependencies:
+      - '@types/d3-selection'
 
-  d3@7.9.2:
+  d3@7.9.2(@types/d3-selection@3.0.14):
     dependencies:
       d3-array: 3.2.5
       d3-axis: 3.0.1
-      d3-brush: 3.0.1
+      d3-brush: 3.0.1(@types/d3-selection@3.0.14)
       d3-chord: 3.0.2
       d3-color: 3.1.1
       d3-contour: 4.0.3
@@ -5396,8 +5810,10 @@ snapshots:
       d3-time: 3.1.1
       d3-time-format: 4.1.1
       d3-timer: 3.0.2
-      d3-transition: 3.0.2(d3-selection@3.0.1)
-      d3-zoom: 3.0.1
+      d3-transition: 3.0.2(@types/d3-selection@3.0.14)(d3-selection@3.0.1)
+      d3-zoom: 3.0.1(@types/d3-selection@3.0.14)
+    transitivePeerDependencies:
+      - '@types/d3-selection'
 
   debug@4.4.3(supports-color@8.1.1):
     dependencies:
@@ -5505,6 +5921,9 @@ snapshots:
       oxlint: 1.97.0(oxlint-tsgolint@7.0.2009)
     transitivePeerDependencies:
       - '@eslint/css'
+      - '@types/eslint__css'
+      - '@types/typescript'
+      - '@types/valibot'
       - typescript
 
   eslint-plugin-perfectionist@5.14.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.0.2):
@@ -5515,6 +5934,9 @@ snapshots:
     optionalDependencies:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@8.1.1)
     transitivePeerDependencies:
+      - '@types/picomatch'
+      - '@types/typescript'
+      - '@types/typescript__native'
       - '@typescript/native'
       - supports-color
       - typescript
@@ -5565,6 +5987,9 @@ snapshots:
     optionalDependencies:
       jiti: 2.7.0
     transitivePeerDependencies:
+      - '@types/acorn'
+      - '@types/eslint'
+      - '@types/keyv'
       - supports-color
 
   espree@11.2.0:
@@ -5572,6 +5997,8 @@ snapshots:
       acorn: 8.19.0
       acorn-jsx: 5.3.2(acorn@8.19.0)
       eslint-visitor-keys: 5.0.1
+    transitivePeerDependencies:
+      - '@types/acorn'
 
   esquery@1.7.0:
     dependencies:
@@ -5589,6 +6016,7 @@ snapshots:
     dependencies:
       bare-events: 2.10.3
     transitivePeerDependencies:
+      - '@types/bare-abort-controller'
       - bare-abort-controller
 
   eventsource-parser@3.1.1: {}
@@ -5636,6 +6064,8 @@ snapshots:
   file-entry-cache@11.1.5:
     dependencies:
       flat-cache: 6.1.23
+    transitivePeerDependencies:
+      - '@types/keyv'
 
   filelist@1.0.6:
     dependencies:
@@ -5657,6 +6087,8 @@ snapshots:
       cacheable: 2.5.0
       flatted: 3.6.1
       hookified: 1.15.1
+    transitivePeerDependencies:
+      - '@types/keyv'
 
   flatted@3.6.1: {}
 
@@ -5666,9 +6098,9 @@ snapshots:
       jsonfile: 6.2.1
       universalify: 2.0.1
 
-  geist@1.10.0(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
+  geist@1.10.0(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)):
     optionalDependencies:
-      next: 16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
 
   geojson@0.5.0: {}
 
@@ -5911,7 +6343,7 @@ snapshots:
     dependencies:
       seek-bzip: 2.0.0
 
-  next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.6.0-canary.12
       '@next/safe-image-optimization': 0.0.5
@@ -5920,8 +6352,8 @@ snapshots:
       caniuse-lite: 1.0.30001832
       postcss: 8.5.23
       react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      styled-jsx: 5.1.6(react@19.3.1)
+      react-dom: 19.3.1(@types/react@19.3.3)(react@19.3.1)
+      styled-jsx: 5.1.6(@types/react@19.3.3)(react@19.3.1)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.6.0-canary.12
       '@next/swc-darwin-x64': 16.6.0-canary.12
@@ -5931,10 +6363,13 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.6.0-canary.12
       '@next/swc-win32-arm64-msvc': 16.6.0-canary.12
       '@next/swc-win32-x64-msvc': 16.6.0-canary.12
+      '@types/react': 19.3.3
+      '@types/react-dom': 19.3.0(@types/react@19.3.3)
       sharp: 0.35.6(@types/node@26.6.11)
     transitivePeerDependencies:
       - '@babel/core'
       - '@next/safe-image-optimization-wasm32'
+      - '@types/next__safe-image-optimization-wasm32'
       - '@types/node'
       - babel-plugin-macros
 
@@ -6109,10 +6544,12 @@ snapshots:
 
   quickjs-wasi@3.7.1: {}
 
-  react-dom@19.3.1(react@19.3.1):
+  react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
       scheduler: 0.28.0
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   react@19.3.1: {}
 
@@ -6189,6 +6626,8 @@ snapshots:
       fast-fifo: 1.3.2
       text-decoder: 1.2.7
     transitivePeerDependencies:
+      - '@types/bare-abort-controller'
+      - '@types/react-native-b4a'
       - bare-abort-controller
       - react-native-b4a
 
@@ -6218,10 +6657,12 @@ snapshots:
     dependencies:
       anynum: 1.0.1
 
-  styled-jsx@5.1.6(react@19.3.1):
+  styled-jsx@5.1.6(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   supports-color@10.2.2: {}
 
@@ -6251,6 +6692,8 @@ snapshots:
       fast-fifo: 1.3.2
       streamx: 2.28.1
     transitivePeerDependencies:
+      - '@types/bare-abort-controller'
+      - '@types/react-native-b4a'
       - bare-abort-controller
       - react-native-b4a
 
@@ -6272,6 +6715,7 @@ snapshots:
     dependencies:
       b4a: 1.9.1
     transitivePeerDependencies:
+      - '@types/react-native-b4a'
       - react-native-b4a
 
   throttleit@2.1.0: {}
@@ -6282,6 +6726,8 @@ snapshots:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
+    transitivePeerDependencies:
+      - '@types/picomatch'
 
   tinypool@2.2.0: {}
 
@@ -6301,6 +6747,8 @@ snapshots:
     dependencies:
       '@ts-morph/common': 0.29.1
       code-block-writer: 13.0.3
+    transitivePeerDependencies:
+      - '@types/picomatch'
 
   tslib@2.9.1: {}
 
@@ -6364,9 +6812,11 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  use-sync-external-store@1.7.0(react@19.3.1):
+  use-sync-external-store@1.7.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   valibot@1.6.0(typescript@7.0.2):
     optionalDependencies:
@@ -6397,14 +6847,14 @@ snapshots:
 
   wordwrap@1.0.0: {}
 
-  workflow@5.10.1(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)(ws@8.23.2):
+  workflow@5.10.1(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(typescript@7.0.2)(ws@8.23.2):
     dependencies:
       '@workflow/astro': 5.0.23(@swc/helpers@0.5.24)(ws@8.23.2)
       '@workflow/cli': 5.4.4(@swc/helpers@0.5.24)(typescript@7.0.2)(ws@8.23.2)
       '@workflow/core': 5.10.1(ws@8.23.2)
       '@workflow/errors': 5.2.5
       '@workflow/nest': 5.2.5(@swc/helpers@0.5.24)(ws@8.23.2)
-      '@workflow/next': 5.1.14(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ws@8.23.2)
+      '@workflow/next': 5.1.14(@swc/helpers@0.5.24)(next@16.6.0-canary.12(@types/node@26.6.11)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(ws@8.23.2)
       '@workflow/nitro': 5.0.23(@swc/helpers@0.5.24)(ws@8.23.2)
       '@workflow/nuxt': 5.0.23(@swc/helpers@0.5.24)(ws@8.23.2)
       '@workflow/rollup': 5.0.23(@swc/helpers@0.5.24)(ws@8.23.2)
@@ -6419,6 +6869,19 @@ snapshots:
       - '@nuxt/kit'
       - '@swc/cli'
       - '@swc/helpers'
+      - '@types/aws-sdk__credential-provider-web-identity'
+      - '@types/bufferutil'
+      - '@types/nestjs__common'
+      - '@types/nestjs__core'
+      - '@types/next'
+      - '@types/nuxt__kit'
+      - '@types/picomatch'
+      - '@types/swc__cli'
+      - '@types/swc__core'
+      - '@types/swc__helpers'
+      - '@types/typescript'
+      - '@types/utf-8-validate'
+      - '@types/ws'
       - bufferutil
       - next
       - typescript

@@ -8,7 +8,7 @@ export default function Version2Layout(props: { children: React.ReactNode }) {
         <span aria-label="Coffee" className="text-9xl leading-none" role="img">
           ☕
         </span>
-        <h1 className="font-mono text-5xl leading-none text-balance text-primary-foreground">
+        <h1 className="text-primary-foreground font-mono text-5xl leading-none text-balance">
           Weather Café
         </h1>
         <React.Suspense name="Breadcrumbs">
