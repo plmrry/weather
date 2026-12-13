@@ -1,14 +1,11 @@
-import type Level2Radar from "nexrad-level-2-data";
-import type { MessageHeader } from "nexrad-level-2-data";
-import * as d3 from "d3";
-import NexradLevel2Data from "nexrad-level-2-data";
-import { cacheLife } from "next/cache";
-import { notFound } from "next/navigation";
 import React from "react";
+import * as d3 from "d3";
+import { notFound } from "next/navigation";
+import { start } from "workflow/api";
 import { fetchRadarStationDetails } from "#/app/(v2)/v2/stations/[stationCode]/fetch-station-details";
 import { NexradViewerClient } from "#/app/(v2)/v2/stations/[stationCode]/radials/[...fileKey]/nexrad-viewer-client.tsx";
-import { fetchNexradFile } from "#/app/(v2)/v2/stream/[...key]/fetch-nexrad-file";
 import { RadarRenderStats } from "./radar-render-stats";
+import { radialsWorkflow } from "./workflow";
 
 export default async function StationRadialsPage(
   props: PageProps<"/v2/stations/[stationCode]/radials/[...fileKey]">,
@@ -41,136 +38,34 @@ async function NexradViewer(props: {
     notFound();
   }
 
-  const radarHeader = getRadarData({ fileKey }).then(
-    (radarData) => radarData.header,
-  );
-
   return (
     <NexradViewerClient
-      getElevationData={async () => {
+      getWorkflowStreams={async () => {
         "use server";
-        const radarData = await getRadarData({ fileKey });
-        const generator = getElevationData({ radarData });
-        return generator;
+        const run = await start(radialsWorkflow, [{ fileKey }]);
+        return [
+          {
+            namespace: "logs",
+            readable: run.getReadable({ namespace: "logs" }),
+          },
+          {
+            namespace: "radar",
+            readable: run.getReadable({ namespace: "radar" }),
+          },
+          {
+            namespace: "radar:elevation",
+            readable: run.getReadable({ namespace: "radar:elevation" }),
+          },
+          {
+            namespace: "radar:elevation:radial",
+            readable: run.getReadable({ namespace: "radar:elevation:radial" }),
+          },
+        ];
       }}
-      getHighResData={async ({
-        elevationNumber,
-        radialNumber,
-      }: {
-        elevationNumber: number;
-        radialNumber: number;
-      }) => {
-        "use server";
-        const radarData = await getRadarData({ fileKey });
-        const generator = getHighResData({
-          elevationNumber,
-          radarData,
-          radialNumber,
-        });
-        return generator;
-      }}
-
-      getRadialHeaders={async ({
-        elevationNumber,
-      }: {
-        elevationNumber: number;
-      }) => {
-        "use server";
-        const radarData = await getRadarData({ fileKey });
-        const generator = getRadialHeaders({
-          elevationNumber,
-          radarData,
-        });
-        return generator;
-      }}
-      radarHeader={radarHeader}
     />
   );
 }
 type NexradViewer = typeof NexradViewer;
-
-let radarData: NexradLevel2Data | null = null;
-
-async function getRadarData({
-  fileKey,
-}: {
-  fileKey: string;
-}): Promise<Level2Radar> {
-  if (radarData) return radarData;
-  const array = await fetchNexradFileCached({ fileKey });
-  radarData = new NexradLevel2Data(array);
-  return radarData;
-}
-type getRadarData = typeof getRadarData;
-
-async function* getElevationData({
-  radarData,
-}: {
-  radarData: NexradLevel2Data;
-}) {
-  const elevations = radarData.listElevations();
-  for (const elevationNumber of elevations) {
-    radarData.setElevation(elevationNumber);
-    const numRadials = radarData.getScans();
-    yield { elevationNumber, numRadials };
-  }
-  return;
-}
-
-async function* getHighResData({
-  elevationNumber,
-  radarData,
-  radialNumber,
-}: {
-  elevationNumber: number;
-  radarData: NexradLevel2Data;
-  radialNumber: number;
-}) {
-  radarData.setElevation(elevationNumber);
-  const header = radarData.getHeader(radialNumber);
-  const highResData = radarData.getHighresReflectivity(radialNumber);
-  console.log(`High-res data for radial ${radialNumber}:`, highResData);
-  return yield {
-    header,
-    highResData,
-  };
-}
-
-async function* getRadialHeaders({
-  elevationNumber,
-  radarData,
-}: {
-  elevationNumber: number;
-  radarData: NexradLevel2Data;
-}): AsyncGenerator<{ radialHeader: MessageHeader }> {
-  radarData.setElevation(elevationNumber);
-  const numRadials = radarData.getScans();
-  for (const radialNumber of d3.range(numRadials)) {
-    const radialHeader = radarData.getHeader(radialNumber);
-    yield { radialHeader };
-  }
-  return;
-}
-
-const fetchNexradFileCached = React.cache(async function fetchNexradFileCached({
-  fileKey,
-}: {
-  fileKey: string;
-}): Promise<Uint8Array> {
-  "use cache: remote";
-  cacheLife("seconds");
-
-  const response = await fetchNexradFile({
-    fileKey: fileKey ?? "",
-  });
-
-  const arrayBuffer = await response.arrayBuffer();
-
-  const typedArray = new Uint8Array(arrayBuffer);
-
-  return typedArray;
-});
-type fetchNexradFileCached = typeof fetchNexradFileCached;
 
 export async function RadarStationDetails(props: {
   children?: React.ReactNode;

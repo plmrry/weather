@@ -8,7 +8,6 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "lib": ["dom", "dom.iterable", "esnext"],
-    // "lib": ["dom", "dom.iterable",  "esnext"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "noEmit": true,
@@ -30,7 +29,7 @@
     "types": ["node"],
     "useUnknownInCatchVariables": true
   },
-  "exclude": ["node_modules", ".archive"],
+  "exclude": ["node_modules", ".archive", "$archive-*"],
   "include": [
     "*.ts",
     "*.mts",

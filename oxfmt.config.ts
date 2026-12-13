@@ -20,16 +20,20 @@ export default defineConfig({
   ],
   printWidth: 80,
   sortImports: {
+    customGroups: [
+      {
+        elementNamePattern: ["react", "react-**"],
+        groupName: "react-libs",
+      },
+    ],
     groups: [
-      "type-builtin",
-      "value-builtin",
-      "type-external",
-      "value-external",
-      ["type-internal", "type-subpath"],
-      ["value-internal", "value-subpath"],
+      "react-libs",
+      "type-import",
+      ["value-builtin", "value-external"],
+      "type-internal",
+      "value-internal",
       ["type-parent", "type-sibling", "type-index"],
       ["value-parent", "value-sibling", "value-index"],
-      "style",
       "unknown",
     ],
     internalPattern: ["#/"],

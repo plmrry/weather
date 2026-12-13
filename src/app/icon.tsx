@@ -9,6 +9,7 @@ export const size = {
 export const contentType = "image/png";
 
 export default function Icon() {
+  const encoded = encodeURIComponent(CloudRainWind);
   return new ImageResponse(
     <div
       style={{
@@ -25,7 +26,7 @@ export default function Icon() {
       <img
         alt=""
         height={48}
-        src={`data:image/svg+xml,${encodeURIComponent(CloudRainWind)}`}
+        src={`data:image/svg+xml,${encoded}`}
         style={{ filter: "invert(1)" }}
         width={48}
       />
