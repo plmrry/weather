@@ -1,26 +1,26 @@
-dangerouslyAllowAllBuilds: true
-
-minimumReleaseAge: 0
+addMissingPeerTypes: true
 
 allowedDeprecatedVersions:
   node-domexception: "*"
 
+dangerouslyAllowAllBuilds: true
+
+minimumReleaseAge: 0
+
+minimumReleaseAgeStrict: false
+
+overrides:
+  "@typescript-eslint/*>typescript": "*"
+  "@vercel/*>next": "*"
+
 permissions:
   ai:
     skills: true
+
+pmOnFail: ignore
 
 skills:
   dirs:
     - .agents/skills
     - .claude/skills
     - .github/skills
-
-addMissingPeerTypes: true
-
-pmOnFail: ignore
-
-minimumReleaseAgeStrict: false
-
-overrides:
-  "@vercel/*>next": "*"
-  "@typescript-eslint/*>typescript": "*"
