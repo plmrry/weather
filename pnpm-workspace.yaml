@@ -5,10 +5,6 @@ minimumReleaseAge: 0
 allowedDeprecatedVersions:
   node-domexception: "*"
 
-peerDependencyRules:
-  ignoreMissing:
-    - next
-
 permissions:
   ai:
     skills: true
@@ -18,9 +14,13 @@ skills:
     - .agents/skills
     - .claude/skills
     - .github/skills
+
 addMissingPeerTypes: true
+
 pmOnFail: ignore
+
 minimumReleaseAgeStrict: false
+
 overrides:
   "@vercel/*>next": "*"
   "@typescript-eslint/*>typescript": "*"
