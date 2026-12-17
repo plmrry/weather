@@ -9,9 +9,10 @@
   "scripts": {
     ".oxfmt": "oxfmt --write",
     ".oxlint": "oxlint --fix --fix-dangerously",
+    ".sort-workspace-yaml": "pnpx yaml-sort --input pnpm-workspace.yaml",
     "build": "next build",
     "dev": "vercel env run -- portless run next dev",
-    "format": "pnpm .oxfmt && pnpm .oxlint",
+    "format": "pnpm .oxfmt && pnpm .oxlint && pnpm .sort-workspace-yaml",
     "start": "next start"
   },
   "dependencies": {
@@ -40,8 +41,8 @@
     "nexrad-level-2-data": "latest",
     "nexrad-level-3-data": "latest",
     "next": "canary",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "react": "19",
+    "react-dom": "19",
     "sharp": "latest",
     "temporal-polyfill": "latest",
     "topojson-client": "latest",
@@ -54,9 +55,9 @@
     "@types/d3": "latest",
     "@types/d3-format": "latest",
     "@types/geojson": "latest",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
+    "@types/node": "26",
+    "@types/react": "19",
+    "@types/react-dom": "19",
     "@types/topojson": "latest",
     "@types/topojson-client": "latest",
     "@types/topojson-server": "latest",
@@ -72,7 +73,7 @@
     "postcss-load-config": "latest",
     "tailwindcss": "latest",
     "ts-morph": "latest",
-    "turbo": "2.11.14",
+    "turbo": "2.11.17",
     "typescript": "latest"
   },
   "devEngines": {

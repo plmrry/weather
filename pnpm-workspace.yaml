@@ -1,24 +1,16 @@
 addMissingPeerTypes: true
-
 allowedDeprecatedVersions:
-  node-domexception: "*"
-
+  node-domexception: '*'
 dangerouslyAllowAllBuilds: true
-
 minimumReleaseAge: 0
-
 minimumReleaseAgeStrict: false
-
 overrides:
-  "@typescript-eslint/*>typescript": "*"
-  "@vercel/*>next": "*"
-
+  '@typescript-eslint/*>typescript': '*'
+  '@vercel/*>next': '*'
 permissions:
   ai:
     skills: true
-
 pmOnFail: ignore
-
 skills:
   dirs:
     - .agents/skills
