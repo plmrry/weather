@@ -8,9 +8,13 @@ import {
   readFindingsReport,
   toFindingHref,
 } from "#/nexrad/findings";
+import { Explain } from "./explain";
+import { nexradExplanation, patternExplanations } from "./explanations";
+import { getUsMap, projectToUsMap, usMapSize } from "./get-us-map";
 import { LocalTime } from "./local-time";
 import { NearestRadar } from "./nearest-radar";
 import { pastStorms } from "./past-storms";
+import { StationMap } from "./station-map";
 
 export const metadata: Metadata = {
   description:
@@ -20,6 +24,16 @@ export const metadata: Metadata = {
 
 const maxShown = 12;
 
+/** Where the radars are that the map has no room for. */
+const farawayPlaces: Record<string, string> = {
+  LPLA: "Azores",
+  PGUA: "Guam",
+  RKJK: "South Korea",
+  RKSG: "South Korea",
+  RODN: "Okinawa",
+  TJUA: "Puerto Rico",
+};
+
 export default function RadarHomePage() {
   return (
     <main className="mx-auto grid w-full max-w-3xl gap-10 px-4 py-10">
@@ -28,7 +42,8 @@ export default function RadarHomePage() {
           ☕ Weather Café
         </h1>
         <p className="text-white/70">
-          Raw radar, straight from the antenna to your screen.
+          Raw radar, straight from the antenna to your screen.{" "}
+          <Explain {...nexradExplanation} />
         </p>
       </header>
 
@@ -57,13 +72,14 @@ export default function RadarHomePage() {
         </h2>
         <ul className="mbs-3 divide-y divide-white/15" role="list">
           {pastStorms.map((storm) => (
-            <li key={storm.scanKey}>
-              <Link className="block py-3" href={toFindingHref(storm)}>
+            <li className="flex items-center gap-3" key={storm.scanKey}>
+              <Link className="block grow py-3" href={toFindingHref(storm)}>
                 <span className="font-medium">{storm.title}</span>
                 <span className="block text-sm text-white/60">
                   {storm.detail}
                 </span>
               </Link>
+              <Explain {...patternExplanations[storm.kind]} />
             </li>
           ))}
         </ul>
@@ -74,18 +90,51 @@ export default function RadarHomePage() {
 export type RadarHomePage = typeof RadarHomePage;
 
 async function StationPicker() {
-  const stations = await getUsRadarStations().catch((error: unknown) => {
-    console.error("Radar station catalog failed:", error);
-    return null;
-  });
+  const [stations, map] = await Promise.all([
+    getUsRadarStations().catch((error: unknown) => {
+      console.error("Radar station catalog failed:", error);
+      return null;
+    }),
+    getUsMap().catch((error: unknown) => {
+      console.error("US map failed:", error);
+      return null;
+    }),
+  ]);
   if (!stations) return <p className="text-sm">Couldn’t load the radars.</p>;
 
   const sorted = stations.toSorted((left, right) =>
     left.name.localeCompare(right.name),
   );
+  const placed = stations.map(({ coordinates, id, name }) => ({
+    id,
+    name,
+    position: projectToUsMap(coordinates),
+  }));
+  const onMap = placed.flatMap(({ id, name, position }) =>
+    position
+      ? [{ id, name, x: Math.round(position[0]), y: Math.round(position[1]) }]
+      : [],
+  );
+  const faraway = placed.filter(({ position }) => !position);
+
   return (
     <section aria-label="Pick a radar" className="grid gap-4">
       <NearestRadar stations={stations} />
+      {map && <StationMap {...map} {...usMapSize} stations={onMap} />}
+      {faraway.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-4 text-sm">
+          <span className="text-white/60">Off the map:</span>
+          {faraway.map(({ id, name }) => (
+            <Link
+              className="py-2 underline underline-offset-4"
+              href={`/v3/${id}`}
+              key={id}
+            >
+              {farawayPlaces[id] ? `${name}, ${farawayPlaces[id]}` : name}
+            </Link>
+          ))}
+        </p>
+      )}
       <details className="group">
         <summary className="cursor-pointer text-sm underline underline-offset-4">
           All {stations.length} radars
@@ -134,8 +183,11 @@ async function Findings() {
       )}
       <ul className="mbs-3 divide-y divide-white/15" role="list">
         {report.findings.slice(0, maxShown).map((finding) => (
-          <li key={`${finding.scanKey}:${finding.kind}:${finding.azimuth}`}>
-            <Link className="block py-3" href={toFindingHref(finding)}>
+          <li
+            className="flex items-center gap-3"
+            key={`${finding.scanKey}:${finding.kind}:${finding.azimuth}`}
+          >
+            <Link className="block grow py-3" href={toFindingHref(finding)}>
               <span className="flex items-baseline justify-between gap-3">
                 <span className="font-medium">
                   {patternLabels[finding.kind]}
@@ -148,6 +200,7 @@ async function Findings() {
                 {finding.stationName}. {finding.detail}.
               </span>
             </Link>
+            <Explain {...patternExplanations[finding.kind]} />
           </li>
         ))}
       </ul>
