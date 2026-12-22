@@ -61,8 +61,12 @@ async function Station(props: { params: Promise<{ stationCode: string }> }) {
 
 function Title(props: { code?: string; name: string }) {
   return (
-    <div className="flex min-w-0 items-baseline gap-3">
-      <Link aria-label="All radars" className="text-xl leading-none" href="/v3">
+    <div className="flex min-w-0 items-center gap-2">
+      <Link
+        aria-label="Back to all radars"
+        className="-ms-2 grid size-12 shrink-0 place-items-center rounded-full text-4xl leading-none hover:bg-white/15"
+        href="/v3"
+      >
         ☕
       </Link>
       <h1 className="min-w-0 truncate text-lg font-medium">{props.name}</h1>

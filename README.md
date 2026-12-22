@@ -19,6 +19,7 @@ Production prerendering requires valid AI Gateway credentials (`AI_GATEWAY_API_K
 
 - `src/nexrad` is the shared layer: bzip2, record and radial decoding, beam geometry and the archive listing. It runs in browser workers and in Node.
 - `src/app/(v3)/v3/[stationCode]` holds the explorer and its views.
+- `src/app/(v3)/v3/explanations.ts` holds the text behind the small info buttons.
 - `src/workflows/find-patterns.ts` reads the lowest sweeps of every radar and keeps the interesting ones. The `find-patterns` schedule in `vercel.ts` starts it every 30 minutes in production, through a private queue consumer at `/api/find-patterns`. The home page reads the latest report from the Runtime Cache.
 
 Schedules are active in production only. To run one now, use `vercel schedules invoke find-patterns`.

@@ -6,6 +6,8 @@ import { PauseIcon, PlayIcon } from "lucide-react";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
 import type { Scan } from "#/nexrad/archive";
 import type { WeatherGrid } from "#/nexrad/weather-grid";
+import { Explain } from "#/app/(v3)/v3/explain";
+import { motionExplanation } from "#/app/(v3)/v3/explanations";
 import { toCompass } from "#/nexrad/geometry";
 import { loadScan } from "#/nexrad/load-scan";
 import {
@@ -161,11 +163,14 @@ export function ContourView(props: { lines: SiteLines; scans: Scan[] }) {
           }}
         />
         <p className="absolute inset-s-3 inset-bs-2 text-xs text-white/70">
-          {ready && grids.length > 0 && !hasEcho
-            ? "No rain or snow near this radar in these scans."
-            : speed >= 5
-              ? `Storms moving ${heading} at about ${Math.round(speed / 5) * 5} km/h`
-              : null}
+          {ready && grids.length > 0 && !hasEcho ? (
+            "No rain or snow near this radar in these scans."
+          ) : speed >= 5 ? (
+            <>
+              {`Storms moving ${heading} at about ${Math.round(speed / 5) * 5} km/h `}
+              <Explain {...motionExplanation} />
+            </>
+          ) : null}
         </p>
       </div>
       <div className="flex items-center gap-3 px-3 py-2">

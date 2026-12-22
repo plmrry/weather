@@ -5,8 +5,22 @@ import { format } from "d3";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
+import type { Explanation } from "#/app/(v3)/v3/explanations";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
 import type { MomentName } from "#/nexrad/records";
+import { Explain } from "#/app/(v3)/v3/explain";
+import {
+  bearingExplanation,
+  colorExplanations,
+  explainHeightScale,
+  explainMinimum,
+  fillGapsExplanation,
+  gatesExplanation,
+  heightExplanation,
+  momentExplanations,
+  tiltExplanation,
+  viewExplanations,
+} from "#/app/(v3)/v3/explanations";
 import { archiveOrigin, parseScanKey } from "#/nexrad/archive";
 import { locateGate, slantRangeKm, toCompass } from "#/nexrad/geometry";
 import { momentNames } from "#/nexrad/records";
@@ -194,7 +208,8 @@ export function Explorer(props: {
       </div>
 
       <p className="shrink-0 px-3 pbe-2 text-xs text-white/70">
-        {views.find(({ id }) => id === view)?.hint}
+        {views.find(({ id }) => id === view)?.hint}{" "}
+        <Explain key={view} {...viewExplanations[view]} />
       </p>
 
       <div className="relative min-h-0 grow border-y border-white/15">
@@ -247,10 +262,14 @@ export function Explorer(props: {
       {view !== "contours" && (
         <div className="shrink-0 space-y-2 px-3 pbe-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
           <div className="flex items-end gap-x-4">
-            <label className="grid shrink-0 gap-1 text-xs text-white/60">
-              Measurement
+            <Field
+              explanation={momentExplanations[moment]}
+              id="measurement"
+              label="Measurement"
+            >
               <select
                 className="h-10 rounded-md border border-white/25 bg-black px-2 text-base text-white"
+                id="measurement"
                 onChange={(event) => {
                   setMoment(event.currentTarget.value as MomentName);
                 }}
@@ -262,12 +281,12 @@ export function Explorer(props: {
                   </option>
                 ))}
               </select>
-            </label>
+            </Field>
             {usesTilt && tilts.length > 0 && (
-              <label className="grid gap-1 text-xs text-white/60">
-                Tilt
+              <Field explanation={tiltExplanation} id="tilt" label="Tilt">
                 <select
                   className="h-10 rounded-md border border-white/25 bg-black px-2 text-base text-white tabular-nums"
+                  id="tilt"
                   onChange={(event) => {
                     setTiltIndex(Number(event.currentTarget.value));
                   }}
@@ -279,35 +298,41 @@ export function Explorer(props: {
                     </option>
                   ))}
                 </select>
-              </label>
+              </Field>
             )}
             {view === "slice" && (
               <>
                 <Slider
+                  explanation={bearingExplanation}
                   label={`Bearing ${probe.azimuth.toFixed(0)}° ${toCompass(probe.azimuth)}`}
                   max={359}
                   min={0}
                   onChange={(azimuth) => setProbe({ ...probe, azimuth })}
                   value={Math.round(probe.azimuth)}
                 />
-                <label className="grid shrink-0 cursor-pointer justify-items-center gap-1 text-xs text-white/60">
-                  Fill gaps
+                <Field
+                  explanation={fillGapsExplanation}
+                  id="fill-gaps"
+                  label="Fill gaps"
+                >
                   <span className="grid h-10 place-items-center">
                     <input
                       checked={fillGaps}
-                      className="size-6 accent-white"
+                      className="size-6 cursor-pointer accent-white"
+                      id="fill-gaps"
                       onChange={(event) => {
                         setFillGaps(event.currentTarget.checked);
                       }}
                       type="checkbox"
                     />
                   </span>
-                </label>
+                </Field>
               </>
             )}
             {view === "volume" && (
               <>
                 <Slider
+                  explanation={explainMinimum(moment)}
                   label={`From ${formatMoment(moment, minimum)}`}
                   max={momentStyles[moment].domain[1]}
                   min={moment === "VEL" ? 0 : momentStyles[moment].domain[0]}
@@ -318,6 +343,7 @@ export function Explorer(props: {
                   value={minimum}
                 />
                 <Slider
+                  explanation={explainHeightScale(exaggeration)}
                   label={`Height ×${exaggeration}`}
                   max={20}
                   min={1}
@@ -328,12 +354,15 @@ export function Explorer(props: {
             )}
           </div>
 
-          <ColorKey moment={moment} />
+          <div className="flex items-start gap-2">
+            <ColorKey moment={moment} />
+            <Explain key={moment} {...colorExplanations[moment]} />
+          </div>
 
           <div className="flex items-start justify-between gap-4 text-xs text-white/60 tabular-nums">
-            <p className="min-w-0" role="status">
-              {usesTilt || view === "slice" ? (
-                <>
+            {usesTilt || view === "slice" ? (
+              <div className="flex min-w-0 items-end">
+                <p className="min-w-0" role="status">
                   <strong className="block text-base font-medium text-white">
                     {reading?.value == null
                       ? "No echo"
@@ -341,11 +370,12 @@ export function Explorer(props: {
                   </strong>
                   {probe.groundKm.toFixed(0)} km {toCompass(probe.azimuth)}
                   {reading && `, ${reading.heightKm.toFixed(1)} km up`}
-                </>
-              ) : (
-                momentStyles[moment].description
-              )}
-            </p>
+                </p>
+                {reading && <Explain {...heightExplanation} />}
+              </div>
+            ) : (
+              <p className="min-w-0">{momentStyles[moment].description}</p>
+            )}
             <LoadStats scan={scan} />
           </div>
         </div>
@@ -394,7 +424,31 @@ function readProbe(
   };
 }
 
+/** A control under its label, with the explanation beside the label. */
+function Field(props: {
+  children: React.ReactNode;
+  className?: string;
+  explanation: Explanation;
+  id: string;
+  label: string;
+}) {
+  return (
+    <div
+      className={`grid gap-1 text-xs text-white/60 ${props.className ?? "shrink-0"}`}
+    >
+      <div className="flex h-4 items-center whitespace-nowrap">
+        <label className="cursor-pointer" htmlFor={props.id}>
+          {props.label}
+        </label>
+        <Explain {...props.explanation} />
+      </div>
+      {props.children}
+    </div>
+  );
+}
+
 function Slider(props: {
+  explanation: Explanation;
   label: string;
   max: number;
   min: number;
@@ -402,11 +456,17 @@ function Slider(props: {
   step?: number;
   value: number;
 }) {
+  const id = React.useId();
   return (
-    <label className="grid min-w-0 grow gap-1 text-xs text-white/60 tabular-nums">
-      {props.label}
+    <Field
+      className="min-w-0 grow tabular-nums"
+      explanation={props.explanation}
+      id={id}
+      label={props.label}
+    >
       <input
         className="h-10 w-full accent-white"
+        id={id}
         max={props.max}
         min={props.min}
         onChange={(event) => props.onChange(event.currentTarget.valueAsNumber)}
@@ -414,7 +474,7 @@ function Slider(props: {
         type="range"
         value={props.value}
       />
-    </label>
+    </Field>
   );
 }
 
@@ -444,7 +504,11 @@ function ColorKey(props: { moment: MomentName }) {
     scale(low + ((high - low) * index) / 40),
   );
   return (
-    <div aria-label={`Color key for ${label}`} role="img">
+    <div
+      aria-label={`Color key for ${label}`}
+      className="min-w-0 grow"
+      role="img"
+    >
       <div
         className="h-2 rounded-full"
         style={{
@@ -489,6 +553,7 @@ function LoadStats(props: { scan: ReturnType<typeof useScan> }) {
   const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
   return (
     <p className="shrink-0 text-end">
+      <Explain {...gatesExplanation} />
       First radials in {(firstRadialsMs / 1000).toFixed(2)} s
       <span className="block">
         {totalMs === null
