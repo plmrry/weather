@@ -195,7 +195,7 @@ export function ContourView(props: { lines: SiteLines; scans: Scan[] }) {
           type="range"
           value={shown}
         />
-        <span className="w-24 shrink-0 text-end text-sm tabular-nums">
+        <span className="w-32 shrink-0 text-end text-sm tabular-nums">
           {ready && timestamp
             ? formatTime(timestamp)
             : `${grids.length} of ${scans.length}`}
