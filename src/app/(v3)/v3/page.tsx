@@ -1,5 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
+import { Collapsible } from "@base-ui/react/collapsible";
+import { ChevronRightIcon } from "lucide-react";
 import { io } from "next/cache";
 import Link from "next/link";
 import { getUsRadarStations } from "#/app/(v2)/v2/get-us-radar-stations";
@@ -38,9 +40,7 @@ export default function RadarHomePage() {
   return (
     <main className="mx-auto grid w-full max-w-3xl gap-10 px-4 py-10">
       <header className="grid gap-2">
-        <h1 className="font-mono text-4xl/tight text-balance">
-          ☕ Weather Café
-        </h1>
+        <h1 className="font-mono text-4xl/tight text-balance">Weather Café</h1>
         <p className="text-white/70">
           Raw radar, straight from the antenna to your screen.{" "}
           <Explain {...nexradExplanation} />
@@ -137,23 +137,32 @@ async function StationPicker() {
           ))}
         </p>
       )}
-      <details className="group">
-        <summary className="cursor-pointer text-sm underline underline-offset-4">
+      <Collapsible.Root>
+        <Collapsible.Trigger className="group -ms-1 flex h-10 cursor-pointer items-center gap-1 rounded-md pe-2 text-sm hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white">
+          <ChevronRightIcon
+            aria-hidden
+            className="size-4 transition-transform duration-100 group-data-panel-open:rotate-90"
+          />
           All {stations.length} radars
-        </summary>
-        <ul className="mbs-3 columns-2 gap-4 text-sm sm:columns-3" role="list">
-          {sorted.map((station) => (
-            <li key={station.id}>
-              <Link className="block py-2" href={`/v3/${station.id}`}>
-                {station.name}{" "}
-                <span className="font-mono text-xs text-white/50">
-                  {station.id}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </details>
+        </Collapsible.Trigger>
+        <Collapsible.Panel hiddenUntilFound>
+          <ul
+            className="mbs-3 columns-2 gap-4 text-sm sm:columns-3"
+            role="list"
+          >
+            {sorted.map((station) => (
+              <li key={station.id}>
+                <Link className="block py-2" href={`/v3/${station.id}`}>
+                  {station.name}{" "}
+                  <span className="font-mono text-xs text-white/50">
+                    {station.id}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Collapsible.Panel>
+      </Collapsible.Root>
     </section>
   );
 }
