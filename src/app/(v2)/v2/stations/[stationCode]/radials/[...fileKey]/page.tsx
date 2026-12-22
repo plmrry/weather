@@ -76,13 +76,14 @@ export async function RadarStationDetails(props: {
 }) {
   const params = await props.params;
 
-  const stationCode = params?.stationCode ?? "-";
+  // Without a station this is the loading state, which has nothing to fetch.
+  const stationCode = params?.stationCode ?? props.stationCode;
 
   const stationDetails = stationCode
     ? await fetchRadarStationDetails({ stationCode })
     : null;
 
-  if (!props.fallback && !stationDetails) {
+  if (!props.fallback && stationCode && !stationDetails) {
     notFound();
   }
 
@@ -98,7 +99,7 @@ export async function RadarStationDetails(props: {
     >
       <div>
         <dt className="text-muted-foreground text-xs">Station code</dt>
-        <dd className="font-mono">{stationCode}</dd>
+        <dd className="font-mono">{stationCode ?? "-"}</dd>
       </div>
       <div>
         <dt className="text-muted-foreground text-xs">Site name</dt>

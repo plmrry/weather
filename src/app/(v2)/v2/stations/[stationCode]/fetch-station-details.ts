@@ -1,6 +1,6 @@
+import React from "react";
 import type { Feature, Point } from "geojson";
 import { cacheLife, cacheTag } from "next/cache";
-import React from "react";
 
 export const fetchRadarStationDetails = React.cache(
   async function fetchRadarStationDetails({

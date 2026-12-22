@@ -1,9 +1,9 @@
+import React from "react";
 import type { FeatureCollection, Point } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import * as d3 from "d3";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import Link from "next/link";
-import React from "react";
 import * as topojsonClient from "topojson-client";
 
 const mapWidth = 1000;
@@ -103,7 +103,13 @@ async function Stations() {
       [x, y],
     );
 
-  const stations = await getUsRadarStations();
+  const stations = await getUsRadarStations().catch(async (error: unknown) => {
+    // The weather service is sometimes slow. Don't fail the build over it:
+    // leave this part to be rendered when somebody visits.
+    console.error("Radar station catalog failed:", error);
+    await io();
+    return getUsRadarStations();
+  });
 
   const mappedStations: {
     latitude: number;
@@ -286,14 +292,10 @@ async function getStatesTopology() {
   cacheLife("max");
   cacheTag("us-states-topology");
 
-  const response = await fetch(
-    "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json",
-    { signal: AbortSignal.timeout(5000) },
-  );
-  const topologyData = (await response.json()) as Topology<{
+  const { default: topologyData } = await import("us-atlas/states-10m.json");
+  return topologyData as unknown as Topology<{
     nation: GeometryCollection<{ name: string }>;
     states: GeometryCollection<{ name: string }>;
   }>;
-  return topologyData;
 }
 type getStatesTopology = typeof getStatesTopology;
