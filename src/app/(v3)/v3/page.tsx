@@ -91,9 +91,11 @@ export type RadarHomePage = typeof RadarHomePage;
 
 async function StationPicker() {
   const [stations, map] = await Promise.all([
-    getUsRadarStations().catch((error: unknown) => {
+    getUsRadarStations().catch(async (error: unknown) => {
       console.error("Radar station catalog failed:", error);
-      return null;
+      // Try again when somebody visits, so a build never saves the failure.
+      await io();
+      return getUsRadarStations().catch(() => null);
     }),
     getUsMap().catch((error: unknown) => {
       console.error("US map failed:", error);

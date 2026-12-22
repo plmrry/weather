@@ -1,8 +1,8 @@
 "use client";
 
+import React from "react";
 import * as d3 from "d3";
 import defaultLocale from "d3-format/locale/en-US";
-import React from "react";
 import { Temporal } from "temporal-polyfill";
 
 const customFormat = d3.formatLocale({
