@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Button } from "@base-ui/react/button";
 import { geoPath, geoTransform } from "d3";
 import { contours } from "d3-contour";
 import { PauseIcon, PlayIcon } from "lucide-react";
@@ -16,6 +17,7 @@ import {
   gridSize,
   toWeatherGrid,
 } from "#/nexrad/weather-grid";
+import { PlainSlider } from "../controls";
 import { useSize } from "../gate-canvas";
 import { momentStyles } from "../moments";
 import { formatTime } from "../time";
@@ -174,31 +176,28 @@ export function ContourView(props: { lines: SiteLines; scans: Scan[] }) {
         </p>
       </div>
       <div className="flex items-center gap-3 px-3 py-2">
-        <button
+        <Button
           aria-label={playing ? "Pause" : "Play"}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           onClick={() => setPlaying(!playing)}
-          type="button"
         >
           {playing ? (
             <PauseIcon aria-hidden className="size-5" />
           ) : (
             <PlayIcon aria-hidden className="size-5" />
           )}
-        </button>
-        <input
-          aria-label="Time"
-          aria-valuetext={timestamp ? formatTime(timestamp) : undefined}
-          className="min-w-0 grow accent-white"
+        </Button>
+        <PlainSlider
+          label="Time"
           max={last}
           min={0}
-          onChange={(event) => {
+          onChange={(value) => {
             setPlaying(false);
-            setPosition(event.currentTarget.valueAsNumber);
+            setPosition(value);
           }}
           step={0.05}
-          type="range"
           value={shown}
+          valueText={timestamp ? formatTime(timestamp) : undefined}
         />
         <span className="w-32 shrink-0 text-end text-sm tabular-nums">
           {ready && timestamp

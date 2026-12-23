@@ -1,11 +1,14 @@
 "use client";
 import React from "react";
 import { preconnect } from "react-dom";
+import { Button } from "@base-ui/react/button";
+import { Checkbox } from "@base-ui/react/checkbox";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { format } from "d3";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import type { Explanation } from "#/app/(v3)/v3/explanations";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
 import type { MomentName } from "#/nexrad/records";
 import { Explain } from "#/app/(v3)/v3/explain";
@@ -26,6 +29,7 @@ import { locateGate, slantRangeKm, toCompass } from "#/nexrad/geometry";
 import { momentNames } from "#/nexrad/records";
 import { toValue } from "#/nexrad/volume";
 import type { Probe, ViewProps } from "./views/view-props";
+import { Field, SelectField, SliderField } from "./controls";
 import { formatMoment, momentStyles } from "./moments";
 import { formatTime } from "./time";
 import { useScan, useScans } from "./use-scan";
@@ -77,6 +81,11 @@ const views = [
   },
 ] as const;
 type ViewId = (typeof views)[number]["id"];
+
+const momentItems = momentNames.map((name) => ({
+  label: momentStyles[name].label,
+  value: name,
+}));
 
 const formatCount = format(".3s");
 
@@ -160,7 +169,7 @@ export function Explorer(props: {
 
   return (
     <div className="flex min-h-0 grow flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
         {children}
         {view !== "contours" && (
           <div className="flex shrink-0 items-center">
@@ -186,26 +195,27 @@ export function Explorer(props: {
           </div>
         )}
       </header>
-      <div
+      <ToggleGroup
         aria-label="View"
         className="flex shrink-0 scrollbar-none gap-1 overflow-x-auto px-3 pbe-2"
-        role="group"
+        onValueChange={([id]) => {
+          // Pressing the current view would leave none, so that does nothing.
+          if (!id) return;
+          setView(id);
+          if (id !== "contours") setNeedsVolume(true);
+        }}
+        value={[view]}
       >
         {views.map(({ id, label }) => (
-          <button
-            aria-pressed={view === id}
-            className="h-10 shrink-0 cursor-pointer rounded-full px-4 text-sm text-white/70 aria-pressed:bg-white aria-pressed:text-black"
+          <Toggle
+            className="h-10 shrink-0 cursor-pointer rounded-full px-4 text-sm text-white/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-pressed:bg-white data-pressed:text-black data-pressed:focus-visible:outline-black"
             key={id}
-            onClick={() => {
-              setView(id);
-              if (id !== "contours") setNeedsVolume(true);
-            }}
-            type="button"
+            value={id}
           >
             {label}
-          </button>
+          </Toggle>
         ))}
-      </div>
+      </ToggleGroup>
 
       <p className="shrink-0 px-3 pbe-2 text-xs text-white/70">
         {views.find(({ id }) => id === view)?.hint}{" "}
@@ -260,49 +270,32 @@ export function Explorer(props: {
       </div>
 
       {view !== "contours" && (
-        <div className="shrink-0 space-y-2 px-3 pbe-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+        <div className="shrink-0 space-y-2 px-3 pbs-2 pbe-[max(0.5rem,env(safe-area-inset-bottom))]">
           <div className="flex items-end gap-x-4">
-            <Field
+            <SelectField
+              className="w-36"
               explanation={momentExplanations[moment]}
-              id="measurement"
+              items={momentItems}
               label="Measurement"
-            >
-              <select
-                className="h-10 rounded-md border border-white/25 bg-black px-2 text-base text-white"
-                id="measurement"
-                onChange={(event) => {
-                  setMoment(event.currentTarget.value as MomentName);
-                }}
-                value={moment}
-              >
-                {momentNames.map((name) => (
-                  <option key={name} value={name}>
-                    {momentStyles[name].label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+              onChange={setMoment}
+              value={moment}
+            />
             {usesTilt && tilts.length > 0 && (
-              <Field explanation={tiltExplanation} id="tilt" label="Tilt">
-                <select
-                  className="h-10 rounded-md border border-white/25 bg-black px-2 text-base text-white tabular-nums"
-                  id="tilt"
-                  onChange={(event) => {
-                    setTiltIndex(Number(event.currentTarget.value));
-                  }}
-                  value={Math.min(tiltIndex, tilts.length - 1)}
-                >
-                  {tilts.map((sweep, index) => (
-                    <option key={sweep.elevationNumber} value={index}>
-                      {sweep.elevationDegrees.toFixed(1)}°
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              <SelectField
+                className="w-24"
+                explanation={tiltExplanation}
+                items={tilts.map(({ elevationDegrees }, index) => ({
+                  label: `${elevationDegrees.toFixed(1)}°`,
+                  value: index,
+                }))}
+                label="Tilt"
+                onChange={setTiltIndex}
+                value={Math.min(tiltIndex, tilts.length - 1)}
+              />
             )}
             {view === "slice" && (
               <>
-                <Slider
+                <SliderField
                   explanation={bearingExplanation}
                   label={`Bearing ${probe.azimuth.toFixed(0)}° ${toCompass(probe.azimuth)}`}
                   max={359}
@@ -312,26 +305,30 @@ export function Explorer(props: {
                 />
                 <Field
                   explanation={fillGapsExplanation}
-                  id="fill-gaps"
-                  label="Fill gaps"
+                  label={
+                    <label className="cursor-pointer" htmlFor="fill-gaps">
+                      Fill gaps
+                    </label>
+                  }
                 >
                   <span className="grid h-10 place-items-center">
-                    <input
+                    <Checkbox.Root
                       checked={fillGaps}
-                      className="size-6 cursor-pointer accent-white"
+                      className="relative grid size-6 cursor-pointer place-items-center rounded-md border border-white/40 before:absolute before:-inset-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-checked:border-white data-checked:bg-white data-checked:text-black"
                       id="fill-gaps"
-                      onChange={(event) => {
-                        setFillGaps(event.currentTarget.checked);
-                      }}
-                      type="checkbox"
-                    />
+                      onCheckedChange={setFillGaps}
+                    >
+                      <Checkbox.Indicator>
+                        <CheckIcon aria-hidden className="size-4" />
+                      </Checkbox.Indicator>
+                    </Checkbox.Root>
                   </span>
                 </Field>
               </>
             )}
             {view === "volume" && (
               <>
-                <Slider
+                <SliderField
                   explanation={explainMinimum(moment)}
                   label={`From ${formatMoment(moment, minimum)}`}
                   max={momentStyles[moment].domain[1]}
@@ -342,7 +339,7 @@ export function Explorer(props: {
                   step={moment === "RHO" ? 0.05 : 1}
                   value={minimum}
                 />
-                <Slider
+                <SliderField
                   explanation={explainHeightScale(exaggeration)}
                   label={`Height ×${exaggeration}`}
                   max={20}
@@ -424,60 +421,6 @@ function readProbe(
   };
 }
 
-/** A control under its label, with the explanation beside the label. */
-function Field(props: {
-  children: React.ReactNode;
-  className?: string;
-  explanation: Explanation;
-  id: string;
-  label: string;
-}) {
-  return (
-    <div
-      className={`grid gap-1 text-xs text-white/60 ${props.className ?? "shrink-0"}`}
-    >
-      <div className="flex h-4 items-center whitespace-nowrap">
-        <label className="cursor-pointer" htmlFor={props.id}>
-          {props.label}
-        </label>
-        <Explain {...props.explanation} />
-      </div>
-      {props.children}
-    </div>
-  );
-}
-
-function Slider(props: {
-  explanation: Explanation;
-  label: string;
-  max: number;
-  min: number;
-  onChange: (value: number) => void;
-  step?: number;
-  value: number;
-}) {
-  const id = React.useId();
-  return (
-    <Field
-      className="min-w-0 grow tabular-nums"
-      explanation={props.explanation}
-      id={id}
-      label={props.label}
-    >
-      <input
-        className="h-10 w-full accent-white"
-        id={id}
-        max={props.max}
-        min={props.min}
-        onChange={(event) => props.onChange(event.currentTarget.valueAsNumber)}
-        step={props.step ?? 1}
-        type="range"
-        value={props.value}
-      />
-    </Field>
-  );
-}
-
 function StepButton(props: {
   children: React.ReactNode;
   disabled: boolean;
@@ -485,15 +428,14 @@ function StepButton(props: {
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
       aria-label={props.label}
-      className="grid size-11 cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-30"
+      className="grid size-11 cursor-pointer place-items-center rounded-full hover:not-data-disabled:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-disabled:cursor-default data-disabled:opacity-30"
       disabled={props.disabled}
       onClick={props.onClick}
-      type="button"
     >
       {props.children}
-    </button>
+    </Button>
   );
 }
 
