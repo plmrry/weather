@@ -20,7 +20,7 @@ import { StationMap } from "./station-map";
 
 export const metadata: Metadata = {
   description:
-    "Raw NEXRAD radar from above and in 3D, with the most interesting weather right now",
+    "Raw NEXRAD radar from above and in 3D, with the most interesting weather from a daily scan",
   title: "Weather Café radar",
 };
 
@@ -54,9 +54,9 @@ export default function RadarHomePage() {
         <StationPicker />
       </React.Suspense>
 
-      <section aria-labelledby="now-title">
-        <h2 className="text-xl font-medium" id="now-title">
-          Worth a look right now
+      <section aria-labelledby="findings-title">
+        <h2 className="text-xl font-medium" id="findings-title">
+          Worth a look
         </h2>
         <React.Suspense
           fallback={<p className="mbs-2 text-sm">Loading findings…</p>}
@@ -179,8 +179,8 @@ async function Findings() {
   if (!report) {
     return (
       <p className="mbs-2 text-sm text-white/70">
-        Nothing yet. Every half hour a workflow reads all the radars and lists
-        what stands out here.
+        Nothing yet. Once a day, around 5 PM Eastern, a workflow reads all the
+        radars and lists what stands out here.
       </p>
     );
   }

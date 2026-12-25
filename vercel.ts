@@ -11,7 +11,9 @@ export const config: VercelConfig = {
   },
   schedules: {
     "find-patterns": {
-      schedule: "*/30 * * * *",
+      // Storms in the US tend to peak in the late afternoon and evening.
+      schedule: "0 17 * * *",
+      timezone: "America/New_York",
       topic: "find-patterns",
     },
   },
