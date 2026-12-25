@@ -72,10 +72,6 @@ export const viewExplanations = {
     text: "This isn’t a flat map. The beam climbs as it travels, so echoes far from the radar come from higher up than echoes close to it.",
     title: "What am I looking at?",
   },
-  slice: {
-    text: "The black gaps are real. The radar looks at a set of fixed tilts and misses what is between them, along with the cone of sky right above it.",
-    title: "Why are there gaps?",
-  },
   unrolled: {
     text: "The radar records one ray at a time as it turns, so this is the data before it is bent into a circle. North is at both edges, and storms close to the radar look stretched sideways.",
     title: "Why does it look stretched?",
@@ -94,16 +90,6 @@ export const tiltExplanation: Explanation = {
 export const heightExplanation: Explanation = {
   text: "The beam starts out tilted slightly up, and the earth curves away beneath it. At half a degree it is already about 1.5 km up after 100 km, so rain it sees there may change or dry up before it lands.",
   title: "Why is it so high up?",
-};
-
-export const bearingExplanation: Explanation = {
-  text: "A compass direction from the radar: 0° is north and 90° is east. The slice runs that way to the right, and the opposite way to the left.",
-  title: "What is the bearing?",
-};
-
-export const fillGapsExplanation: Explanation = {
-  text: "Stretches each tilt until it meets its neighbors. It is easier to look at, but whatever fills a gap is a guess, not something the radar measured.",
-  title: "What does filling do?",
 };
 
 export const gatesExplanation: Explanation = {

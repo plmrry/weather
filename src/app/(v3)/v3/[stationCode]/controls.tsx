@@ -6,7 +6,7 @@ import type { Explanation } from "#/app/(v3)/v3/explanations";
 import { Explain } from "#/app/(v3)/v3/explain";
 
 /** A control under its label, with the explanation beside the label. */
-export function Field(props: {
+function Field(props: {
   children: React.ReactNode;
   explanation: Explanation;
   label: React.ReactNode;
@@ -21,7 +21,6 @@ export function Field(props: {
     </div>
   );
 }
-export type Field = typeof Field;
 
 export function SelectField<Value extends number | string>(props: {
   className: string;

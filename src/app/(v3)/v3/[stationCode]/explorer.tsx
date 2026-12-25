@@ -2,22 +2,19 @@
 import React from "react";
 import { preconnect } from "react-dom";
 import { Button } from "@base-ui/react/button";
-import { Checkbox } from "@base-ui/react/checkbox";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { format } from "d3";
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
 import type { MomentName } from "#/nexrad/records";
 import { Explain } from "#/app/(v3)/v3/explain";
 import {
-  bearingExplanation,
   colorExplanations,
   explainHeightScale,
   explainMinimum,
-  fillGapsExplanation,
   gatesExplanation,
   heightExplanation,
   momentExplanations,
@@ -29,13 +26,12 @@ import { locateGate, slantRangeKm, toCompass } from "#/nexrad/geometry";
 import { momentNames } from "#/nexrad/records";
 import { toValue } from "#/nexrad/volume";
 import type { Probe, ViewProps } from "./views/view-props";
-import { Field, SelectField, SliderField } from "./controls";
+import { SelectField, SliderField } from "./controls";
 import { formatMoment, momentStyles } from "./moments";
 import { formatTime } from "./time";
 import { useScan, useScans } from "./use-scan";
 import { HorizonView } from "./views/horizon-view";
 import { PlanView } from "./views/plan-view";
-import { SliceView } from "./views/slice-view";
 import { UnrolledView } from "./views/unrolled-view";
 
 // The libraries behind these two are large, so they load when first opened.
@@ -55,14 +51,9 @@ const views = [
     label: "3D",
   },
   {
-    hint: "Tap to read a gate and aim the slice.",
+    hint: "Tap to read a gate.",
     id: "plan",
     label: "Above",
-  },
-  {
-    hint: "A wall cut through the storm along one bearing.",
-    id: "slice",
-    label: "Slice",
   },
   {
     hint: "The whole sky, seen from the radar tower.",
@@ -106,7 +97,6 @@ export function Explorer(props: {
   const [pinnedKey, setPinnedKey] = React.useState(initial.scanKey);
   const [tiltIndex, setTiltIndex] = React.useState(0);
   const [exaggeration, setExaggeration] = React.useState(20);
-  const [fillGaps, setFillGaps] = React.useState(false);
   const [minimums, setMinimums] = React.useState<
     Partial<Record<MomentName, number>>
   >({});
@@ -224,22 +214,7 @@ export function Explorer(props: {
 
       <div className="relative min-h-0 grow border-y border-white/15">
         {view === "plan" && (
-          <div className="absolute inset-0 grid grid-rows-[1fr_minmax(7rem,24%)] divide-y divide-white/15">
-            <div className="relative">
-              <PlanView {...viewProps} focused={initial.scanKey !== null} />
-            </div>
-            <div className="relative">
-              <SliceView
-                {...viewProps}
-                compact
-                fillGaps={fillGaps}
-                reachKm={180}
-              />
-            </div>
-          </div>
-        )}
-        {view === "slice" && (
-          <SliceView {...viewProps} fillGaps={fillGaps} reachKm={180} />
+          <PlanView {...viewProps} focused={initial.scanKey !== null} />
         )}
         {view === "horizon" && <HorizonView {...viewProps} />}
         {view === "unrolled" && <UnrolledView {...viewProps} />}
@@ -293,39 +268,6 @@ export function Explorer(props: {
                 value={Math.min(tiltIndex, tilts.length - 1)}
               />
             )}
-            {view === "slice" && (
-              <>
-                <SliderField
-                  explanation={bearingExplanation}
-                  label={`Bearing ${probe.azimuth.toFixed(0)}° ${toCompass(probe.azimuth)}`}
-                  max={359}
-                  min={0}
-                  onChange={(azimuth) => setProbe({ ...probe, azimuth })}
-                  value={Math.round(probe.azimuth)}
-                />
-                <Field
-                  explanation={fillGapsExplanation}
-                  label={
-                    <label className="cursor-pointer" htmlFor="fill-gaps">
-                      Fill gaps
-                    </label>
-                  }
-                >
-                  <span className="grid h-10 place-items-center">
-                    <Checkbox.Root
-                      checked={fillGaps}
-                      className="relative grid size-6 cursor-pointer place-items-center rounded-md border border-white/40 before:absolute before:-inset-2 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-checked:border-white data-checked:bg-white data-checked:text-black"
-                      id="fill-gaps"
-                      onCheckedChange={setFillGaps}
-                    >
-                      <Checkbox.Indicator>
-                        <CheckIcon aria-hidden className="size-4" />
-                      </Checkbox.Indicator>
-                    </Checkbox.Root>
-                  </span>
-                </Field>
-              </>
-            )}
             {view === "volume" && (
               <>
                 <SliderField
@@ -357,7 +299,7 @@ export function Explorer(props: {
           </div>
 
           <div className="flex items-start justify-between gap-4 text-xs text-white/60 tabular-nums">
-            {usesTilt || view === "slice" ? (
+            {usesTilt ? (
               <div className="flex min-w-0 items-end">
                 <p className="min-w-0" role="status">
                   <strong className="block text-base font-medium text-white">
