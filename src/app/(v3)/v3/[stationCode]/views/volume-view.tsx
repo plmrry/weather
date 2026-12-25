@@ -144,7 +144,8 @@ function createStage(canvas: HTMLCanvasElement) {
   });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 1, 3000);
-  camera.position.set(-90, 210, 330);
+  // Far enough back that tall storms fit at the height scale it opens with.
+  camera.position.set(-150, 330, 560);
 
   const material = new THREE.ShaderMaterial({
     fragmentShader,
@@ -166,7 +167,7 @@ function createStage(canvas: HTMLCanvasElement) {
   controls.maxDistance = 900;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
   controls.minDistance = 20;
-  controls.target.set(0, 20, 0);
+  controls.target.set(0, 110, 0);
 
   // Draws only when something moved, so an idle view costs no battery.
   const render = () => {
