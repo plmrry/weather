@@ -1,9 +1,7 @@
 "use client";
 import React from "react";
-import { Button } from "@base-ui/react/button";
 import { geoPath, geoTransform } from "d3";
 import { contours } from "d3-contour";
-import { PauseIcon, PlayIcon } from "lucide-react";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
 import type { Scan } from "#/nexrad/archive";
 import type { WeatherGrid } from "#/nexrad/weather-grid";
@@ -17,7 +15,7 @@ import {
   gridSize,
   toWeatherGrid,
 } from "#/nexrad/weather-grid";
-import { PlainSlider } from "../controls";
+import { PlainSlider, PlayButton } from "../controls";
 import { useSize } from "../gate-canvas";
 import { LoadingIndicator } from "../loading-indicator";
 import { momentStyles } from "../moments";
@@ -188,17 +186,7 @@ export function ContourView(props: { lines: SiteLines; scans: Scan[] }) {
         </p>
       </div>
       <div className="flex items-center gap-3 px-3 py-2">
-        <Button
-          aria-label={playing ? "Pause" : "Play"}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          onClick={() => setPlaying(!playing)}
-        >
-          {playing ? (
-            <PauseIcon aria-hidden className="size-5" />
-          ) : (
-            <PlayIcon aria-hidden className="size-5" />
-          )}
-        </Button>
+        <PlayButton onChange={setPlaying} playing={playing} />
         <PlainSlider
           label="Time"
           max={last}
