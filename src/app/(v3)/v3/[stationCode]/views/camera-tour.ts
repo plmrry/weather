@@ -150,14 +150,19 @@ export class CameraTour {
   /** Starts from wherever the camera is now. */
   private depart() {
     const { camera, controls, from } = this;
-    // One update without damping uses up what is left of the last drag.
-    controls.enableDamping = false;
-    controls.update();
-    controls.enableDamping = true;
-
     this.offset.subVectors(camera.position, controls.target);
     from.setFromVector3(this.offset);
     this.fromTarget.copy(controls.target);
+
+    // One update without damping uses up what is left of the last drag. That
+    // moves the camera all at once, so put it back where it was.
+    controls.enableDamping = false;
+    controls.update();
+    controls.enableDamping = true;
+    controls.target.copy(this.fromTarget);
+    camera.position.addVectors(this.fromTarget, this.offset);
+    camera.lookAt(this.fromTarget);
+
     this.previous = null;
     this.speed = 0;
 
