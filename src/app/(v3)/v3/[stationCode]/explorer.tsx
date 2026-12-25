@@ -168,7 +168,7 @@ export function Explorer(props: {
   };
 
   return (
-    <div className="flex min-h-0 grow flex-col sideways:grid sideways:grid-cols-[minmax(0,1fr)_25rem] sideways:grid-rows-[auto_auto_auto_1fr]">
+    <div className="flex min-h-0 grow flex-col sideways:grid sideways:grid-cols-[minmax(0,1fr)_25rem] sideways:grid-rows-[3rem_3rem_1.5625rem_1fr]">
       <header className="flex h-12 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
         {children}
         {view !== "contours" && (
