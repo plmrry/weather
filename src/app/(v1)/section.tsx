@@ -10,7 +10,7 @@ function SectionRoot({
   return (
     <div
       aria-label={ariaLabel}
-      className="group/card bg-card text-card-foreground flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl p-[calc(var(--card-spacing)*2)] text-sm ring-4 ring-foreground/10 [contain-intrinsic-block-size:auto_800px] [content-visibility:auto]"
+      className="group/card bg-card text-card-foreground flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl p-[calc(var(--card-spacing)*2)] text-sm ring-4 ring-foreground/10 [--card-spacing:--spacing(2)] [contain-intrinsic-block-size:auto_800px] [content-visibility:auto]"
       data-slot="card"
     >
       {children}

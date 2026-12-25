@@ -95,7 +95,7 @@ export async function RadarStationDetails(props: {
   return (
     <dl
       aria-label="Radar station details"
-      className="bg-card grid grid-cols-3 gap-x-4 gap-y-2 rounded-lg border border-border px-4 py-3 text-sm [text-wrap-mode:nowrap]"
+      className="bg-card grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-border px-4 py-3 text-sm sm:grid-cols-3 sm:text-nowrap"
     >
       <div>
         <dt className="text-muted-foreground text-xs">Station code</dt>

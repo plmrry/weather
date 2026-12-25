@@ -5,9 +5,27 @@
   --font-mono: "Geist Mono";
   --font-pixel: "Geist Pixel";
   --color-primary: color(from white prophoto-rgb r g b / 1);
-  --color-background: "black";
+  --color-background: black;
   --color-foreground: color(from white prophoto-rgb r g b / 1);
   --color-border: alpha(from white / 0.2);
+  --color-primary-foreground: black;
+  --color-popover: var(--color-neutral-900);
+  --color-popover-foreground: white;
+  --color-muted: var(--color-neutral-800);
+}
+
+/* A phone on its side: too short to stack the radar and its controls. */
+@custom-variant sideways {
+  @media (orientation: landscape) and (max-height: 500px) {
+    @slot;
+  }
+}
+
+@layer base {
+  /* Quick taps on a control shouldn't zoom the page. */
+  :where(a, button, label, [role="button"]) {
+    touch-action: manipulation;
+  }
 }
 
 @utility animate-frames {

@@ -19,7 +19,7 @@ export async function generateMetadata(
 
 export default function ExplorerPage(props: PageProps<"/v3/[stationCode]">) {
   return (
-    <main className="flex h-[calc(100dvh-3.5rem)] flex-col">
+    <main className="flex h-[calc(100dvh-3.5rem)] flex-col sideways:h-auto sideways:min-h-[calc(100dvh-3.5rem)]">
       <React.Suspense
         fallback={
           <div className="flex h-12 items-center ps-3">
@@ -62,7 +62,7 @@ function Title(props: { code?: string; name: string }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
       <h1 className="min-w-0 truncate text-lg font-medium">{props.name}</h1>
-      <span className="font-mono text-sm text-white/60 max-sm:hidden">
+      <span className="font-mono text-sm text-white/60 max-sm:hidden sideways:hidden">
         {props.code}
       </span>
     </div>

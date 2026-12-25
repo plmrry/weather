@@ -128,7 +128,7 @@ async function StationPicker() {
           <span className="text-white/60">Off the map:</span>
           {faraway.map(({ id, name }) => (
             <Link
-              className="py-2 underline underline-offset-4"
+              className="py-2 underline underline-offset-4 pointer-coarse:py-3"
               href={`/v3/${id}`}
               key={id}
             >
@@ -152,7 +152,10 @@ async function StationPicker() {
           >
             {sorted.map((station) => (
               <li key={station.id}>
-                <Link className="block py-2" href={`/v3/${station.id}`}>
+                <Link
+                  className="block py-2 pointer-coarse:py-3"
+                  href={`/v3/${station.id}`}
+                >
                   {station.name}{" "}
                   <span className="font-mono text-xs text-white/50">
                     {station.id}
