@@ -9,7 +9,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
-import type { MomentName } from "#/nexrad/records";
+import type { ShownMoment } from "#/nexrad/records";
 import { Explain } from "#/app/(v3)/v3/explain";
 import {
   colorExplanations,
@@ -23,7 +23,7 @@ import {
 } from "#/app/(v3)/v3/explanations";
 import { archiveOrigin, parseScanKey } from "#/nexrad/archive";
 import { locateGate, slantRangeKm, toCompass } from "#/nexrad/geometry";
-import { momentNames } from "#/nexrad/records";
+import { shownMoments } from "#/nexrad/records";
 import { toValue } from "#/nexrad/volume";
 import type { Probe, ViewProps } from "./views/view-props";
 import { SelectField, SliderField } from "./controls";
@@ -73,7 +73,7 @@ const views = [
 ] as const;
 type ViewId = (typeof views)[number]["id"];
 
-const momentItems = momentNames.map((name) => ({
+const momentItems = shownMoments.map((name) => ({
   label: momentStyles[name].label,
   value: name,
 }));
@@ -92,13 +92,24 @@ export function Explorer(props: {
   const search = useSearchParams();
   const [initial] = React.useState(() => readSearch(search, station));
   const [view, setView] = React.useState<ViewId>(initial.view);
-  const [moment, setMoment] = React.useState<MomentName>(initial.moment);
+  // 3D keeps its own measurement, so it opens on reflectivity whatever the
+  // other views show.
+  const [volumeMoment, setVolumeMoment] = React.useState<ShownMoment>(
+    initial.view === "volume" ? initial.moment : "REF",
+  );
+  const [flatMoment, setFlatMoment] = React.useState<ShownMoment>(
+    initial.view === "volume" ? "REF" : initial.moment,
+  );
+  const [moment, setMoment] =
+    view === "volume"
+      ? [volumeMoment, setVolumeMoment]
+      : [flatMoment, setFlatMoment];
   const [probe, setProbe] = React.useState<Probe>(initial.probe);
   const [pinnedKey, setPinnedKey] = React.useState(initial.scanKey);
   const [tiltIndex, setTiltIndex] = React.useState(0);
   const [exaggeration, setExaggeration] = React.useState(20);
   const [minimums, setMinimums] = React.useState<
-    Partial<Record<MomentName, number>>
+    Partial<Record<ShownMoment, number>>
   >({});
 
   // A link to an old scan shows the hour around it instead of the present.
@@ -283,7 +294,6 @@ export function Explorer(props: {
                   onChange={(value) => {
                     setMinimums({ ...minimums, [moment]: value });
                   }}
-                  step={moment === "RHO" ? 0.05 : 1}
                   value={minimum}
                 />
                 <SliderField
@@ -331,7 +341,7 @@ export type Explorer = typeof Explorer;
 
 function readSearch(search: URLSearchParams, station: string) {
   const view = views.find(({ id }) => id === search.get("view"))?.id;
-  const moment = momentNames.find((name) => name === search.get("moment"));
+  const moment = shownMoments.find((name) => name === search.get("moment"));
   const scan = parseScanKey(search.get("scan") ?? "");
   const azimuth = Number(search.get("azimuth") ?? 45);
   const groundKm = Number(search.get("distance") ?? 60);
@@ -350,7 +360,7 @@ function readSearch(search: URLSearchParams, station: string) {
 
 function readProbe(
   sweep: ReturnType<ViewProps["volume"]["tilts"]>[number],
-  moment: MomentName,
+  moment: ShownMoment,
   probe: Probe,
 ) {
   const data = sweep.moments[moment];
@@ -386,7 +396,7 @@ function StepButton(props: {
   );
 }
 
-function ColorKey(props: { moment: MomentName }) {
+function ColorKey(props: { moment: ShownMoment }) {
   const { domain, label, scale, ticks, unit } = momentStyles[props.moment];
   const [low, high] = domain;
   const stops = Array.from({ length: 41 }, (_, index) =>

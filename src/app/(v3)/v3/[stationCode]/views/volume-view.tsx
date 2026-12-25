@@ -2,7 +2,7 @@
 import React from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import type { MomentName } from "#/nexrad/records";
+import type { ShownMoment } from "#/nexrad/records";
 import type { Volume } from "#/nexrad/volume";
 import { beamWidthDegrees, locateGate } from "#/nexrad/geometry";
 import { toValue } from "#/nexrad/volume";
@@ -193,7 +193,7 @@ function createStage(canvas: HTMLCanvasElement) {
   };
 }
 
-function createCloud(volume: Volume, moment: MomentName, minimum: number) {
+function createCloud(volume: Volume, moment: ShownMoment, minimum: number) {
   const geometry = new THREE.BufferGeometry();
   const tilts = volume.tilts(moment).filter(({ complete }) => complete);
   if (tilts.length === 0) return geometry;
