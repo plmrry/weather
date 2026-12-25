@@ -32,7 +32,6 @@ import { LoadingIndicator } from "./loading-indicator";
 import { formatMoment, momentStyles } from "./moments";
 import { formatTime } from "./time";
 import { useScan, useScans } from "./use-scan";
-import { HorizonView } from "./views/horizon-view";
 import { PlanView } from "./views/plan-view";
 import { UnrolledView } from "./views/unrolled-view";
 
@@ -56,11 +55,6 @@ const views = [
     hint: "Tap to read a gate.",
     id: "plan",
     label: "Above",
-  },
-  {
-    hint: "The whole sky, seen from the radar tower.",
-    id: "horizon",
-    label: "Horizon",
   },
   {
     hint: "The sweep as recorded: bearing across, distance up.",
@@ -245,7 +239,6 @@ export function Explorer(props: {
         {view === "plan" && (
           <PlanView {...viewProps} focused={initial.scanKey !== null} />
         )}
-        {view === "horizon" && <HorizonView {...viewProps} />}
         {view === "unrolled" && <UnrolledView {...viewProps} />}
         {view === "volume" && (
           <VolumeView

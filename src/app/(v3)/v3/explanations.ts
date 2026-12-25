@@ -40,10 +40,6 @@ export const viewExplanations = {
     text: "Each line joins places with equal reflectivity, from 10 to 60 dBZ in steps of 10. The radar only looks every few minutes, so the frames in between are estimated by sliding the storms along.",
     title: "What are the contours?",
   },
-  horizon: {
-    text: "Each spot shows the strongest echo in that direction, however far away it is. The lowest few degrees get extra room, because that is where most of the weather is.",
-    title: "How to read the horizon",
-  },
   plan: {
     text: "This isn’t a flat map. The beam climbs as it travels, so echoes far from the radar come from higher up than echoes close to it.",
     title: "What am I looking at?",
