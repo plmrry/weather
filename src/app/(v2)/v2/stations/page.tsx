@@ -28,7 +28,7 @@ export default function RadarListPage() {
       <h2 className="mbe-2 text-lg font-semibold" id="radar-list-title">
         U.S. NEXRAD stations
       </h2>
-      <figure className="grid aspect-square w-full p-10">
+      <figure className="grid aspect-square w-full max-sm:my-[-12%] sm:p-10">
         <svg
           className="overflow-visible grid-area-main"
           viewBox={`0 0 ${mapWidth} ${mapHeight}`}
@@ -42,10 +42,40 @@ export default function RadarListPage() {
           <Stations />
         </React.Suspense>
       </figure>
+      <React.Suspense name="StationList">
+        <StationList />
+      </React.Suspense>
     </section>
   );
 }
 export type RadarListPage = typeof RadarListPage;
+
+/** Names for touch screens, where the map can't show them by hovering. */
+async function StationList() {
+  const { features } = await loadUsRadarStations();
+  const stations = features.toSorted((left, right) =>
+    left.properties.name.localeCompare(right.properties.name),
+  );
+  return (
+    <ul
+      className="relative hidden columns-2 gap-4 text-sm pointer-coarse:block"
+      role="list"
+    >
+      {stations.map(({ properties: { id, name } }) => (
+        <li className="break-inside-avoid" key={id}>
+          <Link
+            className="block py-3"
+            href={`/v2/stations/${id}`}
+            prefetch={false}
+          >
+            {name} <span className="font-mono text-xs opacity-50">{id}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+type StationList = typeof StationList;
 
 async function StateBorders() {
   const mapData = await getMapData();
@@ -103,13 +133,7 @@ async function Stations() {
       [x, y],
     );
 
-  const stations = await getUsRadarStations().catch(async (error: unknown) => {
-    // The weather service is sometimes slow. Don't fail the build over it:
-    // leave this part to be rendered when somebody visits.
-    console.error("Radar station catalog failed:", error);
-    await io();
-    return getUsRadarStations();
-  });
+  const stations = await loadUsRadarStations();
 
   const mappedStations: {
     latitude: number;
@@ -188,7 +212,7 @@ async function Stations() {
 
           return (
             <Link
-              className="group absolute inset-0 cursor-pointer opacity-10 transition-opacity duration-200 [border-shape:polygon(var(--points))] hover:isolate hover:opacity-100"
+              className="group absolute inset-0 cursor-pointer opacity-10 transition-opacity duration-200 [border-shape:polygon(var(--points))] not-supports-[border-shape:circle()]:[clip-path:polygon(var(--points))] hover:isolate hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-70"
               data-station-voronoi
               href={`/v2/stations/${stationId}`}
               key={stationId}
@@ -198,7 +222,7 @@ async function Stations() {
               }}
             >
               <div
-                className="pointer-events-none absolute inset-s-(--x) inset-bs-(--y) size-2 bg-white [border-shape:circle()]"
+                className="pointer-events-none absolute inset-s-(--x) inset-bs-(--y) size-2 rounded-full bg-white pointer-coarse:size-1.5"
                 data-station-dot
                 style={{
                   ["--x" as keyof React.CSSProperties]: `${xPercent}%`,
@@ -206,7 +230,7 @@ async function Stations() {
                 }}
               >
                 <div
-                  className="pointer-events-none absolute inset-1/2 w-fit -translate-x-1/2 translate-y-[calc(-50%-1rem)] align-middle text-xs leading-0 text-nowrap whitespace-nowrap"
+                  className="pointer-events-none absolute inset-1/2 w-fit -translate-x-1/2 translate-y-[calc(-50%-1rem)] align-middle text-xs leading-0 text-nowrap whitespace-nowrap pointer-coarse:hidden"
                   data-station-label
                 >
                   {stationName}
@@ -240,6 +264,17 @@ const getUsRadarStations = React.cache(async function getUsRadarStations() {
   return catalog;
 });
 type getUsRadarStations = typeof getUsRadarStations;
+
+async function loadUsRadarStations() {
+  return getUsRadarStations().catch(async (error: unknown) => {
+    // The weather service is sometimes slow. Don't fail the build over it:
+    // leave this part to be rendered when somebody visits.
+    console.error("Radar station catalog failed:", error);
+    await io();
+    return getUsRadarStations();
+  });
+}
+type loadUsRadarStations = typeof loadUsRadarStations;
 
 async function getMapData() {
   "use server";

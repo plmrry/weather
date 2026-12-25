@@ -82,6 +82,7 @@ export function UnrolledView(props: ViewProps) {
         {bearings.map((label, index) => (
           <text
             className="fill-white/80 stroke-black stroke-2 text-[10px] [paint-order:stroke]"
+            dx={index === 0 ? 4 : index === bearings.length - 1 ? -4 : 0}
             key={index}
             textAnchor={
               index === 0

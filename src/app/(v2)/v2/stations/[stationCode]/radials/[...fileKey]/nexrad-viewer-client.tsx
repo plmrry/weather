@@ -67,7 +67,7 @@ export function NexradViewerClient(props: {
       <div>Logs: {numberFormatter.format(logs.length)}</div>
       <ScrollArea.Root className="h-70 w-full">
         <ScrollArea.Viewport className="h-full outline outline-white">
-          <ScrollArea.Content className="grid grid-cols-[auto_auto_auto] gap-4 py-2 ps-3 pe-5 text-xs">
+          <ScrollArea.Content className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3 gap-y-4 py-2 ps-3 pe-5 text-xs sm:gap-4">
             {logs.map((log, index) => (
               <div className="col-span-full grid grid-cols-subgrid" key={index}>
                 <div>
@@ -75,7 +75,9 @@ export function NexradViewerClient(props: {
                 </div>
                 <div>{log.namespace}</div>
                 {log.data && (
-                  <div>{JSON.stringify(log.data)?.slice(0, 100)}</div>
+                  <div className="wrap-anywhere">
+                    {JSON.stringify(log.data)?.slice(0, 100)}
+                  </div>
                 )}
               </div>
             ))}

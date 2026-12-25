@@ -168,7 +168,7 @@ export function Explorer(props: {
   };
 
   return (
-    <div className="flex min-h-0 grow flex-col">
+    <div className="flex min-h-0 grow flex-col sideways:grid sideways:grid-cols-[minmax(0,1fr)_25rem] sideways:grid-rows-[auto_auto_auto_1fr]">
       <header className="flex h-12 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
         {children}
         {view !== "contours" && (
@@ -197,7 +197,7 @@ export function Explorer(props: {
       </header>
       <ToggleGroup
         aria-label="View"
-        className="flex shrink-0 scrollbar-none gap-1 overflow-x-auto px-3 pbe-2"
+        className="flex shrink-0 scrollbar-none gap-1 overflow-x-auto px-3 pbe-2 max-sm:gap-0 sideways:gap-0"
         onValueChange={([id]) => {
           // Pressing the current view would leave none, so that does nothing.
           if (!id) return;
@@ -208,7 +208,7 @@ export function Explorer(props: {
       >
         {views.map(({ id, label }) => (
           <Toggle
-            className="h-10 shrink-0 cursor-pointer rounded-full px-4 text-sm text-white/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-pressed:bg-white data-pressed:text-black data-pressed:focus-visible:outline-black"
+            className="h-10 shrink-0 cursor-pointer rounded-full px-4 text-sm text-white/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-pressed:bg-white data-pressed:text-black data-pressed:focus-visible:outline-black max-sm:grow max-sm:px-1 sideways:grow sideways:px-1"
             key={id}
             value={id}
           >
@@ -222,7 +222,7 @@ export function Explorer(props: {
         <Explain key={view} {...viewExplanations[view]} />
       </p>
 
-      <div className="relative min-h-0 grow border-y border-white/15">
+      <div className="relative min-h-0 grow border-y border-white/15 select-none sideways:sticky sideways:inset-bs-14 sideways:col-start-1 sideways:row-span-full sideways:row-start-1 sideways:h-[calc(100dvh-3.5rem)] sideways:border-e sideways:border-be-0">
         {view === "plan" && (
           <div className="absolute inset-0 grid grid-rows-[1fr_minmax(7rem,24%)] divide-y divide-white/15">
             <div className="relative">
@@ -271,9 +271,16 @@ export function Explorer(props: {
 
       {view !== "contours" && (
         <div className="shrink-0 space-y-2 px-3 pbs-2 pbe-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-end gap-x-4">
+          <div
+            className={`flex items-end gap-x-4 gap-y-2 max-sm:gap-x-3 sideways:gap-x-3 ${view === "slice" ? "max-sm:flex-wrap max-sm:justify-between sideways:flex-wrap sideways:justify-between" : "max-[389px]:flex-wrap"}`}
+          >
             <SelectField
-              className="w-36"
+              // Two sliders don't fit beside it on the smallest phones.
+              className={
+                view === "volume"
+                  ? "w-36 max-[389px]:w-[calc(100vw-1.5rem)]"
+                  : "w-36"
+              }
               explanation={momentExplanations[moment]}
               items={momentItems}
               label="Measurement"
@@ -296,6 +303,7 @@ export function Explorer(props: {
             {view === "slice" && (
               <>
                 <SliderField
+                  className="max-sm:order-last max-sm:basis-full sideways:order-last sideways:basis-full"
                   explanation={bearingExplanation}
                   label={`Bearing ${probe.azimuth.toFixed(0)}° ${toCompass(probe.azimuth)}`}
                   max={359}

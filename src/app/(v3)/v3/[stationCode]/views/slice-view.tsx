@@ -53,7 +53,7 @@ export function SliceView(
   return (
     <div className="absolute inset-0" ref={ref}>
       <div
-        className="absolute inset-bs-0 cursor-crosshair touch-pan-y"
+        className="absolute inset-bs-0 cursor-crosshair touch-none"
         onPointerDown={pick}
         onPointerMove={pick}
         style={{

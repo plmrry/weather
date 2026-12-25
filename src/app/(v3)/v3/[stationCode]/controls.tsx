@@ -93,10 +93,17 @@ type SliderProps = {
 };
 
 export function SliderField(
-  props: { explanation: Explanation; label: string } & SliderProps,
+  props: {
+    className?: string;
+    explanation: Explanation;
+    label: string;
+  } & SliderProps,
 ) {
   return (
-    <SliderRoot {...props} className="min-w-0 grow tabular-nums">
+    <SliderRoot
+      {...props}
+      className={`min-w-0 grow tabular-nums ${props.className ?? ""}`}
+    >
       <Field
         explanation={props.explanation}
         label={
