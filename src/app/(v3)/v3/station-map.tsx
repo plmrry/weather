@@ -1,15 +1,19 @@
 "use client";
 import React from "react";
+import { Button } from "@base-ui/react/button";
 import { Delaunay } from "d3";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
+const openButtonClass =
+  "flex min-h-12 w-full items-center justify-center rounded-full bg-white px-4 py-2 text-center font-medium text-black select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:bg-white/15 data-disabled:text-white/60";
 
 type MapStation = { id: string; name: string; x: number; y: number };
 
 /**
  * Picks the radar nearest to the pointer, so every spot on the map belongs to
  * one: an invisible Voronoi diagram. A mouse previews by hovering and opens
- * with a click; a finger previews first and opens with a second tap.
+ * with a click; a finger only picks, and the button below the map opens.
  */
 export function StationMap(props: {
   borders: string;
@@ -21,7 +25,9 @@ export function StationMap(props: {
   const { borders, coast, height, stations, width } = props;
   const router = useRouter();
   const [picked, setPicked] = React.useState<MapStation | null>(null);
-  const pickedBeforePress = React.useRef<null | string>(null);
+  const pickedBeforePress = React.useRef<MapStation | null>(null);
+  // Not every browser says on a click whether it came from a finger.
+  const pressedWith = React.useRef("mouse");
   const delaunay = React.useMemo(
     () =>
       Delaunay.from(
@@ -50,14 +56,14 @@ export function StationMap(props: {
         className="relative cursor-pointer touch-pan-y select-none"
         onClick={(event) => {
           const station = findStation(event);
-          const isTouch =
-            event.nativeEvent instanceof PointerEvent &&
-            event.nativeEvent.pointerType === "touch";
-          if (isTouch && pickedBeforePress.current !== station.id) return;
-          router.push(`/v3/${station.id}`);
+          if (pressedWith.current === "touch") setPicked(station);
+          else router.push(`/v3/${station.id}`);
         }}
+        // The finger turned out to be scrolling the page.
+        onPointerCancel={() => setPicked(pickedBeforePress.current)}
         onPointerDown={(event) => {
-          pickedBeforePress.current = picked?.id ?? null;
+          pickedBeforePress.current = picked;
+          pressedWith.current = event.pointerType;
           setPicked(findStation(event));
         }}
         onPointerMove={(event) => setPicked(findStation(event))}
@@ -108,7 +114,18 @@ export function StationMap(props: {
           </span>
         )}
       </div>
-      <p className="flex min-h-11 items-center text-sm">
+      <div className="mbs-4 hidden pointer-coarse:block">
+        {picked ? (
+          <Link className={openButtonClass} href={`/v3/${picked.id}`}>
+            Open {picked.name}
+          </Link>
+        ) : (
+          <Button className={openButtonClass} disabled>
+            Tap the map to pick a radar
+          </Button>
+        )}
+      </div>
+      <p className="flex min-h-11 items-center text-sm pointer-coarse:hidden">
         {picked ? (
           <Link
             className="py-3 underline underline-offset-4"
