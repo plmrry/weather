@@ -5,6 +5,7 @@ import { getUsRadarStations } from "#/app/(v2)/v2/get-us-radar-stations";
 import { isStationCode } from "#/nexrad/archive";
 import { getSiteLines } from "../get-site-lines";
 import { Explorer } from "./explorer";
+import { LoadingIndicator } from "./loading-indicator";
 
 export async function generateMetadata(
   props: PageProps<"/v3/[stationCode]">,
@@ -22,8 +23,8 @@ export default function ExplorerPage(props: PageProps<"/v3/[stationCode]">) {
     <main className="flex h-[calc(100dvh-3.5rem)] flex-col sideways:h-auto sideways:min-h-[calc(100dvh-3.5rem)]">
       <React.Suspense
         fallback={
-          <div className="flex h-12 items-center ps-3">
-            <Title name="Loading radar…" />
+          <div className="relative grow">
+            <LoadingIndicator state="empty" />
           </div>
         }
         name="ExplorerPage"

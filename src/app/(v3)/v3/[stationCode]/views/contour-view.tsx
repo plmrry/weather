@@ -19,6 +19,7 @@ import {
 } from "#/nexrad/weather-grid";
 import { PlainSlider } from "../controls";
 import { useSize } from "../gate-canvas";
+import { LoadingIndicator } from "../loading-indicator";
 import { momentStyles } from "../moments";
 import { formatTime } from "../time";
 import { toPath } from "./plan-view";
@@ -164,7 +165,18 @@ export function ContourView(props: { lines: SiteLines; scans: Scan[] }) {
             maskImage: `radial-gradient(circle ${gridRadiusKm * scale}px, black 85%, transparent)`,
           }}
         />
-        <p className="absolute inset-s-3 inset-bs-2 text-xs text-white/70">
+        <LoadingIndicator
+          state={ready ? "done" : grids.length === 0 ? "empty" : "partial"}
+        />
+        {failed > 0 && failed === scans.length && (
+          <p
+            className="absolute inset-x-0 inset-bs-1/3 px-6 text-center text-sm"
+            role="alert"
+          >
+            Couldn’t load these scans.
+          </p>
+        )}
+        <p className="absolute inset-s-3 inset-e-28 inset-bs-2 text-xs text-white/70">
           {ready && grids.length > 0 && !hasEcho ? (
             "No rain or snow near this radar in these scans."
           ) : speed >= 5 ? (

@@ -25,8 +25,10 @@ import { archiveOrigin, parseScanKey } from "#/nexrad/archive";
 import { locateGate, slantRangeKm, toCompass } from "#/nexrad/geometry";
 import { shownMoments } from "#/nexrad/records";
 import { toValue } from "#/nexrad/volume";
+import type { LoadingState } from "./loading-indicator";
 import type { Probe, ViewProps } from "./views/view-props";
 import { SelectField, SliderField } from "./controls";
+import { LoadingIndicator } from "./loading-indicator";
 import { formatMoment, momentStyles } from "./moments";
 import { formatTime } from "./time";
 import { useScan, useScans } from "./use-scan";
@@ -37,11 +39,11 @@ import { UnrolledView } from "./views/unrolled-view";
 // The libraries behind these two are large, so they load when first opened.
 const VolumeView = dynamic(
   () => import("./views/volume-view").then((module) => module.VolumeView),
-  { ssr: false },
+  { loading: () => <LoadingIndicator state="empty" />, ssr: false },
 );
 const ContourView = dynamic(
   () => import("./views/contour-view").then((module) => module.ContourView),
-  { ssr: false },
+  { loading: () => <LoadingIndicator state="empty" />, ssr: false },
 );
 
 const views = [
@@ -155,6 +157,22 @@ export function Explorer(props: {
     volume,
   };
 
+  // A minute-old animation is still worth watching when a refresh fails.
+  const error =
+    view === "contours" ? !scans && listError : (scan.error ?? listError);
+  const isSilent = scans?.length === 0 && !pinnedKey;
+  // The 3D view only draws finished sweeps; the others draw every radial.
+  const hasPicture =
+    view === "volume"
+      ? tilts.some(({ complete }) => complete)
+      : tilts.length > 0;
+  const loadingState: LoadingState =
+    error || isSilent || scan.status !== "loading"
+      ? "done"
+      : hasPicture
+        ? "partial"
+        : "empty";
+
   const reading = tilt ? readProbe(tilt, moment, probe) : null;
   const usesTilt = view === "plan" || view === "unrolled";
 
@@ -234,21 +252,30 @@ export function Explorer(props: {
             {...viewProps}
             exaggeration={exaggeration}
             minimum={deferredMinimum}
-          />
+          >
+            {/* Inside, so it takes over once the view's own code is here. */}
+            <LoadingIndicator state={loadingState} />
+          </VolumeView>
         )}
-        {view === "contours" && scans && (
-          <ContourView lines={lines} scans={scans} />
+        {view === "contours" &&
+          (scans ? (
+            <ContourView lines={lines} scans={scans} />
+          ) : (
+            <LoadingIndicator state={error ? "done" : "empty"} />
+          ))}
+        {view !== "contours" && view !== "volume" && (
+          <LoadingIndicator state={loadingState} />
         )}
 
-        {view !== "contours" && (scan.error ?? listError) && (
+        {error && (
           <p
             className="absolute inset-x-0 inset-bs-1/3 px-6 text-center text-sm"
             role="alert"
           >
-            {scan.error ?? listError}
+            {error}
           </p>
         )}
-        {scans?.length === 0 && !pinnedKey && (
+        {isSilent && (
           <p className="absolute inset-x-0 inset-bs-1/3 px-6 text-center text-sm">
             This radar hasn’t sent anything since yesterday.
           </p>
