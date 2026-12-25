@@ -271,9 +271,7 @@ export function Explorer(props: {
 
       {view !== "contours" && (
         <div className="shrink-0 space-y-2 px-3 pbs-2 pbe-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <div
-            className={`flex items-end gap-x-4 gap-y-2 max-sm:gap-x-3 sideways:gap-x-3 ${view === "slice" ? "max-sm:flex-wrap max-sm:justify-between sideways:flex-wrap sideways:justify-between" : "max-[389px]:flex-wrap"}`}
-          >
+          <div className="flex items-end gap-x-4 gap-y-2 max-[389px]:flex-wrap max-sm:gap-x-3 sideways:gap-x-3">
             <SelectField
               // Two sliders don't fit beside it on the smallest phones.
               className={
@@ -303,7 +301,6 @@ export function Explorer(props: {
             {view === "slice" && (
               <>
                 <SliderField
-                  className="max-sm:order-last max-sm:basis-full sideways:order-last sideways:basis-full"
                   explanation={bearingExplanation}
                   label={`Bearing ${probe.azimuth.toFixed(0)}° ${toCompass(probe.azimuth)}`}
                   max={359}
