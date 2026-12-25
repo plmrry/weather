@@ -50,6 +50,11 @@ const ContourView = dynamic(
 
 const views = [
   {
+    hint: "Every gate where it was in the air. Drag to orbit.",
+    id: "volume",
+    label: "3D",
+  },
+  {
     hint: "Tap to read a gate and aim the slice.",
     id: "plan",
     label: "Above",
@@ -58,11 +63,6 @@ const views = [
     hint: "A wall cut through the storm along one bearing.",
     id: "slice",
     label: "Slice",
-  },
-  {
-    hint: "Every gate where it was in the air. Drag to orbit.",
-    id: "volume",
-    label: "3D",
   },
   {
     hint: "The whole sky, seen from the radar tower.",
@@ -105,7 +105,7 @@ export function Explorer(props: {
   const [probe, setProbe] = React.useState<Probe>(initial.probe);
   const [pinnedKey, setPinnedKey] = React.useState(initial.scanKey);
   const [tiltIndex, setTiltIndex] = React.useState(0);
-  const [exaggeration, setExaggeration] = React.useState(8);
+  const [exaggeration, setExaggeration] = React.useState(20);
   const [fillGaps, setFillGaps] = React.useState(false);
   const [minimums, setMinimums] = React.useState<
     Partial<Record<MomentName, number>>
@@ -397,7 +397,7 @@ function readSearch(search: URLSearchParams, station: string) {
         : 60,
     },
     scanKey: scan?.station === station ? scan.key : null,
-    view: view ?? "plan",
+    view: view ?? "volume",
   } as const;
 }
 
