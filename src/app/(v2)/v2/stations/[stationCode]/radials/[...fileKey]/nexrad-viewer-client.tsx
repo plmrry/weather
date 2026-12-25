@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Button } from "@base-ui/react/button";
 import { ScrollArea } from "@base-ui/react/scroll-area";
 
 const styleGreen = "color: green; font-weight: bold;";
@@ -34,7 +35,11 @@ export function NexradViewerClient(props: {
 
   const logsRef = React.useRef<Log[]>([]);
 
-  const startedRef = React.useRef<boolean>(false);
+  const [started, setStarted] = React.useState<boolean>(false);
+
+  const [failed, setFailed] = React.useState<boolean>(false);
+
+  const [isPending, startTransition] = React.useTransition();
 
   const readWorkflowStream = async ({
     namespace,
@@ -51,16 +56,44 @@ export function NexradViewerClient(props: {
     }
   };
 
-  React.useEffect(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
-    void props.getWorkflowStreams().then(async (streams) => {
-      for (const { namespace, readable } of streams) {
-        console.log(`%c[${namespace}] Reading stream.`, styleGreen);
-        void readWorkflowStream({ namespace, readable });
+  // Each run costs money, so it waits for a click. Starting it on page load let
+  // crawlers start thousands of runs.
+  const handleStart = () => {
+    startTransition(async () => {
+      setFailed(false);
+      try {
+        const streams = await props.getWorkflowStreams();
+        for (const { namespace, readable } of streams) {
+          console.log(`%c[${namespace}] Reading stream.`, styleGreen);
+          void readWorkflowStream({ namespace, readable });
+        }
+        setStarted(true);
+      } catch (error) {
+        console.error("Starting the radials workflow failed:", error);
+        setFailed(true);
       }
     });
-  }, []);
+  };
+
+  if (!started) {
+    return (
+      <div className="flex flex-col items-start gap-2 py-4">
+        <Button
+          className="rounded-lg border border-border px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 data-disabled:opacity-50"
+          disabled={isPending}
+          focusableWhenDisabled
+          onClick={handleStart}
+        >
+          {isPending ? "Starting…" : "Process this scan"}
+        </Button>
+        {failed && (
+          <p className="text-sm" role="alert">
+            Couldn’t start processing. Try again.
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <>

@@ -18,11 +18,7 @@ export async function radialsWorkflow({ fileKey }: { fileKey: string }) {
 
     const stationCode = groups.stationCode;
 
-    const array = await fetchNexradFileStep({ fileKey });
-
-    await writeLog(`Fetched Nexrad file for fileKey: ${fileKey}`);
-
-    await processNexradFileStep({ array, stationCode });
+    await processNexradFileStep({ fileKey, stationCode });
 
     return {
       fileKey,
@@ -34,12 +30,6 @@ export async function radialsWorkflow({ fileKey }: { fileKey: string }) {
     await finalizeStream({ namespace: "radar:elevation:radial" });
     await finalizeStream({ namespace: "radar:elevation:radial:gate" });
   }
-}
-
-async function fetchNexradFileStep({ fileKey }: { fileKey: string }) {
-  "use step";
-
-  return fetchNexradFileCached({ fileKey });
 }
 
 async function fetchNexradFileCached({ fileKey }: { fileKey: string }) {
@@ -58,14 +48,22 @@ async function fetchNexradFileCached({ fileKey }: { fileKey: string }) {
   return typedArray;
 }
 
+/**
+ * Fetches the file itself instead of taking it as an argument. Workflows stores
+ * everything passed between steps, and a radar file is several megabytes.
+ */
 async function processNexradFileStep({
-  array,
+  fileKey,
   stationCode,
 }: {
-  array: Uint8Array;
+  fileKey: string;
   stationCode: string;
 }) {
   "use step";
+
+  const array = await fetchNexradFileCached({ fileKey });
+
+  await writeLog(`Fetched Nexrad file for fileKey: ${fileKey}`);
 
   await writeLog(
     `[${stationCode}] Processing Nexrad file of size: ${array.length}`,
