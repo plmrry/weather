@@ -48,9 +48,13 @@ type Stage = {
 
 /** Every dot is one gate, placed where the beam really was in the air. */
 export function VolumeView(
-  props: { exaggeration: number; minimum: number } & ViewProps,
+  props: {
+    children?: React.ReactNode;
+    exaggeration: number;
+    minimum: number;
+  } & ViewProps,
 ) {
-  const { exaggeration, lines, minimum, moment, volume } = props;
+  const { children, exaggeration, lines, minimum, moment, volume } = props;
   const { height, ref, width } = useSize<HTMLDivElement>();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [stage, setStage] = React.useState<null | Stage>(null);
@@ -131,6 +135,7 @@ export function VolumeView(
         ref={canvasRef}
         role="img"
       />
+      {children}
     </div>
   );
 }

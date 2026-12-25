@@ -117,7 +117,7 @@ export function useScans(station: string, until: null | number) {
         setState((previous) =>
           previous.scans?.at(-1)?.key === scans.at(-1)?.key &&
           previous.scans?.length === scans.length
-            ? previous
+            ? { ...previous, error: null }
             : { error: null, scans },
         );
       } catch (error) {
