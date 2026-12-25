@@ -123,7 +123,7 @@ async function StationNexradFiles(props: {
           return (
             <li key={file.key}>
               <Link
-                className="hover:bg-accent focus-visible:bg-accent flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm"
+                className="hover:bg-accent focus-visible:bg-accent flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm pointer-coarse:py-3"
                 href={`/v2/stations/${props.stationCode}/radials/${file.key}`}
                 prefetch={false}
               >

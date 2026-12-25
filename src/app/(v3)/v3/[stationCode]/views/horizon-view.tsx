@@ -104,7 +104,7 @@ export function HorizonView(props: ViewProps) {
   return (
     <div className="absolute inset-0" ref={ref}>
       <div
-        className="absolute inset-0 cursor-ew-resize touch-pan-y"
+        className="absolute inset-0 cursor-ew-resize touch-none"
         onPointerDown={pick}
         onPointerMove={pick}
         style={{ insetBlockEnd: 20 }}
@@ -133,6 +133,7 @@ export function HorizonView(props: ViewProps) {
         {bearings.map((label, index) => (
           <text
             className="fill-white/80 stroke-black stroke-2 text-[10px] [paint-order:stroke]"
+            dx={index === 0 ? 4 : index === bearings.length - 1 ? -4 : 0}
             key={index}
             textAnchor={
               index === 0

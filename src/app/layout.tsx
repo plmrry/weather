@@ -26,11 +26,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { color: "white", media: "(prefers-color-scheme: light)" },
-    { color: "black", media: "(prefers-color-scheme: dark)" },
-  ],
+  colorScheme: "dark",
+  themeColor: "black",
 };
 
 export default function RootLayout({
@@ -41,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistMono.className} ${geist.className} ${geistPixel.className} color-foreground bg-background antialiased scheme-only-dark`}
+        className={`${geistMono.className} ${geist.className} ${geistPixel.className} bg-background text-foreground antialiased scheme-only-dark`}
       >
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}
