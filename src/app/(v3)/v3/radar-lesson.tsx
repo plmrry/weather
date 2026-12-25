@@ -18,7 +18,7 @@ const steps = [
     title: "It can tell shapes apart",
   },
   {
-    text: "The dish turns a full circle while pointing just above the horizon, tilts up a little, and goes around again. After 4 to 10 minutes it has looked at a whole stack of circles, up to 19.5° high. Together they make one scan, and that is what you see here from above, from the side and in 3D.",
+    text: "The dish turns a full circle while pointing just above the horizon, tilts up a little, and goes around again. After 4 to 10 minutes it has looked at a whole stack of circles, up to 19.5° high. Together they make one scan, and that is what you see here from above and in 3D.",
     title: "It scans the sky in circles",
   },
 ] as const;
@@ -67,8 +67,8 @@ export function RadarLesson() {
           The United States has about 160 of these radars, a network called
           NEXRAD. Each one publishes its raw measurements within minutes. Your
           browser downloads those files and draws every sample itself, so what
-          you see here hasn’t been smoothed or cleaned up, unless you turn on
-          “Fill gaps” or open the Motion view.
+          you see here hasn’t been smoothed or cleaned up, unless you open the
+          Motion view.
         </p>
       </section>
     </div>

@@ -27,7 +27,7 @@ export const pastStorms: PastStorm[] = [
   },
   {
     azimuth: 288,
-    detail: "April 2024. A slice through the hail core west of Omaha.",
+    detail: "April 2024. The hail core west of Omaha, from above.",
     groundKm: 92,
     kind: "hail",
     scanKey: "2024/04/26/KOAX/KOAX20240426_205150_V06",

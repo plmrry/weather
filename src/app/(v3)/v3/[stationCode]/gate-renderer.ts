@@ -1,6 +1,6 @@
 import type { MomentName } from "#/nexrad/records";
 import type { Sweep, Volume } from "#/nexrad/volume";
-import { beamWidthDegrees, effectiveEarthRadiusKm } from "#/nexrad/geometry";
+import { effectiveEarthRadiusKm } from "#/nexrad/geometry";
 import { toColorTable } from "./moments";
 
 /** The corners of the canvas in the units of a projection. */
@@ -12,8 +12,6 @@ export type Extent = {
 };
 
 export type Projection =
-  /** A vertical slice: km along the ground by km of height. */
-  | { azimuth: number; fillGaps: boolean; kind: "slice" }
   /** From above: km east by km north. */
   | { elevationNumber: number; kind: "plan" }
   /** The data as recorded: degrees of azimuth by km of range. */
@@ -46,14 +44,10 @@ uniform sampler2D colors;
 uniform vec4 extent;
 uniform int kind;
 uniform int tilt;
-uniform int tiltCount;
-uniform float sliceAzimuth;
-uniform bool fillGaps;
 uniform vec2 gateLayout;
 uniform vec4 tilts[${maxTilts}]; // elevation, layer, rows, gates
 
 const float earth = ${effectiveEarthRadiusKm.toFixed(3)};
-const float halfBeam = ${(beamWidthDegrees / 2).toFixed(4)};
 
 uint gateAt(int index, float azimuth, float range) {
   vec4 info = tilts[index];
@@ -72,25 +66,8 @@ void main() {
     float angle = ground / earth;
     float range = earth * sin(angle) / cos(radians(tilts[tilt].x) + angle);
     code = gateAt(tilt, degrees(atan(point.x, point.y)), range);
-  } else if (kind == 1) {
+  } else {
     code = gateAt(tilt, point.x, point.y);
-  } else if (point.y >= 0.0) {
-    float angle = abs(point.x) / earth;
-    float radius = earth + point.y;
-    vec2 offset = vec2(radius * sin(angle), radius * cos(angle) - earth);
-    float elevation = degrees(atan(offset.y, offset.x));
-    int nearest = 0;
-    float best = 1e9;
-    for (int i = 0; i < tiltCount; i++) {
-      float distance = abs(tilts[i].x - elevation);
-      if (distance < best) { best = distance; nearest = i; }
-    }
-    bool inside = elevation > tilts[0].x - halfBeam
-      && elevation < tilts[max(tiltCount - 1, 0)].x + halfBeam;
-    if (tiltCount > 0 && (best <= halfBeam || (fillGaps && inside))) {
-      float azimuth = sliceAzimuth + (point.x < 0.0 ? 180.0 : 0.0);
-      code = gateAt(nearest, azimuth, length(offset));
-    }
   }
 
   color = texelFetch(colors, ivec2(int(code), 0), 0);
@@ -190,7 +167,6 @@ export class GateRenderer {
     }
 
     gl.uniform4fv(this.uniform("tilts"), info);
-    gl.uniform1i(this.uniform("tiltCount"), tilts.length);
     gl.uniform2f(
       this.uniform("gateLayout"),
       layout.firstGateKm,
@@ -204,18 +180,12 @@ export class GateRenderer {
       extent.top,
     );
 
-    if (projection.kind === "slice") {
-      gl.uniform1i(this.uniform("kind"), 2);
-      gl.uniform1f(this.uniform("sliceAzimuth"), projection.azimuth);
-      gl.uniform1i(this.uniform("fillGaps"), projection.fillGaps ? 1 : 0);
-    } else {
-      const tilt = tilts.findIndex(
-        ({ elevationNumber }) => elevationNumber === projection.elevationNumber,
-      );
-      if (tilt === -1) return;
-      gl.uniform1i(this.uniform("kind"), projection.kind === "plan" ? 0 : 1);
-      gl.uniform1i(this.uniform("tilt"), tilt);
-    }
+    const tilt = tilts.findIndex(
+      ({ elevationNumber }) => elevationNumber === projection.elevationNumber,
+    );
+    if (tilt === -1) return;
+    gl.uniform1i(this.uniform("kind"), projection.kind === "plan" ? 0 : 1);
+    gl.uniform1i(this.uniform("tilt"), tilt);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 

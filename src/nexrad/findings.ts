@@ -54,7 +54,7 @@ export const patternLabels: Record<PatternKind, string> = {
 const patternViews: Record<PatternKind, { moment: string; view: string }> = {
   debris: { moment: "RHO", view: "plan" },
   downpour: { moment: "REF", view: "volume" },
-  hail: { moment: "REF", view: "slice" },
+  hail: { moment: "REF", view: "plan" },
   line: { moment: "REF", view: "contours" },
   rotation: { moment: "VEL", view: "plan" },
   widespread: { moment: "REF", view: "volume" },

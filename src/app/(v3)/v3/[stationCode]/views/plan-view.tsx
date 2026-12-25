@@ -145,14 +145,6 @@ export function PlanView(props: { focused: boolean } & ViewProps) {
               ))}
             </g>
             <g transform={`translate(${centerX} ${centerY})`}>
-              <line
-                className="stroke-white"
-                strokeDasharray="6 4"
-                x1={-direction.x * 460 * scale}
-                x2={direction.x * 460 * scale}
-                y1={-direction.y * 460 * scale}
-                y2={direction.y * 460 * scale}
-              />
               <circle className="fill-white" r={3} />
               <circle
                 className="fill-none stroke-white"

@@ -20,7 +20,7 @@ import { StationMap } from "./station-map";
 
 export const metadata: Metadata = {
   description:
-    "Raw NEXRAD radar from above, in slices and in 3D, with the most interesting weather right now",
+    "Raw NEXRAD radar from above and in 3D, with the most interesting weather right now",
   title: "Weather Café radar",
 };
 
