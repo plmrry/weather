@@ -212,7 +212,7 @@ async function Stations() {
 
           return (
             <Link
-              className="group absolute inset-0 cursor-pointer opacity-10 transition-opacity duration-200 [border-shape:polygon(var(--points))] not-supports-[border-shape:circle()]:[clip-path:polygon(var(--points))] hover:isolate hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-70"
+              className="group absolute inset-0 cursor-pointer opacity-10 transition-opacity duration-200 [border-shape:polygon(var(--points))] not-supports-[border-shape:circle()]:pointer-events-none hover:isolate hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-70"
               data-station-voronoi
               href={`/v2/stations/${stationId}`}
               key={stationId}
@@ -221,6 +221,9 @@ async function Stations() {
                 ["--points" as keyof React.CSSProperties]: `${polygonString}`,
               }}
             >
+              {/* Without border-shape, this is the part that can be pressed.
+                  Clipping the link itself would cut off the name. */}
+              <span className="pointer-events-auto absolute inset-0 hidden [clip-path:polygon(var(--points))] not-supports-[border-shape:circle()]:block" />
               <div
                 className="pointer-events-none absolute inset-s-(--x) inset-bs-(--y) size-2 rounded-full bg-white pointer-coarse:size-1.5"
                 data-station-dot
