@@ -64,14 +64,9 @@ export function HorizonView(props: ViewProps) {
         for (let gate = first; gate < last; gate++) {
           const code = data.codes[row * data.gateCount + gate];
           if (code < 2) continue;
-          // Velocity is strong in either direction; correlation when low.
+          // Velocity is strong in either direction.
           const value = toValue(data, code) ?? 0;
-          const magnitude =
-            moment === "VEL"
-              ? Math.abs(value)
-              : moment === "RHO"
-                ? -value
-                : value;
+          const magnitude = moment === "VEL" ? Math.abs(value) : value;
           if (magnitude > strength) {
             strength = magnitude;
             strongest = code;

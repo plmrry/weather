@@ -1,4 +1,4 @@
-import type { MomentName } from "#/nexrad/records";
+import type { ShownMoment } from "#/nexrad/records";
 import type { Sweep, Volume } from "#/nexrad/volume";
 import { effectiveEarthRadiusKm } from "#/nexrad/geometry";
 import { toColorTable } from "./moments";
@@ -91,7 +91,7 @@ export class GateRenderer {
   private gateTexture: null | WebGLTexture = null;
   private readonly gl: WebGL2RenderingContext;
   private layers = new Map<Sweep, { layer: number; uploaded: string }>();
-  private moment: MomentName | null = null;
+  private moment: null | ShownMoment = null;
   private readonly program: WebGLProgram;
   private readonly uniforms = new Map<string, null | WebGLUniformLocation>();
   private volume: null | Volume = null;
@@ -136,7 +136,7 @@ export class GateRenderer {
 
   draw(options: {
     extent: Extent;
-    moment: MomentName;
+    moment: ShownMoment;
     projection: Projection;
     volume: Volume;
   }) {
@@ -206,7 +206,7 @@ export class GateRenderer {
   }
 
   /** Sends only the sweeps that changed since the last frame to the GPU. */
-  private upload(volume: Volume, moment: MomentName, tilts: Sweep[]) {
+  private upload(volume: Volume, moment: ShownMoment, tilts: Sweep[]) {
     const { gl } = this;
     const width = Math.max(
       ...tilts.map((sweep) => sweep.moments[moment]?.gateCount ?? 0),

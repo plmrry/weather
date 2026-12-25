@@ -1,21 +1,13 @@
 import type { PatternKind } from "#/nexrad/find-patterns";
-import type { MomentName } from "#/nexrad/records";
+import type { ShownMoment } from "#/nexrad/records";
 
 export type Explanation = { text: string; title: string };
 
 /** What each measurement is. */
-export const momentExplanations: Record<MomentName, Explanation> = {
-  PHI: {
-    text: "Rain slows the pulse’s horizontal waves more than its vertical ones. This is how far apart they have drifted, added up along the beam. A quick climb with distance means heavy rain.",
-    title: "What is phase?",
-  },
+export const momentExplanations: Record<ShownMoment, Explanation> = {
   REF: {
     text: "How strongly the air bounces the radar’s pulse back. More drops, and above all bigger ones, bounce back more. Every 10 dBZ is ten times the echo: about 20 is light rain, 40 is heavy, and 60 often has hail in it.",
     title: "What is reflectivity?",
-  },
-  RHO: {
-    text: "Whether everything in a gate looks alike to the radar. All rain or all snow scores above 0.97. Hail and melting snow score lower. Birds, insects and tornado debris often fall below 0.8.",
-    title: "What is correlation?",
   },
   SW: {
     text: "How much the speeds differ inside a single gate, which forecasters call spectrum width. High values mean churning air or a sudden change in wind. Weak echoes make it noisy.",
@@ -25,25 +17,13 @@ export const momentExplanations: Record<MomentName, Explanation> = {
     text: "The Doppler shift shows how fast rain, bugs or dust move toward or away from the radar. Wind blowing across the beam doesn’t register, so a zero doesn’t have to mean calm.",
     title: "What is velocity?",
   },
-  ZDR: {
-    text: "Big raindrops flatten as they fall, so they echo more sideways than up and down and score above zero. Hail tumbles and looks round, so it stays near zero, even in a strong storm.",
-    title: "What is drop shape?",
-  },
 };
 
 /** How to read each measurement's colors. */
-export const colorExplanations: Record<MomentName, Explanation> = {
-  PHI: {
-    text: "The starting number means nothing by itself; watch how it changes with distance. The colors form a loop because 360° is the same as 0°.",
-    title: "Reading the colors",
-  },
+export const colorExplanations: Record<ShownMoment, Explanation> = {
   REF: {
     text: "Most echoes under about 5 dBZ don’t matter for rain. That works out to less than 0.1 mm an hour, and much of it can dry up before it lands. Faint isn’t always nothing, though: light snow, birds and insects show up here too.",
     title: "Why the faint colors rarely matter",
-  },
-  RHO: {
-    text: "Real values stop at 1. Anything above that is measurement noise, mostly in weak echoes.",
-    title: "Reading the colors",
   },
   SW: {
     text: "Brighter means more mixed speeds. Muted purple means echoes from two distances arrived together, so the radar couldn’t tell.",
@@ -51,10 +31,6 @@ export const colorExplanations: Record<MomentName, Explanation> = {
   },
   VEL: {
     text: "Blue comes toward the radar and orange moves away. Bright blue right beside bright orange can be rotation. Muted purple means echoes from two distances arrived together. Very fast wind can wrap around to the opposite color.",
-    title: "Reading the colors",
-  },
-  ZDR: {
-    text: "Gray is round, gold is flat like big raindrops, and blue is taller than wide, like some ice crystals.",
     title: "Reading the colors",
   },
 };
@@ -160,7 +136,7 @@ export function explainHeightScale(exaggeration: number): Explanation {
 export type explainHeightScale = typeof explainHeightScale;
 
 /** Why the 3D view leaves weak echoes out. */
-export function explainMinimum(moment: MomentName): Explanation {
+export function explainMinimum(moment: ShownMoment): Explanation {
   return {
     text:
       moment === "REF"

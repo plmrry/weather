@@ -1,5 +1,5 @@
 import * as d3 from "d3";
-import type { MomentChunk, MomentName } from "#/nexrad/records";
+import type { MomentChunk, ShownMoment } from "#/nexrad/records";
 import { toValue } from "#/nexrad/volume";
 
 type MomentStyle = {
@@ -23,17 +23,7 @@ function ramp(stops: [value: number, color: string][]) {
     .clamp(true);
 }
 
-export const momentStyles: Record<MomentName, MomentStyle> = {
-  PHI: {
-    description: "How far rain has shifted the two polarizations apart",
-    digits: 0,
-    domain: [0, 360],
-    label: "Phase",
-    minimum: 0,
-    scale: d3.scaleSequential(d3.interpolateRainbow).domain([0, 360]),
-    ticks: [0, 90, 180, 270, 360],
-    unit: "°",
-  },
+export const momentStyles: Record<ShownMoment, MomentStyle> = {
   // The order of hues weather radar has always used, on a dark ground.
   REF: {
     description: "How much energy comes back: rain, snow, hail",
@@ -56,23 +46,6 @@ export const momentStyles: Record<MomentName, MomentStyle> = {
     ]),
     ticks: [0, 15, 30, 45, 60, 75],
     unit: "dBZ",
-  },
-  RHO: {
-    description: "How alike the echoes are: rain near 1, birds and debris low",
-    digits: 2,
-    domain: [0.3, 1.05],
-    label: "Correlation",
-    minimum: 0.3,
-    scale: ramp([
-      [0.2, "#3b1c5a"],
-      [0.6, "#b0387f"],
-      [0.85, "#f58d5a"],
-      [0.95, "#f7e08a"],
-      [0.99, "#4f8f8b"],
-      [1.05, "#28475f"],
-    ]),
-    ticks: [0.4, 0.6, 0.8, 1],
-    unit: "",
   },
   SW: {
     description: "How mixed the speeds inside each gate are: turbulence",
@@ -107,29 +80,12 @@ export const momentStyles: Record<MomentName, MomentStyle> = {
     ticks: [-30, -15, 0, 15, 30],
     unit: "m/s",
   },
-  ZDR: {
-    description: "Flat or round: raindrops flatten, hail tumbles near zero",
-    digits: 1,
-    domain: [-2, 6],
-    label: "Drop shape",
-    minimum: -2,
-    scale: ramp([
-      [-4, "#7fb7e8"],
-      [-1, "#2f5f8f"],
-      [0, "#35353a"],
-      [1.5, "#7c5a1c"],
-      [3, "#d59a2b"],
-      [6, "#fff0b8"],
-    ]),
-    ticks: [-2, 0, 2, 4, 6],
-    unit: "dB",
-  },
 };
 
 const rangeFoldedColor = d3.rgb("#55486e");
 
 /** The color of each of the 256 codes a gate can hold, as RGBA bytes. */
-export function toColorTable(moment: MomentName, layout: MomentChunk) {
+export function toColorTable(moment: ShownMoment, layout: MomentChunk) {
   const { scale } = momentStyles[moment];
   const table = new Uint8Array(256 * 4);
   for (let code = 1; code < 256; code++) {
@@ -142,9 +98,9 @@ export function toColorTable(moment: MomentName, layout: MomentChunk) {
 }
 export type toColorTable = typeof toColorTable;
 
-export function formatMoment(moment: MomentName, value: number) {
+export function formatMoment(moment: ShownMoment, value: number) {
   const { digits, unit } = momentStyles[moment];
   const number = value.toFixed(digits).replace("-", "−");
-  return unit === "°" ? `${number}°` : `${number} ${unit}`.trim();
+  return `${number} ${unit}`;
 }
 export type formatMoment = typeof formatMoment;

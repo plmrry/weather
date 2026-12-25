@@ -1,5 +1,6 @@
 import { getCache } from "@vercel/functions";
 import type { Pattern, PatternKind } from "./find-patterns.ts";
+import type { ShownMoment } from "./records.ts";
 
 export type Finding = {
   scanKey: string;
@@ -52,15 +53,16 @@ export const patternLabels: Record<PatternKind, string> = {
 };
 
 /** The view that shows each kind of pattern best. */
-const patternViews: Record<PatternKind, { moment: string; view: string }> = {
-  debris: { moment: "RHO", view: "plan" },
-  downpour: { moment: "REF", view: "volume" },
-  hail: { moment: "REF", view: "plan" },
-  line: { moment: "REF", view: "contours" },
-  rotation: { moment: "VEL", view: "plan" },
-  widespread: { moment: "REF", view: "volume" },
-  wildlife: { moment: "RHO", view: "plan" },
-};
+const patternViews: Record<PatternKind, { moment: ShownMoment; view: string }> =
+  {
+    debris: { moment: "VEL", view: "plan" },
+    downpour: { moment: "REF", view: "volume" },
+    hail: { moment: "REF", view: "plan" },
+    line: { moment: "REF", view: "contours" },
+    rotation: { moment: "VEL", view: "plan" },
+    widespread: { moment: "REF", view: "volume" },
+    wildlife: { moment: "REF", view: "plan" },
+  };
 
 export function toFindingHref(
   finding: Pick<
