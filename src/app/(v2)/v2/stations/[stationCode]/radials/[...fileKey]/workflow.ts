@@ -1,11 +1,16 @@
 import * as d3 from "d3";
 import NexradLevel2Data from "nexrad-level-2-data";
 import { cacheLife, cacheTag } from "next/cache";
-import { getWritable } from "workflow";
+import { getWorkflowMetadata, getWritable } from "workflow";
+import type { ProcessedScan } from "#/nexrad/processed-scan";
 import { fetchNexradFile } from "#/app/(v2)/v2/stream/[...key]/fetch-nexrad-file";
+import { saveProcessedScan } from "#/nexrad/processed-scan";
 
+/** Only the daily `process-radials` schedule starts this; see `vercel.ts`. */
 export async function radialsWorkflow({ fileKey }: { fileKey: string }) {
   "use workflow";
+
+  const { workflowRunId } = getWorkflowMetadata();
 
   try {
     await writeLog(`Starting radials workflow for fileKey: ${fileKey}`);
@@ -19,6 +24,8 @@ export async function radialsWorkflow({ fileKey }: { fileKey: string }) {
     const stationCode = groups.stationCode;
 
     await processNexradFileStep({ fileKey, stationCode });
+
+    await publishProcessedScan({ fileKey, runId: workflowRunId, stationCode });
 
     return {
       fileKey,
@@ -156,6 +163,13 @@ async function processNexradFileStep({
   );
 
   return { success: true };
+}
+
+/** Lets the scan's page find this run and show what it wrote. */
+async function publishProcessedScan(scan: ProcessedScan) {
+  "use step";
+
+  await saveProcessedScan(scan);
 }
 
 async function writeLog(message: string) {

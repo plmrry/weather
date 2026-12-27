@@ -56,8 +56,7 @@ export function NexradViewerClient(props: {
     }
   };
 
-  // Each run costs money, so it waits for a click. Starting it on page load let
-  // crawlers start thousands of runs.
+  // The log is several megabytes, so it waits for a click.
   const handleStart = () => {
     startTransition(async () => {
       setFailed(false);
@@ -69,7 +68,7 @@ export function NexradViewerClient(props: {
         }
         setStarted(true);
       } catch (error) {
-        console.error("Starting the radials workflow failed:", error);
+        console.error("Reading the processing log failed:", error);
         setFailed(true);
       }
     });
@@ -84,11 +83,11 @@ export function NexradViewerClient(props: {
           focusableWhenDisabled
           onClick={handleStart}
         >
-          {isPending ? "Starting…" : "Process this scan"}
+          {isPending ? "Loading…" : "Show the processing log"}
         </Button>
         {failed && (
           <p className="text-sm" role="alert">
-            Couldn’t start processing. Try again.
+            Couldn’t load the processing log. Try again.
           </p>
         )}
       </div>
