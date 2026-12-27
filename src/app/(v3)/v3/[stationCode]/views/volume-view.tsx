@@ -7,12 +7,15 @@ import type { Volume } from "#/nexrad/volume";
 import { beamWidthDegrees, locateGate } from "#/nexrad/geometry";
 import { toValue } from "#/nexrad/volume";
 import type { ViewProps } from "./view-props";
+import { PlayButton } from "../controls";
 import { useSize } from "../gate-canvas";
 import { toColorTable } from "../moments";
+import { CameraTour } from "./camera-tour";
 
 const maxPoints = 450_000;
 const reachKm = 230;
 const ringsKm = [50, 100, 150, 200];
+const topsBinKm = 10;
 
 const vertexShader = `
 attribute float code;
@@ -44,6 +47,7 @@ type Stage = {
   points: THREE.Points;
   render: () => void;
   renderer: THREE.WebGLRenderer;
+  tour: CameraTour;
 };
 
 /** Every dot is one gate, placed where the beam really was in the air. */
@@ -58,6 +62,8 @@ export function VolumeView(
   const { height, ref, width } = useSize<HTMLDivElement>();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [stage, setStage] = React.useState<null | Stage>(null);
+  const [tops, setTops] = React.useState<ArrayLike<number>>([]);
+  const [playing, setPlaying] = React.useState(false);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -103,6 +109,18 @@ export function VolumeView(
     stage.render();
   }, [exaggeration, stage]);
 
+  React.useEffect(() => {
+    if (!stage || width === 0 || height === 0) return;
+    stage.tour.fit(tops, topsBinKm, exaggeration);
+  }, [exaggeration, height, stage, tops, width]);
+
+  React.useEffect(() => {
+    if (!stage || !playing) return;
+    stage.tour.play();
+    stage.render();
+    return () => stage.tour.pause();
+  }, [playing, stage]);
+
   // Rebuilding the cloud is the slow part, so do it once per finished sweep.
   let finishedSweeps = 0;
   for (const sweep of volume.sweeps.values()) {
@@ -112,7 +130,9 @@ export function VolumeView(
     if (!stage) return;
     const { material, points } = stage;
     points.geometry.dispose();
-    points.geometry = createCloud(volume, moment, minimum);
+    const cloud = createCloud(volume, moment, minimum);
+    points.geometry = cloud.geometry;
+    setTops(cloud.tops);
     const layout = volume.tilts(moment)[0]?.moments[moment];
     if (layout) {
       const texture = new THREE.DataTexture(
@@ -136,6 +156,9 @@ export function VolumeView(
         role="img"
       />
       {children}
+      <div className="absolute inset-s-3 inset-be-3">
+        <PlayButton onChange={setPlaying} playing={playing} />
+      </div>
     </div>
   );
 }
@@ -173,16 +196,19 @@ function createStage(canvas: HTMLCanvasElement) {
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
   controls.minDistance = 20;
   controls.target.set(0, 110, 0);
+  const tour = new CameraTour(camera, controls);
 
   // Draws only when something moved, so an idle view costs no battery.
   const render = () => {
-    frame ||= requestAnimationFrame(() => {
+    frame ||= requestAnimationFrame((now) => {
       frame = 0;
-      controls.update();
+      if (tour.advance(now)) render();
+      else controls.update();
       renderer.render(scene, camera);
     });
   };
   controls.addEventListener("change", render);
+  controls.addEventListener("end", render);
   controls.update();
 
   return {
@@ -194,14 +220,16 @@ function createStage(canvas: HTMLCanvasElement) {
       material.dispose();
       renderer.dispose();
     },
-    stage: { camera, ground, material, points, render, renderer },
+    stage: { camera, ground, material, points, render, renderer, tour },
   };
 }
 
 function createCloud(volume: Volume, moment: ShownMoment, minimum: number) {
   const geometry = new THREE.BufferGeometry();
+  /** The highest echo at each distance, which the camera makes room for. */
+  const tops = new Float32Array(Math.ceil(reachKm / topsBinKm));
   const tilts = volume.tilts(moment).filter(({ complete }) => complete);
-  if (tilts.length === 0) return geometry;
+  if (tilts.length === 0) return { geometry, tops };
 
   const isShown = (value: null | number) =>
     value !== null &&
@@ -271,6 +299,7 @@ function createCloud(volume: Volume, moment: ShownMoment, minimum: number) {
         sweep.elevationDegrees,
       );
       const size = Math.max(data.gateSizeKm, rangeKm * beam * 0.8);
+      const before = length;
       for (let row = 0; row < sweep.rowCount; row++) {
         const code = data.codes[row * data.gateCount + gate];
         if (!shown[code]) continue;
@@ -283,6 +312,10 @@ function createCloud(volume: Volume, moment: ShownMoment, minimum: number) {
         codes[length] = code;
         sizes[length] = size;
         length++;
+      }
+      if (length > before) {
+        const bin = Math.floor(groundKm / topsBinKm);
+        tops[bin] = Math.max(tops[bin], heightKm);
       }
     }
   }
@@ -299,7 +332,7 @@ function createCloud(volume: Volume, moment: ShownMoment, minimum: number) {
     "sizeKm",
     new THREE.BufferAttribute(sizes.subarray(0, length), 1),
   );
-  return geometry;
+  return { geometry, tops };
 }
 
 /** A steady pseudo-random number in [0, 1), so the cloud doesn't flicker. */

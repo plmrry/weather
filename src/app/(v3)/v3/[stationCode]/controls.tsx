@@ -1,9 +1,31 @@
 "use client";
+import { Button } from "@base-ui/react/button";
 import { Select } from "@base-ui/react/select";
 import { Slider } from "@base-ui/react/slider";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PauseIcon, PlayIcon } from "lucide-react";
 import type { Explanation } from "#/app/(v3)/v3/explanations";
 import { Explain } from "#/app/(v3)/v3/explain";
+
+export function PlayButton(props: {
+  onChange: (playing: boolean) => void;
+  playing: boolean;
+}) {
+  const { onChange, playing } = props;
+  return (
+    <Button
+      aria-label={playing ? "Pause" : "Play"}
+      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      onClick={() => onChange(!playing)}
+    >
+      {playing ? (
+        <PauseIcon aria-hidden className="size-5" />
+      ) : (
+        <PlayIcon aria-hidden className="size-5" />
+      )}
+    </Button>
+  );
+}
+export type PlayButton = typeof PlayButton;
 
 /** A control under its label, with the explanation beside the label. */
 function Field(props: {
