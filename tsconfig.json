@@ -6,13 +6,19 @@
     "incremental": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "module": "esnext",
     "moduleResolution": "bundler",
     "noEmit": true,
     "noErrorTruncation": true,
     "paths": {
-      "#/*": ["./src/*"]
+      "#/*": [
+        "./src/*"
+      ]
     },
     "plugins": [
       {
@@ -25,10 +31,18 @@
     "strictNullChecks": true,
     "target": "ESNext",
     "tsBuildInfoFile": "node_modules/.tsbuildinfo",
-    "types": ["node"],
-    "useUnknownInCatchVariables": true
+    "types": [
+      "node"
+    ],
+    "useUnknownInCatchVariables": true,
+    "esModuleInterop": true
   },
-  "exclude": ["node_modules", ".archive", "$archive-*", "**/$archive-*"],
+  "exclude": [
+    "node_modules",
+    ".archive",
+    "$archive-*",
+    "**/$archive-*"
+  ],
   "include": [
     "*.ts",
     "*.mts",
