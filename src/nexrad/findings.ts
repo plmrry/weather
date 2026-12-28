@@ -25,7 +25,7 @@ const secondsPerWeek = 7 * 86_400;
  * that a late or failed run leaves the previous report up.
  */
 function openCache() {
-  return getCache({ namespace: "radar-findings" });
+  return getCache({ namespace: "workflow-radar-findings" });
 }
 
 export async function saveFindingsReport(report: FindingsReport) {

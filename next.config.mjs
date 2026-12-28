@@ -9,7 +9,7 @@ const nextConfig = {
         headers: [
           {
             key: "Permissions-Policy",
-            value: "geolocation=(self), camera=(), microphone=()",
+            value: "geolocation=(self)",
           },
         ],
         source: "/:path*",
