@@ -1,11 +1,16 @@
 import * as d3 from "d3";
 import NexradLevel2Data from "nexrad-level-2-data";
 import { cacheLife, cacheTag } from "next/cache";
-import { getWritable } from "workflow";
+import { getWorkflowMetadata, getWritable } from "workflow";
+import type { ProcessedScan } from "#/nexrad/processed-scan";
 import { fetchNexradFile } from "#/app/(v2)/v2/stream/[...key]/fetch-nexrad-file";
+import { saveProcessedScan } from "#/nexrad/processed-scan";
 
+/** Only the daily `process-radials` schedule starts this; see `vercel.ts`. */
 export async function radialsWorkflow({ fileKey }: { fileKey: string }) {
   "use workflow";
+
+  const { workflowRunId } = getWorkflowMetadata();
 
   try {
     await writeLog(`Starting radials workflow for fileKey: ${fileKey}`);
@@ -18,11 +23,9 @@ export async function radialsWorkflow({ fileKey }: { fileKey: string }) {
 
     const stationCode = groups.stationCode;
 
-    const array = await fetchNexradFileStep({ fileKey });
+    await processNexradFileStep({ fileKey, stationCode });
 
-    await writeLog(`Fetched Nexrad file for fileKey: ${fileKey}`);
-
-    await processNexradFileStep({ array, stationCode });
+    await publishProcessedScan({ fileKey, runId: workflowRunId, stationCode });
 
     return {
       fileKey,
@@ -34,12 +37,6 @@ export async function radialsWorkflow({ fileKey }: { fileKey: string }) {
     await finalizeStream({ namespace: "radar:elevation:radial" });
     await finalizeStream({ namespace: "radar:elevation:radial:gate" });
   }
-}
-
-async function fetchNexradFileStep({ fileKey }: { fileKey: string }) {
-  "use step";
-
-  return fetchNexradFileCached({ fileKey });
 }
 
 async function fetchNexradFileCached({ fileKey }: { fileKey: string }) {
@@ -58,14 +55,22 @@ async function fetchNexradFileCached({ fileKey }: { fileKey: string }) {
   return typedArray;
 }
 
+/**
+ * Fetches the file itself instead of taking it as an argument. Workflows stores
+ * everything passed between steps, and a radar file is several megabytes.
+ */
 async function processNexradFileStep({
-  array,
+  fileKey,
   stationCode,
 }: {
-  array: Uint8Array;
+  fileKey: string;
   stationCode: string;
 }) {
   "use step";
+
+  const array = await fetchNexradFileCached({ fileKey });
+
+  await writeLog(`Fetched Nexrad file for fileKey: ${fileKey}`);
 
   await writeLog(
     `[${stationCode}] Processing Nexrad file of size: ${array.length}`,
@@ -158,6 +163,13 @@ async function processNexradFileStep({
   );
 
   return { success: true };
+}
+
+/** Lets the scan's page find this run and show what it wrote. */
+async function publishProcessedScan(scan: ProcessedScan) {
+  "use step";
+
+  await saveProcessedScan(scan);
 }
 
 async function writeLog(message: string) {

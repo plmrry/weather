@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import type { MomentName } from "#/nexrad/records";
+import type { ShownMoment } from "#/nexrad/records";
 import type { Volume } from "#/nexrad/volume";
 import type { Extent, Projection } from "./gate-renderer";
 import { GateRenderer } from "./gate-renderer";
@@ -11,7 +11,7 @@ const maxPixelRatio = 2;
 export function GateCanvas(props: {
   extent: Extent;
   height: number;
-  moment: MomentName;
+  moment: ShownMoment;
   projection: Projection;
   revision: number;
   volume: Volume;

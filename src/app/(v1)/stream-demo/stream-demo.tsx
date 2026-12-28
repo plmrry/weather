@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Button } from "@base-ui/react/button";
 import { getBeamHeight } from "#/get-beam-height";
 import { readNdjson } from "#/read-ndjson";
 import { MIN_REFLECTIVITY_DBZ, StreamRecord } from "./record";
@@ -348,14 +349,14 @@ export function StreamDemo() {
       aria-label="JSON stream demo"
       className="grid justify-items-start gap-2"
     >
-      <button
-        className="hover:bg-muted rounded-md border px-3 py-2 text-sm font-medium disabled:opacity-50"
+      <Button
+        className="min-h-11 cursor-pointer rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
         disabled={status === "loading"}
         onClick={fetchStream}
         type="button"
       >
         fetch stream
-      </button>
+      </Button>
       {status !== "idle" && (
         <>
           <progress

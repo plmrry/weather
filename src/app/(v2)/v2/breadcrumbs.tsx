@@ -32,15 +32,17 @@ export function Breadcrumbs() {
     .filter((breadcrumb) => exclude[breadcrumb.label] !== true);
   return (
     <nav aria-label="Breadcrumb">
-      <ul className="rule-dashed flex gap-x-4 rule rule-color-white rule-inset-1.5 rule-opacity-50 rule-style-dotted">
+      <ul className="rule-dashed flex flex-wrap justify-center gap-x-4 rule rule-color-white rule-inset-1.5 rule-opacity-50 rule-style-dotted">
         {breadcrumbs.map((breadcrumb, index) => (
           <li key={index}>
             {breadcrumb.current ? (
-              <span>{breadcrumb.label}</span>
+              <span className="block py-2 wrap-anywhere">
+                {breadcrumb.label}
+              </span>
             ) : (
               <Link
                 aria-current={breadcrumb.current}
-                className="text-muted-primary font-light underline decoration-dotted opacity-50 aria-current:font-bold"
+                className="text-muted-primary block py-2 font-light underline decoration-dotted opacity-50 aria-current:font-bold"
                 href={breadcrumb.href}
               >
                 {breadcrumb.label}

@@ -1,7 +1,19 @@
 import { decompressBzip2 } from "./bzip2.ts";
 
-export const momentNames = ["REF", "VEL", "SW", "ZDR", "PHI", "RHO"] as const;
+/**
+ * What gets decoded. The pattern scan needs drop shape (ZDR) and correlation
+ * (RHO) to tell hail, debris and animals from rain, though no view shows them.
+ */
+export const momentNames = ["REF", "VEL", "SW", "ZDR", "RHO"] as const;
 export type MomentName = (typeof momentNames)[number];
+
+/** The measurements a reader can choose from. */
+export const shownMoments = [
+  "REF",
+  "VEL",
+  "SW",
+] as const satisfies readonly MomentName[];
+export type ShownMoment = (typeof shownMoments)[number];
 
 /**
  * One moment for a run of radials. Codes are what the radar recorded, one byte

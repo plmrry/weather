@@ -1,11 +1,13 @@
 import React from "react";
 import * as d3 from "d3";
+import { io } from "next/cache";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { start } from "workflow/api";
+import { getRun } from "workflow/api";
 import { fetchRadarStationDetails } from "#/app/(v2)/v2/stations/[stationCode]/fetch-station-details";
 import { NexradViewerClient } from "#/app/(v2)/v2/stations/[stationCode]/radials/[...fileKey]/nexrad-viewer-client.tsx";
+import { readProcessedScan } from "#/nexrad/processed-scan";
 import { RadarRenderStats } from "./radar-render-stats";
-import { radialsWorkflow } from "./workflow";
 
 export default async function StationRadialsPage(
   props: PageProps<"/v2/stations/[stationCode]/radials/[...fileKey]">,
@@ -38,11 +40,37 @@ async function NexradViewer(props: {
     notFound();
   }
 
+  await io();
+  const latest = await readProcessedScan().catch((error: unknown) => {
+    console.error("Reading the processed scan failed:", error);
+    return null;
+  });
+
+  // Visits never start a run. The daily schedule in `vercel.ts` does.
+  if (latest?.fileKey !== fileKey) {
+    return (
+      <p className="py-4 text-sm">
+        This scan hasn’t been processed. One scan is processed each day.{" "}
+        {latest && (
+          <Link
+            className="underline underline-offset-4"
+            href={`/v2/stations/${latest.stationCode}/radials/${latest.fileKey}`}
+            prefetch={false}
+          >
+            See the latest one
+          </Link>
+        )}
+      </p>
+    );
+  }
+
+  const { runId } = latest;
+
   return (
     <NexradViewerClient
       getWorkflowStreams={async () => {
         "use server";
-        const run = await start(radialsWorkflow, [{ fileKey }]);
+        const run = getRun(runId);
         return [
           {
             namespace: "logs",
@@ -95,7 +123,7 @@ export async function RadarStationDetails(props: {
   return (
     <dl
       aria-label="Radar station details"
-      className="bg-card grid grid-cols-3 gap-x-4 gap-y-2 rounded-lg border border-border px-4 py-3 text-sm [text-wrap-mode:nowrap]"
+      className="bg-card grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-border px-4 py-3 text-sm sm:grid-cols-3 sm:text-nowrap"
     >
       <div>
         <dt className="text-muted-foreground text-xs">Station code</dt>

@@ -9,7 +9,7 @@ type PastStorm = { title: string } & Pick<
 export const pastStorms: PastStorm[] = [
   {
     azimuth: 309,
-    detail: "March 2023. Debris lofted by the tornado, seen from Jackson.",
+    detail: "March 2023. Wind toward and away from the radar, side by side.",
     groundKm: 109,
     kind: "debris",
     scanKey: "2023/03/25/KDGX/KDGX20230325_010651_V06",
@@ -27,7 +27,7 @@ export const pastStorms: PastStorm[] = [
   },
   {
     azimuth: 288,
-    detail: "April 2024. A slice through the hail core west of Omaha.",
+    detail: "April 2024. The hail core west of Omaha, from above.",
     groundKm: 92,
     kind: "hail",
     scanKey: "2024/04/26/KOAX/KOAX20240426_205150_V06",

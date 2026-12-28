@@ -1,11 +1,11 @@
 import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUsRadarStations } from "#/app/(v2)/v2/get-us-radar-stations";
 import { isStationCode } from "#/nexrad/archive";
 import { getSiteLines } from "../get-site-lines";
 import { Explorer } from "./explorer";
+import { LoadingIndicator } from "./loading-indicator";
 
 export async function generateMetadata(
   props: PageProps<"/v3/[stationCode]">,
@@ -20,11 +20,11 @@ export async function generateMetadata(
 
 export default function ExplorerPage(props: PageProps<"/v3/[stationCode]">) {
   return (
-    <main className="flex h-dvh flex-col">
+    <main className="flex h-[calc(100dvh-3.5rem)] flex-col sideways:h-auto sideways:min-h-[calc(100dvh-3.5rem)]">
       <React.Suspense
         fallback={
-          <div className="flex h-14 items-center ps-3">
-            <Title name="Loading radar…" />
+          <div className="relative grow">
+            <LoadingIndicator state="empty" />
           </div>
         }
         name="ExplorerPage"
@@ -62,15 +62,8 @@ async function Station(props: { params: Promise<{ stationCode: string }> }) {
 function Title(props: { code?: string; name: string }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <Link
-        aria-label="Back to all radars"
-        className="-ms-2 grid size-12 shrink-0 place-items-center rounded-full text-4xl leading-none hover:bg-white/15"
-        href="/v3"
-      >
-        ☕
-      </Link>
       <h1 className="min-w-0 truncate text-lg font-medium">{props.name}</h1>
-      <span className="font-mono text-sm text-white/60 max-sm:hidden">
+      <span className="font-mono text-sm text-white/60 max-sm:hidden sideways:hidden">
         {props.code}
       </span>
     </div>

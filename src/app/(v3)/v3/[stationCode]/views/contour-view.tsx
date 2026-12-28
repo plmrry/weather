@@ -2,7 +2,6 @@
 import React from "react";
 import { geoPath, geoTransform } from "d3";
 import { contours } from "d3-contour";
-import { PauseIcon, PlayIcon } from "lucide-react";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
 import type { Scan } from "#/nexrad/archive";
 import type { WeatherGrid } from "#/nexrad/weather-grid";
@@ -16,7 +15,9 @@ import {
   gridSize,
   toWeatherGrid,
 } from "#/nexrad/weather-grid";
+import { PlainSlider, PlayButton } from "../controls";
 import { useSize } from "../gate-canvas";
+import { LoadingIndicator } from "../loading-indicator";
 import { momentStyles } from "../moments";
 import { formatTime } from "../time";
 import { toPath } from "./plan-view";
@@ -162,7 +163,18 @@ export function ContourView(props: { lines: SiteLines; scans: Scan[] }) {
             maskImage: `radial-gradient(circle ${gridRadiusKm * scale}px, black 85%, transparent)`,
           }}
         />
-        <p className="absolute inset-s-3 inset-bs-2 text-xs text-white/70">
+        <LoadingIndicator
+          state={ready ? "done" : grids.length === 0 ? "empty" : "partial"}
+        />
+        {failed > 0 && failed === scans.length && (
+          <p
+            className="absolute inset-x-0 inset-bs-1/3 px-6 text-center text-sm"
+            role="alert"
+          >
+            Couldn’t load these scans.
+          </p>
+        )}
+        <p className="absolute inset-s-3 inset-e-28 inset-bs-2 text-xs text-white/70">
           {ready && grids.length > 0 && !hasEcho ? (
             "No rain or snow near this radar in these scans."
           ) : speed >= 5 ? (
@@ -174,31 +186,18 @@ export function ContourView(props: { lines: SiteLines; scans: Scan[] }) {
         </p>
       </div>
       <div className="flex items-center gap-3 px-3 py-2">
-        <button
-          aria-label={playing ? "Pause" : "Play"}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black"
-          onClick={() => setPlaying(!playing)}
-          type="button"
-        >
-          {playing ? (
-            <PauseIcon aria-hidden className="size-5" />
-          ) : (
-            <PlayIcon aria-hidden className="size-5" />
-          )}
-        </button>
-        <input
-          aria-label="Time"
-          aria-valuetext={timestamp ? formatTime(timestamp) : undefined}
-          className="min-w-0 grow accent-white"
+        <PlayButton onChange={setPlaying} playing={playing} />
+        <PlainSlider
+          label="Time"
           max={last}
           min={0}
-          onChange={(event) => {
+          onChange={(value) => {
             setPlaying(false);
-            setPosition(event.currentTarget.valueAsNumber);
+            setPosition(value);
           }}
           step={0.05}
-          type="range"
           value={shown}
+          valueText={timestamp ? formatTime(timestamp) : undefined}
         />
         <span className="w-32 shrink-0 text-end text-sm tabular-nums">
           {ready && timestamp

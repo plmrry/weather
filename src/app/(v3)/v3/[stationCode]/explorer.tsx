@@ -1,20 +1,20 @@
 "use client";
 import React from "react";
 import { preconnect } from "react-dom";
+import { Button } from "@base-ui/react/button";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { format } from "d3";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import type { Explanation } from "#/app/(v3)/v3/explanations";
 import type { SiteLines } from "#/app/(v3)/v3/get-site-lines";
-import type { MomentName } from "#/nexrad/records";
+import type { ShownMoment } from "#/nexrad/records";
 import { Explain } from "#/app/(v3)/v3/explain";
 import {
-  bearingExplanation,
   colorExplanations,
   explainHeightScale,
   explainMinimum,
-  fillGapsExplanation,
   gatesExplanation,
   heightExplanation,
   momentExplanations,
@@ -23,47 +23,38 @@ import {
 } from "#/app/(v3)/v3/explanations";
 import { archiveOrigin, parseScanKey } from "#/nexrad/archive";
 import { locateGate, slantRangeKm, toCompass } from "#/nexrad/geometry";
-import { momentNames } from "#/nexrad/records";
+import { shownMoments } from "#/nexrad/records";
 import { toValue } from "#/nexrad/volume";
+import type { LoadingState } from "./loading-indicator";
 import type { Probe, ViewProps } from "./views/view-props";
+import { SelectField, SliderField } from "./controls";
+import { LoadingIndicator } from "./loading-indicator";
 import { formatMoment, momentStyles } from "./moments";
 import { formatTime } from "./time";
 import { useScan, useScans } from "./use-scan";
-import { HorizonView } from "./views/horizon-view";
 import { PlanView } from "./views/plan-view";
-import { SliceView } from "./views/slice-view";
 import { UnrolledView } from "./views/unrolled-view";
 
 // The libraries behind these two are large, so they load when first opened.
 const VolumeView = dynamic(
   () => import("./views/volume-view").then((module) => module.VolumeView),
-  { ssr: false },
+  { loading: () => <LoadingIndicator state="empty" />, ssr: false },
 );
 const ContourView = dynamic(
   () => import("./views/contour-view").then((module) => module.ContourView),
-  { ssr: false },
+  { loading: () => <LoadingIndicator state="empty" />, ssr: false },
 );
 
 const views = [
-  {
-    hint: "Tap to read a gate and aim the slice.",
-    id: "plan",
-    label: "Above",
-  },
-  {
-    hint: "A wall cut through the storm along one bearing.",
-    id: "slice",
-    label: "Slice",
-  },
   {
     hint: "Every gate where it was in the air. Drag to orbit.",
     id: "volume",
     label: "3D",
   },
   {
-    hint: "The whole sky, seen from the radar tower.",
-    id: "horizon",
-    label: "Horizon",
+    hint: "Tap to read a gate.",
+    id: "plan",
+    label: "Above",
   },
   {
     hint: "The sweep as recorded: bearing across, distance up.",
@@ -77,6 +68,11 @@ const views = [
   },
 ] as const;
 type ViewId = (typeof views)[number]["id"];
+
+const momentItems = shownMoments.map((name) => ({
+  label: momentStyles[name].label,
+  value: name,
+}));
 
 const formatCount = format(".3s");
 
@@ -92,14 +88,24 @@ export function Explorer(props: {
   const search = useSearchParams();
   const [initial] = React.useState(() => readSearch(search, station));
   const [view, setView] = React.useState<ViewId>(initial.view);
-  const [moment, setMoment] = React.useState<MomentName>(initial.moment);
+  // 3D keeps its own measurement, so it opens on reflectivity whatever the
+  // other views show.
+  const [volumeMoment, setVolumeMoment] = React.useState<ShownMoment>(
+    initial.view === "volume" ? initial.moment : "REF",
+  );
+  const [flatMoment, setFlatMoment] = React.useState<ShownMoment>(
+    initial.view === "volume" ? "REF" : initial.moment,
+  );
+  const [moment, setMoment] =
+    view === "volume"
+      ? [volumeMoment, setVolumeMoment]
+      : [flatMoment, setFlatMoment];
   const [probe, setProbe] = React.useState<Probe>(initial.probe);
   const [pinnedKey, setPinnedKey] = React.useState(initial.scanKey);
   const [tiltIndex, setTiltIndex] = React.useState(0);
-  const [exaggeration, setExaggeration] = React.useState(8);
-  const [fillGaps, setFillGaps] = React.useState(false);
+  const [exaggeration, setExaggeration] = React.useState(20);
   const [minimums, setMinimums] = React.useState<
-    Partial<Record<MomentName, number>>
+    Partial<Record<ShownMoment, number>>
   >({});
 
   // A link to an old scan shows the hour around it instead of the present.
@@ -145,6 +151,22 @@ export function Explorer(props: {
     volume,
   };
 
+  // A minute-old animation is still worth watching when a refresh fails.
+  const error =
+    view === "contours" ? !scans && listError : (scan.error ?? listError);
+  const isSilent = scans?.length === 0 && !pinnedKey;
+  // The 3D view only draws finished sweeps; the others draw every radial.
+  const hasPicture =
+    view === "volume"
+      ? tilts.some(({ complete }) => complete)
+      : tilts.length > 0;
+  const loadingState: LoadingState =
+    error || isSilent || scan.status !== "loading"
+      ? "done"
+      : hasPicture
+        ? "partial"
+        : "empty";
+
   const reading = tilt ? readProbe(tilt, moment, probe) : null;
   const usesTilt = view === "plan" || view === "unrolled";
 
@@ -159,8 +181,8 @@ export function Explorer(props: {
   };
 
   return (
-    <div className="flex min-h-0 grow flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
+    <div className="flex min-h-0 grow flex-col sideways:grid sideways:grid-cols-[minmax(0,1fr)_25rem] sideways:grid-rows-[3rem_3rem_1.5625rem_1fr]">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
         {children}
         {view !== "contours" && (
           <div className="flex shrink-0 items-center">
@@ -186,73 +208,67 @@ export function Explorer(props: {
           </div>
         )}
       </header>
-      <div
+      <ToggleGroup
         aria-label="View"
-        className="flex shrink-0 scrollbar-none gap-1 overflow-x-auto px-3 pbe-2"
-        role="group"
+        className="flex shrink-0 scrollbar-none gap-1 overflow-x-auto px-3 pbe-2 max-sm:gap-0 sideways:gap-0"
+        onValueChange={([id]) => {
+          // Pressing the current view would leave none, so that does nothing.
+          if (!id) return;
+          setView(id);
+          if (id !== "contours") setNeedsVolume(true);
+        }}
+        value={[view]}
       >
         {views.map(({ id, label }) => (
-          <button
-            aria-pressed={view === id}
-            className="h-10 shrink-0 cursor-pointer rounded-full px-4 text-sm text-white/70 aria-pressed:bg-white aria-pressed:text-black"
+          <Toggle
+            className="h-10 shrink-0 cursor-pointer rounded-full px-4 text-sm text-white/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-pressed:bg-white data-pressed:text-black data-pressed:focus-visible:outline-black max-sm:grow max-sm:px-1 sideways:grow sideways:px-1"
             key={id}
-            onClick={() => {
-              setView(id);
-              if (id !== "contours") setNeedsVolume(true);
-            }}
-            type="button"
+            value={id}
           >
             {label}
-          </button>
+          </Toggle>
         ))}
-      </div>
+      </ToggleGroup>
 
       <p className="shrink-0 px-3 pbe-2 text-xs text-white/70">
         {views.find(({ id }) => id === view)?.hint}{" "}
         <Explain key={view} {...viewExplanations[view]} />
       </p>
 
-      <div className="relative min-h-0 grow border-y border-white/15">
+      <div className="relative min-h-0 grow border-y border-white/15 select-none sideways:sticky sideways:inset-bs-14 sideways:col-start-1 sideways:row-span-full sideways:row-start-1 sideways:h-[calc(100dvh-3.5rem)] sideways:border-e sideways:border-be-0">
         {view === "plan" && (
-          <div className="absolute inset-0 grid grid-rows-[1fr_minmax(7rem,24%)] divide-y divide-white/15">
-            <div className="relative">
-              <PlanView {...viewProps} focused={initial.scanKey !== null} />
-            </div>
-            <div className="relative">
-              <SliceView
-                {...viewProps}
-                compact
-                fillGaps={fillGaps}
-                reachKm={180}
-              />
-            </div>
-          </div>
+          <PlanView {...viewProps} focused={initial.scanKey !== null} />
         )}
-        {view === "slice" && (
-          <SliceView {...viewProps} fillGaps={fillGaps} reachKm={180} />
-        )}
-        {view === "horizon" && <HorizonView {...viewProps} />}
         {view === "unrolled" && <UnrolledView {...viewProps} />}
         {view === "volume" && (
           <VolumeView
             {...viewProps}
             exaggeration={exaggeration}
             minimum={deferredMinimum}
-          />
+          >
+            {/* Inside, so it takes over once the view's own code is here. */}
+            <LoadingIndicator state={loadingState} />
+          </VolumeView>
         )}
-        {view === "contours" && scans && (
-          <ContourView lines={lines} scans={scans} />
+        {view === "contours" &&
+          (scans ? (
+            <ContourView lines={lines} scans={scans} />
+          ) : (
+            <LoadingIndicator state={error ? "done" : "empty"} />
+          ))}
+        {view !== "contours" && view !== "volume" && (
+          <LoadingIndicator state={loadingState} />
         )}
 
-        {view !== "contours" && (scan.error ?? listError) && (
+        {error && (
           <p
             className="absolute inset-x-0 inset-bs-1/3 px-6 text-center text-sm"
             role="alert"
           >
-            {scan.error ?? listError}
+            {error}
           </p>
         )}
-        {scans?.length === 0 && !pinnedKey && (
+        {isSilent && (
           <p className="absolute inset-x-0 inset-bs-1/3 px-6 text-center text-sm">
             This radar hasn’t sent anything since yesterday.
           </p>
@@ -261,77 +277,36 @@ export function Explorer(props: {
 
       {view !== "contours" && (
         <div className="shrink-0 space-y-2 px-3 pbs-2 pbe-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-end gap-x-4">
-            <Field
+          <div className="flex items-end gap-x-4 gap-y-2 max-[389px]:flex-wrap max-sm:gap-x-3 sideways:gap-x-3">
+            <SelectField
+              // Two sliders don't fit beside it on the smallest phones.
+              className={
+                view === "volume"
+                  ? "w-36 max-[389px]:w-[calc(100vw-1.5rem)]"
+                  : "w-36"
+              }
               explanation={momentExplanations[moment]}
-              id="measurement"
+              items={momentItems}
               label="Measurement"
-            >
-              <select
-                className="h-10 rounded-md border border-white/25 bg-black px-2 text-base text-white"
-                id="measurement"
-                onChange={(event) => {
-                  setMoment(event.currentTarget.value as MomentName);
-                }}
-                value={moment}
-              >
-                {momentNames.map((name) => (
-                  <option key={name} value={name}>
-                    {momentStyles[name].label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+              onChange={setMoment}
+              value={moment}
+            />
             {usesTilt && tilts.length > 0 && (
-              <Field explanation={tiltExplanation} id="tilt" label="Tilt">
-                <select
-                  className="h-10 rounded-md border border-white/25 bg-black px-2 text-base text-white tabular-nums"
-                  id="tilt"
-                  onChange={(event) => {
-                    setTiltIndex(Number(event.currentTarget.value));
-                  }}
-                  value={Math.min(tiltIndex, tilts.length - 1)}
-                >
-                  {tilts.map((sweep, index) => (
-                    <option key={sweep.elevationNumber} value={index}>
-                      {sweep.elevationDegrees.toFixed(1)}°
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            )}
-            {view === "slice" && (
-              <>
-                <Slider
-                  explanation={bearingExplanation}
-                  label={`Bearing ${probe.azimuth.toFixed(0)}° ${toCompass(probe.azimuth)}`}
-                  max={359}
-                  min={0}
-                  onChange={(azimuth) => setProbe({ ...probe, azimuth })}
-                  value={Math.round(probe.azimuth)}
-                />
-                <Field
-                  explanation={fillGapsExplanation}
-                  id="fill-gaps"
-                  label="Fill gaps"
-                >
-                  <span className="grid h-10 place-items-center">
-                    <input
-                      checked={fillGaps}
-                      className="size-6 cursor-pointer accent-white"
-                      id="fill-gaps"
-                      onChange={(event) => {
-                        setFillGaps(event.currentTarget.checked);
-                      }}
-                      type="checkbox"
-                    />
-                  </span>
-                </Field>
-              </>
+              <SelectField
+                className="w-24"
+                explanation={tiltExplanation}
+                items={tilts.map(({ elevationDegrees }, index) => ({
+                  label: `${elevationDegrees.toFixed(1)}°`,
+                  value: index,
+                }))}
+                label="Tilt"
+                onChange={setTiltIndex}
+                value={Math.min(tiltIndex, tilts.length - 1)}
+              />
             )}
             {view === "volume" && (
               <>
-                <Slider
+                <SliderField
                   explanation={explainMinimum(moment)}
                   label={`From ${formatMoment(moment, minimum)}`}
                   max={momentStyles[moment].domain[1]}
@@ -339,10 +314,9 @@ export function Explorer(props: {
                   onChange={(value) => {
                     setMinimums({ ...minimums, [moment]: value });
                   }}
-                  step={moment === "RHO" ? 0.05 : 1}
                   value={minimum}
                 />
-                <Slider
+                <SliderField
                   explanation={explainHeightScale(exaggeration)}
                   label={`Height ×${exaggeration}`}
                   max={20}
@@ -360,7 +334,7 @@ export function Explorer(props: {
           </div>
 
           <div className="flex items-start justify-between gap-4 text-xs text-white/60 tabular-nums">
-            {usesTilt || view === "slice" ? (
+            {usesTilt ? (
               <div className="flex min-w-0 items-end">
                 <p className="min-w-0" role="status">
                   <strong className="block text-base font-medium text-white">
@@ -387,7 +361,7 @@ export type Explorer = typeof Explorer;
 
 function readSearch(search: URLSearchParams, station: string) {
   const view = views.find(({ id }) => id === search.get("view"))?.id;
-  const moment = momentNames.find((name) => name === search.get("moment"));
+  const moment = shownMoments.find((name) => name === search.get("moment"));
   const scan = parseScanKey(search.get("scan") ?? "");
   const azimuth = Number(search.get("azimuth") ?? 45);
   const groundKm = Number(search.get("distance") ?? 60);
@@ -400,13 +374,13 @@ function readSearch(search: URLSearchParams, station: string) {
         : 60,
     },
     scanKey: scan?.station === station ? scan.key : null,
-    view: view ?? "plan",
+    view: view ?? "volume",
   } as const;
 }
 
 function readProbe(
   sweep: ReturnType<ViewProps["volume"]["tilts"]>[number],
-  moment: MomentName,
+  moment: ShownMoment,
   probe: Probe,
 ) {
   const data = sweep.moments[moment];
@@ -424,60 +398,6 @@ function readProbe(
   };
 }
 
-/** A control under its label, with the explanation beside the label. */
-function Field(props: {
-  children: React.ReactNode;
-  className?: string;
-  explanation: Explanation;
-  id: string;
-  label: string;
-}) {
-  return (
-    <div
-      className={`grid gap-1 text-xs text-white/60 ${props.className ?? "shrink-0"}`}
-    >
-      <div className="flex h-4 items-center whitespace-nowrap">
-        <label className="cursor-pointer" htmlFor={props.id}>
-          {props.label}
-        </label>
-        <Explain {...props.explanation} />
-      </div>
-      {props.children}
-    </div>
-  );
-}
-
-function Slider(props: {
-  explanation: Explanation;
-  label: string;
-  max: number;
-  min: number;
-  onChange: (value: number) => void;
-  step?: number;
-  value: number;
-}) {
-  const id = React.useId();
-  return (
-    <Field
-      className="min-w-0 grow tabular-nums"
-      explanation={props.explanation}
-      id={id}
-      label={props.label}
-    >
-      <input
-        className="h-10 w-full accent-white"
-        id={id}
-        max={props.max}
-        min={props.min}
-        onChange={(event) => props.onChange(event.currentTarget.valueAsNumber)}
-        step={props.step ?? 1}
-        type="range"
-        value={props.value}
-      />
-    </Field>
-  );
-}
-
 function StepButton(props: {
   children: React.ReactNode;
   disabled: boolean;
@@ -485,19 +405,18 @@ function StepButton(props: {
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
       aria-label={props.label}
-      className="grid size-11 cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-30"
+      className="grid size-11 cursor-pointer place-items-center rounded-full hover:not-data-disabled:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-disabled:cursor-default data-disabled:opacity-30"
       disabled={props.disabled}
       onClick={props.onClick}
-      type="button"
     >
       {props.children}
-    </button>
+    </Button>
   );
 }
 
-function ColorKey(props: { moment: MomentName }) {
+function ColorKey(props: { moment: ShownMoment }) {
   const { domain, label, scale, ticks, unit } = momentStyles[props.moment];
   const [low, high] = domain;
   const stops = Array.from({ length: 41 }, (_, index) =>

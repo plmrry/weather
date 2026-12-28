@@ -11,8 +11,3 @@ permissions:
   ai:
     skills: true
 pmOnFail: ignore
-skills:
-  dirs:
-    - .agents/skills
-    - .claude/skills
-    - .github/skills
