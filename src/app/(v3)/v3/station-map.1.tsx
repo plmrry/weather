@@ -23,11 +23,16 @@ export function StationMap(props: {
   width: number;
 }) {
   const { borders, coast, height, stations, width } = props;
+
   const router = useRouter();
+
   const [picked, setPicked] = React.useState<MapStation | null>(null);
+
   const pickedBeforePress = React.useRef<MapStation | null>(null);
+
   // Not every browser says on a click whether it came from a finger.
   const pressedWith = React.useRef("mouse");
+
   const delaunay = React.useMemo(
     () =>
       Delaunay.from(
@@ -49,8 +54,7 @@ export function StationMap(props: {
   };
 
   return (
-    <div>
-      {/* Keyboards and screen readers use the list of radars below the map. */}
+    <>
       <div
         aria-hidden
         className="relative cursor-pointer touch-pan-y select-none"
@@ -59,7 +63,6 @@ export function StationMap(props: {
           if (pressedWith.current === "touch") setPicked(station);
           else router.push(`/v3/${station.id}`);
         }}
-        // The finger turned out to be scrolling the page.
         onPointerCancel={() => setPicked(pickedBeforePress.current)}
         onPointerDown={(event) => {
           pickedBeforePress.current = picked;
@@ -106,18 +109,17 @@ export function StationMap(props: {
             style={{
               insetBlockStart: `${(picked.y / height) * 100}%`,
               insetInlineStart: `${(picked.x / width) * 100}%`,
-              // Slides along with the station, so it never leaves the map.
               translate: `${(picked.x / width) * -100}% calc(-100% - 12px)`,
             }}
           >
-            {picked.name}
+            {picked.name.replace(/ ,.*/, "")}
           </span>
         )}
       </div>
       <div className="mbs-4 hidden pointer-coarse:block">
         {picked ? (
           <Link className={openButtonClass} href={`/v3/${picked.id}`}>
-            Open {picked.name}
+            Open {picked.name.replace(/ .*/, "")}
           </Link>
         ) : (
           <Button className={openButtonClass} disabled>
@@ -125,21 +127,7 @@ export function StationMap(props: {
           </Button>
         )}
       </div>
-      <p className="flex min-h-11 items-center text-sm pointer-coarse:hidden">
-        {picked ? (
-          <Link
-            className="py-3 underline underline-offset-4"
-            href={`/v3/${picked.id}`}
-          >
-            Open {picked.name}
-          </Link>
-        ) : (
-          <span className="text-white/60">
-            Point anywhere to find the nearest radar.
-          </span>
-        )}
-      </p>
-    </div>
+    </>
   );
 }
 export type StationMap = typeof StationMap;

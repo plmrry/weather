@@ -1,8 +1,8 @@
 import type { Position } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
+import * as d3 from "d3";
 import { cacheLife, cacheTag } from "next/cache";
 import * as topojsonClient from "topojson-client";
-
 /** The size us-atlas draws its projected maps at. */
 export const usMapSize = { height: 610, width: 975 };
 
@@ -79,3 +79,17 @@ function toPath(lines: Position[][]) {
     })
     .join("");
 }
+
+/**
+ *
+ * @deprecated
+ */
+export function projectToUsMap(coordinates: [number, number]) {
+  // The scale and center that us-atlas projects with.
+  const projection = d3
+    .geoAlbersUsa()
+    .scale(1300)
+    .translate([usMapSize.width / 2, usMapSize.height / 2]);
+  return projection(coordinates);
+}
+export type projectToUsMap = typeof projectToUsMap;
