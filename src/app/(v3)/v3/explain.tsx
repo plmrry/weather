@@ -13,8 +13,6 @@ export function Explain(props: Explanation) {
       <Popover.Trigger
         aria-label={`About: ${props.title}`}
         className="relative -my-1 inline-grid size-6 shrink-0 cursor-help place-items-center rounded-full align-middle text-white/50 before:absolute before:-inset-x-2 before:-inset-bs-2 before:inset-be-0 hover:text-white focus-visible:outline-2 focus-visible:outline-white data-popup-open:text-white"
-        closeDelay={100}
-        delay={150}
         openOnHover
       >
         <InfoIcon aria-hidden className="size-3.5" />

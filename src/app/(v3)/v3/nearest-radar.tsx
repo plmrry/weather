@@ -28,7 +28,6 @@ export function NearestRadar(props: { stations: Station[] }) {
 
   const setMessage = React.useCallback(
     (position: GeolocationPosition | null) => {
-      console.log("set message");
       if (position) {
         const { latitude, longitude } = position.coords;
         const found = findNearest(stations, [longitude, latitude]);
@@ -59,7 +58,7 @@ export function NearestRadar(props: { stations: Station[] }) {
     };
   }, []);
 
-  const href = nearest ? `/v3/${nearest.station.id}` : "#";
+  const href = nearest ? `/v3/${nearest.station.id}` : "";
 
   return (
     <div className="mx-auto grid place-items-center gap-y-6">
@@ -70,7 +69,11 @@ export function NearestRadar(props: { stations: Station[] }) {
         ref={connect}
       />
       <p className="text-sm" role="status">
-        <Link href={href} inert={nearest ? false : true}>
+        <Link
+          className="decoration-amber-500 not-inert:underline not-inert:underline-offset-4"
+          href={href}
+          inert={nearest ? false : true}
+        >
           {messageText}
         </Link>
       </p>
