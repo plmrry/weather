@@ -4,14 +4,6 @@ import React from "react";
 import { ScrollArea } from "@base-ui/react/scroll-area";
 
 const styleGreen = "color: green; font-weight: bold;";
-const stylePink = "color: pink; font-weight: bold;";
-
-class StopTaskError extends Error {
-  constructor() {
-    super("Stop task.");
-    this.name = "StopTaskError";
-  }
-}
 
 interface Log {
   data?: any;

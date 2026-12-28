@@ -1,7 +1,7 @@
+import React from "react";
 import * as d3 from "d3";
 import * as GeoJSON from "geojson";
 import { cacheLife, cacheTag, io } from "next/cache";
-import React from "react";
 import type { MapBounds } from "#/app/(v1)/map-projection";
 import { LoadingSpinner } from "#/app/(v1)/loading-spinner";
 import {

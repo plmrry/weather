@@ -2,6 +2,7 @@ import React from "react";
 import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Temporal } from "temporal-polyfill";
 import { getUsRadarStations } from "../../get-us-radar-stations";
 import { getRecentNexradFiles } from "./get-recent-nexrad-files";
 
@@ -107,11 +108,18 @@ async function StationNexradFiles(props: {
   const files = recentFiles.slice(0, 100);
   if (files.length === 0) return <p className="text-sm">0 files</p>;
 
+  const lastUpdated = Temporal.Instant.fromEpochMilliseconds(
+    files[0].timestamp,
+  );
+
   return (
     <>
       <p className="mbe-2 text-sm">
         {files.length.toLocaleString("en-US")}{" "}
-        {files.length === 1 ? "file" : "files"}
+        {files.length === 1 ? "file" : "files"} · Last updated{" "}
+        <time dateTime={lastUpdated.toString()}>
+          {scanDateFormat.format(lastUpdated.epochMilliseconds)} UTC
+        </time>
       </p>
       <ul
         className="bg-card divide-y divide-border overflow-hidden rounded-lg border border-border"

@@ -1,5 +1,5 @@
-import { FileText } from "lucide-react";
 import React from "react";
+import { FileText } from "lucide-react";
 import { fetchForecast } from "../fetch-forecast";
 import { LastUpdated } from "../last-updated";
 import { Section } from "../section";

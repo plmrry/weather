@@ -1,7 +1,11 @@
 import { defineConfig } from "oxfmt";
 
 export default defineConfig({
-  ignorePatterns: ["/.archive/", "/.archive/**"],
+  ignorePatterns: [
+    "/.archive/",
+    "/.archive/**",
+    "/.agents/skills/modern-web-guidance/**",
+  ],
   overrides: [
     {
       excludeFiles: ["**/*.json", "**/*.jsonc"],

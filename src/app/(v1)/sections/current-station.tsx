@@ -1,5 +1,5 @@
-import { LoaderCircle, RadioTower } from "lucide-react";
 import React from "react";
+import { LoaderCircle, RadioTower } from "lucide-react";
 import { fetchStationData } from "../fetch-station-data";
 import { LastUpdated } from "../last-updated";
 import { Section } from "../section";

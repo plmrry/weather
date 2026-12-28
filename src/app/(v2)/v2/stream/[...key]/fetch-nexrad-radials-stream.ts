@@ -1,6 +1,6 @@
-import streamWeb from "node:stream/web";
 import { extent, randomLcg } from "d3";
 import Level2Radar from "nexrad-level-2-data";
+import streamWeb from "node:stream/web";
 import { getBeamHeight } from "#/get-beam-height";
 import { getRadarTimestamp } from "#/get-radar-timestamp";
 import { gateDistanceLimitKm } from "./gate-distance-limit";

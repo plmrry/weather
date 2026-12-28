@@ -1,8 +1,8 @@
 "use client";
+import React from "react";
 import { Button } from "@base-ui/react/button";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown } from "lucide-react";
-import React from "react";
 import { findStation } from "./actions";
 
 const STORAGE_KEY = "recentLocations";

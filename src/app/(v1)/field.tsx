@@ -1,9 +1,9 @@
 "use client";
 
+import React from "react";
 import type { VariantProps } from "class-variance-authority";
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 import { cva } from "class-variance-authority";
-import React from "react";
 
 function FieldSet({ children }: { children?: React.ReactNode }) {
   return (

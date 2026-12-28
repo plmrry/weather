@@ -44,8 +44,8 @@ export function PlanView(props: { focused: boolean } & ViewProps) {
       start.focused = false;
       const angle = (start.probe.azimuth * Math.PI) / 180;
       const zoomLevel = 4;
-      selection.call(
-        behavior.transform,
+      behavior.transform(
+        selection,
         zoomIdentity
           .translate(width / 2, height / 2)
           .scale(zoomLevel)

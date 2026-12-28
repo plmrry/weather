@@ -260,7 +260,7 @@ export function Explorer(props: {
       </div>
 
       {view !== "contours" && (
-        <div className="shrink-0 space-y-2 px-3 pbe-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+        <div className="shrink-0 space-y-2 px-3 pbs-2 pbe-[max(0.5rem,env(safe-area-inset-bottom))]">
           <div className="flex items-end gap-x-4">
             <Field
               explanation={momentExplanations[moment]}
