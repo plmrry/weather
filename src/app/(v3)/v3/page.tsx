@@ -44,16 +44,16 @@ export default function RadarHomePage() {
         </React.Suspense>
       </section>
 
-      <section aria-label="Radar Station Map v2">
-        <React.Suspense name="StationMapV2">
-          <Stations>{(stations) => <StationMap />}</Stations>
+      <section aria-label="Radar Station Map Legacy">
+        <React.Suspense name="StationMapLegacy">
+          <StationMapLegacy />
         </React.Suspense>
       </section>
 
       <section aria-label="Radar Station Map v2">
         <React.Suspense name="StationMapV2">
           <Stations>
-            {(stations) => <StationMapV2 stations={stations} />}
+            {(stations) => <StationMap stations={stations} />}
           </Stations>
         </React.Suspense>
       </section>
@@ -91,7 +91,7 @@ async function Stations({
   return children(stations);
 }
 
-async function StationMapV2({ stations }: { stations: Stations }) {
+async function StationMap({ stations }: { stations: Stations }) {
   const topology = await getUsMapTopology();
 
   const { nation, states } = topology.objects;
@@ -106,7 +106,14 @@ async function StationMapV2({ stations }: { stations: Stations }) {
 
   const coastMesh = topojsonClient.mesh(topology, nation);
 
-  const projection = d3.geoAlbersUsa();
+  const projection = d3.geoAlbersUsa().precision(0);
+  // .fitExtent(
+  //   [
+  //     [0, 0],
+  //     [100, 100],
+  //   ],
+  //   nationFeature,
+  // );
 
   const pathGenerator = d3.geoPath(projection).digits(0);
 
@@ -118,14 +125,16 @@ async function StationMapV2({ stations }: { stations: Stations }) {
   const width = Math.round(bounds[1][0] - bounds[0][0]);
   const height = Math.round(bounds[1][1] - bounds[0][1]);
 
+  projection.fitSize([width, height], nationFeature);
+
   const bordersPath = pathGenerator(stateBordersMesh);
   const coastPath = pathGenerator(coastMesh);
 
   const stationsProjected = stations.map((station) => {
     const projected = projection(station.coordinates);
     const [x, y] = projected ?? [0, 0];
-    const xPercent = (x - left) / width;
-    const yPercent = (y - top) / height;
+    const xPercent = Math.round(((x - left) / width) * 100);
+    const yPercent = Math.round(((y - top) / height) * 100);
     return {
       ...station,
       projected,
@@ -136,13 +145,11 @@ async function StationMapV2({ stations }: { stations: Stations }) {
     };
   });
 
-  const delaunay = d3.Delaunay.from(
+  const voronoi = d3.Delaunay.from(
     stationsProjected,
     (d) => d.x ?? 0,
     (d) => d.y ?? 0,
-  );
-
-  const voronoi = delaunay.voronoi();
+  ).voronoi([bounds[0][0], bounds[0][1], bounds[1][0], bounds[1][1]]);
 
   const voronoiCells = stationsProjected.map((station, i) => ({
     station,
@@ -175,37 +182,56 @@ async function StationMapV2({ stations }: { stations: Stations }) {
               }}
             />
           </g>
-          <g data-voronoi-cells>
-            {voronoiCells.map((cell, i) => {
-              const x = cell.station.projected?.[0] ?? 0;
-              const y = cell.station.projected?.[1] ?? 0;
-              return (
-                <g className="group" data-voronoi-cell key={i}>
-                  <path
-                    className="cursor-pointer fill-transparent stroke-white/10 group-hover:stroke-red-500"
-                    onClick={async () => {
-                      "use server";
-                      // redirect(`/v3/${cell.station.id}`);
-                      redirect(`./?station=${cell.station.id}`);
-                    }}
-                    style={{
-                      d: `path("${cell.voronoiPath}")`,
-                      vectorEffect: "non-scaling-stroke",
-                    }}
-                  />
-                  <circle
-                    className="pointer-events-none fill-white stroke-none"
-                    style={{
-                      cx: x,
-                      cy: y,
-                      r: 2,
-                    }}
-                  />
-                </g>
-              );
-            })}
-          </g>
         </svg>
+        {/* <div
+          style={{
+            borderShape: `path("${bordersPath}")`,
+            outline: "2px solid white",
+          }}
+        ></div> */}
+        {voronoiCells.map((cell) => {
+          if (!cell.voronoiPolygon) return null;
+
+          const points = cell.voronoiPolygon
+            .map(([x, y]) => {
+              const px = ((x - left) / width) * 100;
+              const py = ((y - top) / height) * 100;
+
+              return `${px}% ${py}%`;
+            })
+            .join(", ");
+
+          return (
+            <Link
+              className="group absolute inset-0"
+              // className="group absolute inset-0 outline-2 outline-transparent hover:outline-green-500/40"
+              href={`/v3/${cell.station.id}`}
+              key={cell.station.id}
+              prefetch="navigation"
+              style={{
+                borderShape: `polygon(${points})`,
+              }}
+            >
+              <div
+                className="absolute size-1 -translate-1/2 bg-white group-hover:size-6 group-hover:bg-amber-300"
+                style={{
+                  borderShape: `circle(5px)`,
+                  insetBlockStart: `${cell.station.yPercent}%`,
+                  insetInlineStart: `${cell.station.xPercent}%`,
+                }}
+              ></div>
+              <div
+                className="invisible absolute -translate-x-1/2 translate-y-[calc(-100%-1rem)] rounded-md bg-amber-300 px-2 py-1 text-sm text-black group-hover:visible group-hover:z-10"
+                style={{
+                  insetBlockStart: `${cell.station.yPercent}%`,
+                  insetInlineStart: `${cell.station.xPercent}%`,
+                }}
+              >
+                {cell.station.name}
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </>
   );
@@ -285,7 +311,7 @@ async function Findings() {
   );
 }
 
-async function StationMap() {
+async function StationMapLegacy() {
   const [stations, map] = await Promise.all([
     getUsRadarStations().catch(async (error: unknown) => {
       console.error("Radar station catalog failed:", error);
