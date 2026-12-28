@@ -221,13 +221,13 @@ async function StationMap({ stations }: { stations: Stations }) {
                 }}
               ></div>
               <div
-                className="invisible absolute -translate-x-1/2 translate-y-[calc(-100%-1rem)] rounded-md bg-amber-300 px-2 py-1 text-sm text-black group-hover:visible group-hover:z-10"
+                className="invisible absolute -translate-x-1/2 translate-y-[calc(-100%-1rem)] rounded-md bg-amber-300 px-2 py-1 text-sm whitespace-nowrap text-black group-hover:visible group-hover:z-10"
                 style={{
                   insetBlockStart: `${cell.station.yPercent}%`,
                   insetInlineStart: `${cell.station.xPercent}%`,
                 }}
               >
-                {cell.station.name}
+                {cell.station.name.replace(/,(\w)/, `, $1`)}
               </div>
             </Link>
           );
